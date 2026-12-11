@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Courses officielles</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Historique des temps de course">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/mes-temps.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1>Mon suivi</h1>
+            <div id="liste-temps"></div>
+            <button id="temps-ouvrir" class="ajouter">+ Ajouter une course</button>
+            <div class="station" id="temps-formulaire" hidden>
+                <h2>Ajouter une course</h2>
+                <label>Nom de la course<input type="text" id="temps-nom" placeholder="Hyrox Lyon 2026"></label>
+                <p>Date</p>
+                <div class="date-choix">
+                    <select id="temps-mois"></select>
+                    <select id="temps-annee"></select>
+                </div>
+                <p>Catégorie</p>
+                <div class="date-choix">
+                    <select id="temps-format"></select>
+                    <select id="temps-division"></select>
+                </div>
+                <p>Temps final</p>
+                <div class="date-choix">
+                    <input type="number" id="temps-h" min="0" placeholder="h" inputmode="numeric">
+                    <input type="number" id="temps-m" min="0" max="59" placeholder="min" inputmode="numeric">
+                    <input type="number" id="temps-s" min="0" max="59" placeholder="s" inputmode="numeric">
+                </div>
+                <p id="temps-message"></p>
+                <button id="temps-enregistrer">Enregistrer</button>
+            </div>
+        </main>
+        <footer>
+            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p>Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

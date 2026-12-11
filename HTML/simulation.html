@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Simulation</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Chrono de simulation de course">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/simulation.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1>Simulation</h1>
+            <div class="station chrono" id="chrono-carte">
+                <p id="etape-numero" class="etape-numero">8 × (1 km de course + 1 station)</p>
+                <p id="etape-nom" class="etape-nom">Prêt·e ?</p>
+                <p id="chrono-etape" class="chrono-etape">0:00:00.00</p>
+                <p class="chrono-label">Temps total</p>
+                <p id="chrono-total" class="chrono-total">0:00:00.00</p>
+                <div id="chrono-progression" class="chrono-progression"></div>
+                <p id="etape-suivante" class="etape-suivante">Appuie sur le gros bouton à la fin de chaque étape.</p>
+            </div>
+            <button id="chrono-bouton" class="gros-bouton">Départ</button>
+            <button id="chrono-pause" class="secondaire" hidden>Pause</button>
+            <div id="chrono-resultat"></div>
+        </main>
+        <footer>
+            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p>Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

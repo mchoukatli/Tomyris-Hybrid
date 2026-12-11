@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Répartiteur duo</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Répartition des stations en duo">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/repartiteurV1.js" defer></script>
+    </head>
+    <body>
+        <nav>
+            <a href="accueil.html">Accueil</a>
+            <a href="questionnaire.html">Niveau</a>
+            <a href="categorie.html">Catégorie</a>
+            <a href="poids.html">Charges</a>
+            <a href="materiels.html">Matériel</a>
+            <a href="repartiteur.html">Répartiteur</a>
+            <a href="plan.html">Plan</a>
+            <a href="regles.html">Règles</a>
+            <a href="toutes-charges.html">Toutes les charges</a>
+        </nav>
+        <main>
+            <h1>Répartiteur duo</h1>
+            <div class="station">
+                <h2>SkiErg - 1000 m</h2>
+                <label>Partenaire A
+                    <select id="ski-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="ski-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Sled push - 50 m</h2>
+                <label>Partenaire A
+                    <select id="push-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="push-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Sled pull - 50 m</h2>
+                <label>Partenaire A
+                    <select id="pull-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="pull-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Burpee broad jumps - 80 m</h2>
+                <label>Partenaire A
+                    <select id="burpee-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="burpee-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Rameur - 1000 m</h2>
+                <label>Partenaire A
+                    <select id="row-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="row-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Farmers carry - 200 m</h2>
+                <label>Partenaire A
+                    <select id="farmer-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="farmer-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Fentes sandbag - 100 m</h2>
+                <label>Partenaire A
+                    <select id="fente-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="fente-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2>Wall balls - 100 rep</h2>
+                <label>Partenaire A
+                    <select id="ball-a">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+                <label>Partenaire B
+                    <select id="ball-b">
+                        <option value="3">Fort</option>
+                        <option value="2">Moyen</option>
+                        <option value="1">Faible</option>
+                    </select>
+                </label>
+            </div>
+            <button id="calculer">Calculer</button>
+            <div id="resultat"></div>
+        </main>
+        <footer>
+            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p>Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

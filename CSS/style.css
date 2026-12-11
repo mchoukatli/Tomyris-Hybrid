@@ -1,0 +1,834 @@
+/* ===== Les couleurs : mode clair par défaut ===== */
+:root {
+    --fond: #f5f5f2;
+    --carte: #ffffff;
+    --texte: #1c1c1c;
+    --texte-moyen: #555555;
+    --texte-doux: #777777;
+    --accent: #e4572e;
+    --accent-pale: #fdf1ec;
+    --sur-accent: #ffffff;
+    --vert: #2e7d32;
+    --rouge: #c62828;
+    --ligne: #eeede8;
+    --gris-clair: #e5e3dc;
+    --bordure: #d0d0d0;
+    color-scheme: light;
+}
+
+/* ===== Le mode sombre ===== */
+/* 1. Automatique : si le téléphone est en mode sombre et qu'on n'a pas forcé le mode clair */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="clair"]) {
+        --fond: #121212;
+        --carte: #1e1e1e;
+        --texte: #ececec;
+        --texte-moyen: #b5b5b5;
+        --texte-doux: #8f8f8f;
+        --accent-pale: #3a231b;
+        --vert: #66bb6a;
+        --rouge: #ef5350;
+        --ligne: #2c2c2c;
+        --gris-clair: #333333;
+        --bordure: #444444;
+        color-scheme: dark;
+    }
+}
+/* 2. Forcé depuis la page « Plus » */
+:root[data-theme="sombre"] {
+    --fond: #121212;
+    --carte: #1e1e1e;
+    --texte: #ececec;
+    --texte-moyen: #b5b5b5;
+    --texte-doux: #8f8f8f;
+    --accent-pale: #3a231b;
+    --vert: #66bb6a;
+    --rouge: #ef5350;
+    --ligne: #2c2c2c;
+    --gris-clair: #333333;
+    --bordure: #444444;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    background-color: var(--fond);
+    color: var(--texte);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+}
+h1 {
+    color: var(--accent);
+}
+button, .bouton {
+    background-color: var(--accent);
+    color: var(--sur-accent);
+    border-radius: 20px;
+    border: none;
+    padding: 16px;
+    width: 100%;
+    font-size: 1rem;
+    margin-top: 16px;
+    font-family: inherit;
+    font-weight: 600;
+}
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-around;
+    background-color: var(--carte);
+    border-top: 1px solid var(--gris-clair);
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+nav a {
+    flex: 1;
+    max-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--texte-doux);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: normal;
+}
+nav svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+nav a.actif {
+    color: var(--accent);
+    font-weight: 600;
+}
+body.avec-menu {
+    padding-bottom: 90px;
+}
+.question, .station {
+    background-color: var(--carte);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: none;
+}
+label {
+    display: block;
+    margin: 8px 0;
+}
+select, input[type="number"] {
+    width: 100%;
+    padding: 16px;
+    font-size: 1rem;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background-color: var(--carte);
+    color: var(--texte);
+    margin-bottom: 8px;
+    font-family: inherit;
+}
+table {
+    width: 100%;
+    background-color: var(--carte);
+    border-collapse: collapse;
+}
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--ligne);
+}
+legend {
+    font-weight: bold;
+    float: left;
+    width: 100%;
+    margin-bottom: 8px;
+}
+summary {
+    font-weight: bold;
+    cursor: pointer;
+}
+.station h2 {
+    margin-top: 0;
+}
+.bouton {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+.comparatif th, .comparatif td {
+    padding: 8px;
+    font-size: 0.9rem;
+}
+footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ligne);
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+a {
+    color: var(--accent);
+    font-weight: 600;
+}
+.secondaire {
+    background-color: var(--carte);
+    color: var(--accent);
+    border: 2px solid var(--accent);
+}
+[hidden] {
+    display: none !important;
+}
+#resultat .station {
+    margin-top: 16px;
+}
+.partage th {
+    color: var(--accent);
+}
+.partage tr:last-child td {
+    border-bottom: none;
+}
+.manquant {
+    color: var(--texte-doux);
+    font-style: italic;
+}
+input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+.modifier {
+    display: block;
+    margin-top: 12px;
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: var(--texte-doux);
+}
+input[type="text"], input[type="date"] {
+    background-color: var(--carte);
+    color: var(--texte);
+    width: 100%;
+    padding: 16px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+.compte {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 0;
+}
+.date-choix {
+    display: flex;
+    gap: 8px;
+}
+.date-choix select {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 8px;
+}
+.jour {
+    background-color: var(--carte);
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    margin-top: 8px;
+}
+.jour.choisi {
+    background-color: var(--accent);
+    color: var(--sur-accent);
+}
+.date-choix input {
+    flex: 1;
+    min-width: 0;
+}
+.temps-total {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 0;
+}
+.badge {
+    background-color: var(--accent);
+    color: var(--sur-accent);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+.chrono {
+    text-align: center;
+}
+.chrono p {
+    margin: 0;
+}
+.etape-numero {
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+}
+.chrono .etape-nom {
+    font-size: 1.6rem;
+    font-weight: bold;
+    margin: 4px 0 12px;
+}
+.chrono-etape {
+    font-size: 3.2rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+.chrono .chrono-label {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.chrono-total {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.chrono .etape-suivante {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    color: var(--texte-moyen);
+}
+/* Un trait de couleur en haut : bleu pour la course, orange pour les stations */
+.chrono.etape-course {
+    border-top: 6px solid #2f6db5;
+}
+.chrono.etape-station {
+    border-top: 6px solid var(--accent);
+}
+.chrono.en-pause .chrono-etape, .chrono.en-pause .chrono-total {
+    opacity: 0.35;
+}
+/* Les 16 morceaux de la progression */
+.chrono-progression {
+    display: flex;
+    gap: 3px;
+    margin-top: 16px;
+}
+.chrono-progression span {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--gris-clair);
+}
+.chrono-progression span.fini {
+    background-color: var(--accent);
+}
+.chrono-progression span.en-cours {
+    background-color: #f0a37f;
+}
+.gros-bouton {
+    padding: 48px 16px;
+    font-size: 1.6rem;
+    border-radius: 24px;
+}
+/* Pendant la simulation : pas de menu, pour ne pas quitter la page par erreur */
+body.en-course nav, body.en-course h1, body.en-course footer {
+    display: none;
+}
+body.en-course {
+    padding-bottom: 16px;
+}
+.gain {
+    color: var(--vert);
+    font-weight: 600;
+}
+.perte {
+    color: var(--rouge);
+    font-weight: 600;
+}
+.historique {
+    padding-left: 20px;
+}
+.historique li {
+    margin: 8px 0;
+}
+.frise {
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--sur-accent);
+}
+.frise div {
+    padding: 10px 2px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.frise-base { background-color: #9e9e9e; }
+.frise-construction { background-color: #f0a37f; }
+.frise-intensite { background-color: var(--accent); }
+.frise-affutage { background-color: var(--vert); }
+button:disabled {
+    opacity: 0.4;
+}
+
+/* ===== Planning ===== */
+
+/* L'en-tête : flèches et semaine */
+.semaine-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: center;
+}
+.semaine-entete h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+.semaine-entete p {
+    margin: 4px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.9rem;
+}
+.cette-semaine {
+    color: var(--accent);
+    font-weight: 600;
+}
+.fleche {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--carte);
+    color: var(--texte);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+/* La progression de la semaine */
+.progression {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--texte-moyen);
+}
+.barre {
+    height: 8px;
+    background-color: var(--gris-clair);
+    border-radius: 4px;
+    margin: 6px 0 16px;
+    overflow: hidden;
+}
+.barre div {
+    height: 100%;
+    background-color: var(--accent);
+}
+
+/* La liste des séances */
+.seances {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.seance {
+    background-color: var(--carte);
+    border-radius: 14px;
+    border-left: 5px solid var(--bordure);
+    margin-bottom: 8px;
+}
+.seance.intense {
+    border-left-color: var(--accent);
+}
+.seance-entete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    background: none;
+    color: var(--texte);
+    text-align: left;
+    font-weight: normal;
+    border-radius: 14px;
+}
+.seance-titre {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.seance-titre span {
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.chevron {
+    color: var(--texte-doux);
+}
+.rond {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid var(--bordure);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sur-accent);
+    font-size: 0.85rem;
+}
+.seance.faite .rond {
+    background-color: var(--vert);
+    border-color: var(--vert);
+}
+.seance.faite .rond::after {
+    content: "✓";
+}
+.seance.manquee .rond {
+    background-color: var(--rouge);
+    border-color: var(--rouge);
+}
+.seance.manquee .rond::after {
+    content: "✗";
+}
+.seance.faite:not(.ouverte), .seance.manquee:not(.ouverte) {
+    opacity: 0.6;
+}
+.jour-course {
+    border-left-color: var(--vert);
+}
+.jour-course strong {
+    color: var(--accent);
+}
+
+/* Le contenu d'une séance ouverte */
+.seance-corps {
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--ligne);
+    font-size: 0.95rem;
+}
+.contenu ul {
+    padding-left: 18px;
+    margin: 6px 0;
+}
+.contenu li {
+    margin: 4px 0;
+}
+.note {
+    font-style: italic;
+    color: var(--texte-moyen);
+}
+.journal-retirer {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--texte-doux);
+}
+.journal-boutons {
+    display: flex;
+    gap: 8px;
+}
+.journal-boutons button {
+    padding: 12px;
+    font-size: 0.95rem;
+}
+.badge-plus {
+    background-color: var(--vert);
+}
+
+/* Le point nutrition */
+.nutrition {
+    background-color: var(--accent-pale);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+.nutrition ul {
+    padding-left: 18px;
+    margin: 8px 0;
+}
+.nutrition li {
+    margin: 6px 0;
+}
+.nutrition .modifier {
+    margin-top: 8px;
+}
+
+/* Les messages importants */
+.adaptation {
+    background-color: var(--accent-pale);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+}
+
+/* Ajouter une séance */
+.ajouter {
+    background: none;
+    color: var(--texte-moyen);
+    border: 2px dashed var(--bordure);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 0;
+}
+
+/* Les réglages repliés */
+.reglages {
+    background-color: var(--carte);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 24px;
+}
+.reglages summary span {
+    display: block;
+    font-weight: normal;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.reglages .frise {
+    margin-top: 12px;
+}
+.contenu p {
+    margin: 6px 0;
+}
+
+/* ===== Les sous-onglets (Suivi) ===== */
+.sous-onglets {
+    display: flex;
+    background-color: var(--gris-clair);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 16px;
+}
+.sous-onglets a {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 9px;
+    color: var(--texte-moyen);
+    text-decoration: none;
+    font-weight: normal;
+}
+.sous-onglets a.actif {
+    background-color: var(--carte);
+    color: var(--texte);
+    font-weight: 600;
+}
+
+/* ===== La page Plus ===== */
+.liste-liens {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    background-color: var(--carte);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.liste-liens a {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    color: var(--texte);
+    text-decoration: none;
+    font-weight: normal;
+    border-bottom: 1px solid var(--ligne);
+}
+.liste-liens li:last-child a {
+    border-bottom: none;
+}
+.liste-liens a::after {
+    content: "›";
+    color: var(--texte-doux);
+}
+.liste-titre {
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+    margin: 0 0 6px 4px;
+}
+
+/* ===== L'accueil ===== */
+.sous-titre {
+    margin: 4px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.9rem;
+}
+.seance-du-jour {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    font-size: 1.1rem;
+}
+.seance-du-jour span:last-child {
+    width: 100%;
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+}
+.chiffres {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+.chiffres li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ligne);
+}
+.chiffres li:last-child {
+    border-bottom: none;
+}
+.chiffres span {
+    color: var(--texte-moyen);
+}
+
+/* ===== Le suivi ===== */
+.chiffres li > span:first-child {
+    display: flex;
+    flex-direction: column;
+}
+.chiffres small {
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+.chiffres li > span:last-child {
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.record {
+    color: var(--accent);
+}
+.supprimer {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    background: none;
+    color: var(--texte-doux);
+    font-size: 1.2rem;
+    font-weight: normal;
+}
+.detail summary {
+    margin-top: 12px;
+    color: var(--accent);
+}
+details.station summary {
+    margin-top: 0;
+    color: var(--texte);
+}
+.etapes {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+}
+.etapes li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ligne);
+    font-size: 0.95rem;
+}
+.etapes li:last-child {
+    border-bottom: none;
+}
+.etapes li > span {
+    display: flex;
+    flex-direction: column;
+}
+.etapes li > span:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.etapes small {
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+.etapes small.gain {
+    color: var(--vert);
+    font-weight: 600;
+}
+.etapes small.perte {
+    color: var(--rouge);
+    font-weight: 600;
+}
+.chiffres .badge {
+    align-self: flex-start;
+    margin: 2px 0;
+}
+
+/* ===== Le parcours de départ ===== */
+.etapes-parcours p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.etapes-parcours .barre {
+    margin: 6px 0 0;
+}
+.retour {
+    display: inline-block;
+    margin-bottom: -8px;
+    padding: 8px 0;
+    color: var(--texte-moyen);
+    font-weight: normal;
+    text-decoration: none;
+}
+/* Les réponses en grandes cases faciles à toucher */
+.question label:has(input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    margin: 8px 0;
+    border: 2px solid var(--gris-clair);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.question label:has(input[type="radio"]:checked) {
+    border-color: var(--accent);
+    background-color: var(--accent-pale);
+}
+.question input[type="radio"] {
+    accent-color: var(--accent);
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+.question legend {
+    font-size: 1.1rem;
+}
+/* La page de bienvenue */
+.bienvenue h1 {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+.atouts {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0;
+}
+.atouts li {
+    background-color: var(--carte);
+    border-radius: 14px;
+    border-left: 5px solid var(--accent);
+    padding: 14px;
+    margin-bottom: 8px;
+}

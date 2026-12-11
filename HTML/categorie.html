@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Catégorie</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Page pour choisir sa catégorie">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/categorie.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1>Choisis ta catégorie</h1>
+            <p>Tu hésites entre deux catégories ? <a href="toutes-charges.html">Compare les charges de chacune</a>. Pas d'inquiétude : ton choix n'est pas définitif, tu pourras le changer à tout moment.</p>
+            <label>Format
+                <select id="format">
+                    <option value="" disabled selected>Choisis un format</option>
+                    <option value="solo">Solo</option>
+                    <option value="duo">Duo</option>
+                    <option value="relais">Relais</option>
+                    <option value="adaptive">Adaptive</option>
+                </select>
+            </label>
+            <label>Division
+                <select id="division">
+                    <option value="" disabled selected>Choisis d'abord un format</option>
+                </select>
+            </label>
+            <button id="enregistrer">Enregistrer</button>
+            <div id="resume"></div>
+        </main>
+        <footer>
+            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p>Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Questionnaire</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Questionnaire pour connaître son niveau">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/questionnaire.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1>Quel est ton niveau sportif actuel ?</h1>
+            <fieldset class="question">
+                <legend>As-tu déjà fait un Hyrox ?</legend>
+                <label><input type="radio" name="q1" value="0"> Jamais</label>
+                <label><input type="radio" name="q1" value="1"> Une fois</label>
+                <label><input type="radio" name="q1" value="2"> Plusieurs fois</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Ton temps sur 5 km ?</legend>
+                <label><input type="radio" name="q2" value="0"> Plus de 30 min</label>
+                <label><input type="radio" name="q2" value="1"> Entre 25 et 30 min</label>
+                <label><input type="radio" name="q2" value="2"> Moins de 25 min</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Combien de séances par semaine ?</legend>
+                <label><input type="radio" name="q3" value="0"> 0 à 2</label>
+                <label><input type="radio" name="q3" value="1"> 3 ou 4</label>
+                <label><input type="radio" name="q3" value="2"> 5 ou plus</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Depuis combien de temps fais-tu de la musculation ou du cross-training ?</legend>
+                <label><input type="radio" name="q4" value="0"> Moins d'un an</label>
+                <label><input type="radio" name="q4" value="1"> 1 à 3 ans</label>
+                <label><input type="radio" name="q4" value="2"> Plus de 3 ans</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Connais-tu les mouvements (sled, SkiErg, wall balls, ...) ?</legend>
+                <label><input type="radio" name="q5" value="0"> Pas du tout</label>
+                <label><input type="radio" name="q5" value="1"> Quelques-uns</label>
+                <label><input type="radio" name="q5" value="2"> Tous</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Ton temps exact sur 5 km (facultatif)</legend>
+                <p class="modifier">Il servira à calculer tes allures de course. Laisse vide si tu ne le connais pas.</p>
+                <div class="date-choix">
+                    <input type="number" id="cinq-m" min="10" max="60" placeholder="min" inputmode="numeric">
+                    <input type="number" id="cinq-s" min="0" max="59" placeholder="s" inputmode="numeric">
+                </div>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Combien de temps as-tu pour une séance ?</legend>
+                <label><input type="radio" name="duree" value="45"> 45 minutes</label>
+                <label><input type="radio" name="duree" value="60"> 1 heure</label>
+                <label><input type="radio" name="duree" value="90"> 1 h 30</label>
+                <label><input type="radio" name="duree" value="120"> 2 heures ou plus</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Aujourd'hui, tu es plutôt…</legend>
+                <label><input type="radio" name="type" value="course"> Course à pied</label>
+                <label><input type="radio" name="type" value="equilibre"> Un peu des deux</label>
+                <label><input type="radio" name="type" value="salle"> Salle et renforcement</label>
+            </fieldset>
+            <fieldset class="question">
+                <legend>Reprends-tu la course après une blessure ?</legend>
+                <label><input type="radio" name="reprise" value="non"> Non</label>
+                <label><input type="radio" name="reprise" value="course"> Oui, je reprends la course</label>
+            </fieldset>
+            <button id="valider">Valider</button>
+            <div id="niveau"></div>
+        </main>
+        <footer>
+            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p>Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>
