@@ -2,32 +2,34 @@
 <html lang="fr">
     <head>
         <meta charset="utf-8">
-        <title>Répartiteur duo</title>
+        <title data-t="repartiteurPage.1">Répartiteur duo</title>
         <meta name="author" content="CHOUKATLI Myriam">
         <meta name="description" content="Répartition des stations en duo">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
         <script src="../JS/commun.js" defer></script>
         <script src="../JS/repartiteur.js" defer></script>
     </head>
     <body>
         <nav></nav>
         <main>
-            <h1>Répartiteur duo</h1>
-            <p>Faites chacun le test indiqué pour chaque station, avec la même charge, et entrez vos temps en secondes.</p>
+            <h1 data-t="repartiteurPage.1">Répartiteur duo</h1>
+            <p data-t="repartiteurPage.2">Faites chacun le test indiqué pour chaque station, avec la même charge, et entrez vos temps en secondes.</p>
             <div id="stations"></div>
             <label class="question">
-                <input type="checkbox" id="vitesse">Priorité vitesse : le plus rapide prend plus de travail, pour viser un chrono
+                <input type="checkbox" id="vitesse"><span data-t="repartiteur.vitesse">Priorité vitesse : le plus rapide prend plus de travail, pour viser un chrono</span>
             </label>
-            <button id="calculer">Calculer</button>
+            <button id="calculer" data-t="repartiteurPage.3">Calculer</button>
             <div id="resultat"></div>
-            <button id="enregistrer-plan" hidden>Enregistrer ce plan</button>
-            <a href="materiels.html" class="bouton secondaire">Modifier notre matériel</a>
+            <button id="enregistrer-plan" hidden data-t="repartiteurPage.4">Enregistrer ce plan</button>
+            <a href="materiels.html" class="bouton secondaire" data-t="repartiteurPage.5">Modifier notre matériel</a>
         </main>
         <footer>
-            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
-            <p>Application indépendante, non affiliée à HYROX.</p>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
         </footer>
     </body>
 </html>

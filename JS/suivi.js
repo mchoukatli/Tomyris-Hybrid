@@ -1,9 +1,9 @@
 // Les 16 étapes, dans le même ordre que le chrono
 const stations = ["SkiErg", "Sled push", "Sled pull", "Burpee broad jumps",
-  "Rameur", "Farmers carry", "Fentes sandbag", "Wall balls"];
+  t("charges.Rameur", "Rameur"), "Farmers carry", t("suivi.fentes", "Fentes sandbag"), "Wall balls"];
 const etapes = [];
 for (let i = 0; i < 8; i++) {
-  etapes.push("Course " + (i + 1));
+  etapes.push(t("suivi.course", "Course {n}", { n: i + 1 }));
   etapes.push(stations[i]);
 }
 
@@ -12,7 +12,7 @@ let simulations = JSON.parse(localStorage.getItem("simulations")) || [];
 
 // "2026-11-27" -> "27 novembre 2026"
 function dateEnLettres(texte) {
-  return new Date(texte + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(texte + "T00:00:00").toLocaleDateString(localeDates, { day: "numeric", month: "long", year: "numeric" });
 }
 
 // -12.34 -> "−12,3 s" ; 65 -> "+1 min 05"
@@ -24,14 +24,14 @@ function formaterEcart(secondes) {
     const reste = Math.floor(valeur % 60);
     return signe + minutes + " min " + String(reste).padStart(2, "0");
   }
-  return signe + valeur.toFixed(1).replace(".", ",") + " s";
+  return signe + (langue === "fr" ? valeur.toFixed(1).replace(".", ",") : valeur.toFixed(1)) + " s";
 }
 
 function afficherSuivi() {
   if (simulations.length === 0) {
-    zone.innerHTML = '<div class="station"><h2>Pas encore de simulation</h2>' +
-      "<p>Fais une simulation complète avec le chrono : tu verras ici ta prédiction et ta progression.</p>" +
-      '<a href="simulation.html" class="bouton">Lancer une simulation</a></div>';
+    zone.innerHTML = '<div class="station"><h2>' + t("suivi.pasEncore", "Pas encore de simulation") + "</h2>" +
+      "<p>" + t("suivi.pasEncoreTexte", "Fais une simulation complète avec le chrono : tu verras ici ta prédiction et ta progression.") + "</p>" +
+      '<a href="simulation.html" class="bouton">' + t("suivi.lancer", "Lancer une simulation") + "</a></div>";
     return;
   }
 
@@ -42,19 +42,19 @@ function afficherSuivi() {
 
   // ===== 1. La prédiction (calculée dans commun.js) =====
   const resultat = calculerPrediction(simulations, course);
-  html += '<div class="station"><h2>Ma prédiction</h2>';
+  html += '<div class="station"><h2>' + t("accueil.prediction", "Ma prédiction") + "</h2>";
   html += '<p class="temps-total">' + formaterDuree(resultat.temps) + "</p>";
   html += '<p class="sous-titre">' + resultat.explication + "</p>";
   if (course !== null && course.objectif !== undefined) {
     const ecartObjectif = resultat.temps - course.objectif;
     html += '<ul class="chiffres">';
-    html += "<li><span>Mon objectif</span><strong>" + formaterDuree(course.objectif) + "</strong></li>";
+    html += "<li><span>" + t("accueil.objectif", "Mon objectif") + "</span><strong>" + formaterDuree(course.objectif) + "</strong></li>";
     if (ecartObjectif <= 0) {
-      html += '<li><span>À ce rythme</span><strong class="gain">objectif atteint</strong></li>';
+      html += '<li><span>' + t("accueil.ceRythme", "À ce rythme") + '</span><strong class="gain">' + t("accueil.atteint", "objectif atteint") + "</strong></li>";
     } else {
-      const pourcentage = (ecartObjectif / resultat.temps * 100).toFixed(1).replace(".", ",");
-      html += '<li><span>Il me manque</span><strong class="perte">' + formaterEcart(ecartObjectif).slice(1) + "</strong></li>";
-      html += "<li><span>Soit sur chaque étape</span><strong>" + pourcentage + " % plus vite</strong></li>";
+      const pourcentage = (ecartObjectif / resultat.temps * 100).toFixed(1).replace(".", langue === "fr" ? "," : ".");
+      html += '<li><span>' + t("accueil.ilManque", "Il me manque") + '</span><strong class="perte">' + formaterEcart(ecartObjectif).slice(1) + "</strong></li>";
+      html += "<li><span>" + t("suivi.chaqueEtape", "Soit sur chaque étape") + "</span><strong>" + t("suivi.plusVite", "{p} % plus vite", { p: pourcentage }) + "</strong></li>";
     }
     html += "</ul>";
   }
@@ -63,26 +63,26 @@ function afficherSuivi() {
   // ===== Mes points faibles =====
   const faibles = stationsFaibles();
   if (faibles.length > 0) {
-    html += '<div class="station"><h2>Mes points faibles</h2><ul class="chiffres">';
+    html += '<div class="station"><h2>' + t("suivi.pointsFaibles", "Mes points faibles") + '</h2><ul class="chiffres">';
     for (const station of faibles) {
       html += "<li><span>" + station.nom + '</span><strong class="perte">+' + Math.round(station.ecart * 100) + " %</strong></li>";
     }
     html += "</ul>";
-    html += '<p class="sous-titre">Par rapport à tes autres stations, d\'après tes dernières simulations. Ton planning les travaille en priorité.</p></div>';
+    html += '<p class="sous-titre">' + t("suivi.faiblesTexte", "Par rapport à tes autres stations, d'après tes dernières simulations. Ton planning les travaille en priorité.") + "</p></div>";
   }
 
   // ===== 2. La dernière simulation =====
-  html += '<div class="station"><h2>Dernière simulation</h2>';
+  html += '<div class="station"><h2>' + t("suivi.derniere", "Dernière simulation") + "</h2>";
   html += '<p class="temps-total">' + formaterChrono(derniere.total) + "</p>";
   html += '<p class="sous-titre">' + dateEnLettres(derniere.date);
   if (precedente !== null) {
     const ecartTotal = derniere.total - precedente.total;
-    html += ' · <span class="' + (ecartTotal < 0 ? "gain" : "perte") + '">' + formaterEcart(ecartTotal) + "</span> par rapport à la précédente";
+    html += ' · <span class="' + (ecartTotal < 0 ? "gain" : "perte") + '">' + formaterEcart(ecartTotal) + "</span>" + t("simulation.precedente", " par rapport à la précédente");
   }
   html += "</p>";
 
   // Le détail des 16 étapes, replié
-  html += '<details class="detail"><summary>Détail des 16 étapes</summary><ul class="etapes">';
+  html += '<details class="detail"><summary>' + t("simulation.detail", "Détail des 16 étapes") + '</summary><ul class="etapes">';
   for (let i = 0; i < etapes.length; i++) {
     // Le meilleur temps de l'étape, toutes simulations confondues
     let meilleur = simulations[0].temps[i];
@@ -91,9 +91,9 @@ function afficherSuivi() {
     }
     html += "<li><span>" + etapes[i];
     if (derniere.temps[i] === meilleur && simulations.length > 1) {
-      html += '<small class="gain">ton meilleur temps</small>';
+      html += '<small class="gain">' + t("suivi.meilleurTemps", "ton meilleur temps") + "</small>";
     } else if (simulations.length > 1) {
-      html += '<small>meilleur : ' + formaterChrono(meilleur) + "</small>";
+      html += "<small>" + t("suivi.meilleur", "meilleur : {temps}", { temps: formaterChrono(meilleur) }) + "</small>";
     }
     html += "</span><span>" + formaterChrono(derniere.temps[i]);
     if (precedente !== null) {
@@ -104,28 +104,28 @@ function afficherSuivi() {
   }
   html += "</ul></details>";
   if (precedente === null) {
-    html += '<p class="modifier">Fais une deuxième simulation pour voir ta progression.</p>';
+    html += '<p class="modifier">' + t("suivi.deuxieme", "Fais une deuxième simulation pour voir ta progression.") + "</p>";
   }
   html += "</div>";
 
   // ===== 3. L'historique, replié =====
-  html += '<details class="detail station"><summary>Toutes mes simulations (' + simulations.length + ")</summary>";
+  html += '<details class="detail station"><summary>' + t("suivi.toutes", "Toutes mes simulations ({n})", { n: simulations.length }) + "</summary>";
   html += '<ul class="chiffres">';
   for (let i = simulations.length - 1; i >= 0; i--) {
     const simulation = simulations[i];
     html += "<li><span>" + dateEnLettres(simulation.date) + "</span><span><strong>" + formaterChrono(simulation.total) + "</strong>" +
-      ' <button class="supprimer" data-id="' + simulation.id + '" aria-label="Supprimer cette simulation">×</button></span></li>';
+      ' <button class="supprimer" data-id="' + simulation.id + '" aria-label="' + t("suivi.supprimer", "Supprimer cette simulation") + '">×</button></span></li>';
   }
   html += "</ul></details>";
 
-  html += '<a href="simulation.html" class="bouton secondaire">Nouvelle simulation</a>';
+  html += '<a href="simulation.html" class="bouton secondaire">' + t("simulation.nouvelle", "Nouvelle simulation") + "</a>";
 
   zone.innerHTML = html;
 
   // Les boutons « × » pour supprimer
   for (const bouton of zone.querySelectorAll(".supprimer")) {
     bouton.addEventListener("click", function () {
-      if (confirm("Supprimer cette simulation ?")) {
+      if (confirm(t("suivi.confirmer", "Supprimer cette simulation ?"))) {
         const id = Number(bouton.dataset.id);
         simulations = simulations.filter(function (simulation) {
           return simulation.id !== id;

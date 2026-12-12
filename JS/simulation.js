@@ -1,9 +1,9 @@
 // Les 16 étapes : une course, une station, huit fois
 const stations = ["SkiErg – 1000 m", "Sled push – 50 m", "Sled pull – 50 m", "Burpee broad jumps – 80 m",
-  "Rameur – 1000 m", "Farmers carry – 200 m", "Fentes sandbag – 100 m", "Wall balls – 100 rep"];
+  t("simulation.rameur", "Rameur – 1000 m"), "Farmers carry – 200 m", t("simulation.fentes", "Fentes sandbag – 100 m"), t("simulation.wallBalls", "Wall balls – 100 rep")];
 const etapes = [];
 for (let i = 0; i < 8; i++) {
-  etapes.push("Course " + (i + 1) + " – 1 km");
+  etapes.push(t("simulation.course", "Course {n} – 1 km", { n: i + 1 }));
   etapes.push(stations[i]);
 }
 
@@ -67,7 +67,7 @@ function actualiser() {
 }
 
 function afficherEtape() {
-  zoneNumero.textContent = "Étape " + (indexEtape + 1) + " sur 16";
+  zoneNumero.textContent = t("simulation.etape", "Étape {n} sur 16", { n: indexEtape + 1 });
   zoneNom.textContent = etapes[indexEtape];
 
   // Une couleur pour la course, une autre pour les stations
@@ -81,11 +81,11 @@ function afficherEtape() {
   }
 
   if (indexEtape + 1 < etapes.length) {
-    zoneSuivante.textContent = "Ensuite : " + etapes[indexEtape + 1];
-    bouton.textContent = "Étape suivante";
+    zoneSuivante.textContent = t("simulation.ensuite", "Ensuite : {etape}", { etape: etapes[indexEtape + 1] });
+    bouton.textContent = t("simulation.suivante", "Étape suivante");
   } else {
-    zoneSuivante.textContent = "Dernière ligne droite !";
-    bouton.textContent = "Arrivée !";
+    zoneSuivante.textContent = t("simulation.derniere", "Dernière ligne droite !");
+    bouton.textContent = t("simulation.arrivee", "Arrivée !");
   }
 }
 
@@ -122,7 +122,7 @@ boutonPause.addEventListener("click", function () {
     clearInterval(intervalle);
     debutPause = Date.now();
     enPause = true;
-    boutonPause.textContent = "Reprendre";
+    boutonPause.textContent = t("simulation.reprendre", "Reprendre");
     carte.classList.add("en-pause");
     bouton.disabled = true;
     libererEcran();
@@ -133,7 +133,7 @@ boutonPause.addEventListener("click", function () {
     debutEtape += dureePause;
     intervalle = setInterval(actualiser, 30);
     enPause = false;
-    boutonPause.textContent = "Pause";
+    boutonPause.textContent = t("simulationPage.6", "Pause");
     carte.classList.remove("en-pause");
     bouton.disabled = false;
     garderEcranAllume();
@@ -179,11 +179,11 @@ function terminer() {
   if (simulations.length > 0) {
     const ecart = total - simulations[simulations.length - 1].total;
     const signe = ecart < 0 ? "−" : "+";
-    comparaison = '<span class="' + (ecart < 0 ? "gain" : "perte") + '">' + signe + formaterDuree(Math.abs(ecart)) + "</span> par rapport à la précédente";
+    comparaison = '<span class="' + (ecart < 0 ? "gain" : "perte") + '">' + signe + formaterDuree(Math.abs(ecart)) + "</span>" + t("simulation.precedente", " par rapport à la précédente");
   }
 
-  zoneNumero.textContent = "Simulation terminée";
-  zoneNom.textContent = "Bravo !";
+  zoneNumero.textContent = t("simulation.terminee", "Simulation terminée");
+  zoneNom.textContent = t("simulation.bravo", "Bravo !");
   zoneEtape.textContent = formaterChrono(total);
   document.querySelector(".chrono-label").hidden = true;
   zoneTotal.hidden = true;
@@ -191,11 +191,11 @@ function terminer() {
 
   document.getElementById("chrono-resultat").innerHTML =
     '<div class="station"><ul class="chiffres">' +
-    "<li><span>Course à pied</span><strong>" + formaterChrono(totalCourse) + "</strong></li>" +
-    "<li><span>Stations</span><strong>" + formaterChrono(totalStations) + "</strong></li></ul>" +
-    '<details class="detail"><summary>Détail des 16 étapes</summary><ul class="etapes">' + lignes + "</ul></details></div>" +
-    '<a href="suivi.html" class="bouton">Voir mon suivi</a>' +
-    '<button class="secondaire" onclick="location.reload()">Nouvelle simulation</button>';
+    "<li><span>" + t("commun.course", "Course à pied") + "</span><strong>" + formaterChrono(totalCourse) + "</strong></li>" +
+    "<li><span>" + t("commun.stations", "Stations") + "</span><strong>" + formaterChrono(totalStations) + "</strong></li></ul>" +
+    '<details class="detail"><summary>' + t("simulation.detail", "Détail des 16 étapes") + '</summary><ul class="etapes">' + lignes + "</ul></details></div>" +
+    '<a href="suivi.html" class="bouton">' + t("simulation.voirSuivi", "Voir mon suivi") + "</a>" +
+    '<button class="secondaire" onclick="location.reload()">' + t("simulation.nouvelle", "Nouvelle simulation") + "</button>";
 
   // Enregistrer la simulation pour le suivi
   simulations.push({ id: Date.now(), date: new Date().toISOString().slice(0, 10), total: total, temps: temps });

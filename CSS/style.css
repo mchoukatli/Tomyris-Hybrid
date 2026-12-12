@@ -378,6 +378,7 @@ body.en-course {
 .frise-construction { background-color: #f0a37f; }
 .frise-intensite { background-color: var(--accent); }
 .frise-affutage { background-color: var(--vert); }
+.frise-libre { background-color: #7a7a7a; }
 button:disabled {
     opacity: 0.4;
 }
@@ -831,4 +832,133 @@ details.station summary {
     border-left: 5px solid var(--accent);
     padding: 14px;
     margin-bottom: 8px;
+}
+
+/* ===== La page vitrine (index.html) ===== */
+.vitrine .accroche {
+    margin: 24px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.vitrine h1 {
+    font-size: 2.4rem;
+    margin: 4px 0 12px;
+}
+.vitrine .intro {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--texte-moyen);
+    margin: 0;
+}
+.vitrine h2 {
+    font-size: 1.3rem;
+    margin: 36px 0 12px;
+}
+.rassurance {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+    margin: 10px 0 0;
+}
+.pour-qui {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.pour-qui li {
+    background-color: var(--carte);
+    border: 1px solid var(--gris-clair);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+}
+.fonctions {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.fonctions li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background-color: var(--carte);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 8px;
+}
+.fonctions svg {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.fonctions h3 {
+    font-size: 1rem;
+    margin: 2px 0 4px;
+}
+.fonctions p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--texte-moyen);
+}
+.comment {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 8px;
+    counter-reset: etape;
+}
+.comment li {
+    counter-increment: etape;
+    position: relative;
+    background-color: var(--carte);
+    border-radius: 14px;
+    padding: 14px 14px 14px 58px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+.comment li::before {
+    content: counter(etape);
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--sur-accent);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Le choix de la langue (vitrine et parcours de départ) ===== */
+.choix-langue {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.choix-langue a {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--gris-clair);
+    color: var(--texte-doux);
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+.choix-langue a.actif {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--sur-accent);
 }

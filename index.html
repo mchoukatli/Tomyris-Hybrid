@@ -2,13 +2,103 @@
 <html lang="fr">
     <head>
         <meta charset="utf-8">
-        <title>Prépare ton Hyrox</title>
+        <title data-t="vitrine.titrePage">Prépare ton Hyrox</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Application d'entraînement Hyrox : un planning personnalisé, des séances détaillées, un chrono de simulation et ton plan de course en duo.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
-        <!-- Ouvrir directement la page d'accueil de l'application -->
-        <meta http-equiv="refresh" content="0; url=HTML/accueil.html">
+        <link rel="stylesheet" href="CSS/style.css">
+        <script src="JS/langues/en.js" defer></script>
+        <script src="JS/langue.js" defer></script>
+        <script src="JS/vitrine.js" defer></script>
     </head>
     <body>
-        <p><a href="HTML/accueil.html">Ouvrir l'application</a></p>
+        <main class="vitrine">
+            <!-- 1. L'accroche -->
+            <p class="accroche" data-t="vitrine.accroche">Application d'entraînement Hyrox</p>
+            <h1 data-t="vitrine.titre">Prépare ton Hyrox</h1>
+            <p class="intro" data-t="vitrine.intro">Un plan d'entraînement qui s'adapte à toi, à ta course et à ta forme, du premier jour jusqu'à la ligne d'arrivée.</p>
+            <a href="HTML/questionnaire.html" class="bouton" data-t="vitrine.commencer">Commencer</a>
+            <p class="rassurance" data-t="vitrine.rassurance">4 étapes, environ 3 minutes · Sans compte · Tes données restent sur ton téléphone</p>
+
+            <!-- 2. Pour qui -->
+            <h2 data-t="vitrine.pourQui">Pour qui ?</h2>
+            <ul class="pour-qui">
+                <li data-t="vitrine.pourQui1">Débutant·e ou confirmé·e</li>
+                <li data-t="vitrine.pourQui2">En solo ou en duo</li>
+                <li data-t="vitrine.pourQui3">Avec une course prévue… ou pas encore</li>
+                <li data-t="vitrine.pourQui4">En salle équipée ou avec peu de matériel</li>
+            </ul>
+
+            <!-- 3. Ce que fait l'application -->
+            <h2 data-t="vitrine.fonctions">Tout ce qu'il te faut</h2>
+            <ul class="fonctions">
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f1Titre">Un planning qui s'adapte</h3>
+                        <p data-t="vitrine.f1Texte">Construit jusqu'à ta course, ou en entraînement libre si tu n'as pas encore de date. Il s'allège quand tu es fatigué·e.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f2Titre">Des séances détaillées</h3>
+                        <p data-t="vitrine.f2Texte">Chaque exercice expliqué, tes allures de course calculées à partir de ton temps sur 5 km, et le matériel que tu as vraiment.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f3Titre">Tes points faibles travaillés</h3>
+                        <p data-t="vitrine.f3Texte">L'application repère les stations où tu perds du temps et les place dans tes séances.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f4Titre">Un chrono de simulation</h3>
+                        <p data-t="vitrine.f4Texte">Course et stations, étape par étape, comme le jour J. Et une prédiction de ton temps final.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f5Titre">Ta progression</h3>
+                        <p data-t="vitrine.f5Texte">Tes simulations et tes courses officielles, au même endroit, pour voir le chemin parcouru.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.5-.1 1-.2 1.5-.2 3.3 0 6 2.7 6 6"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f6Titre">En duo, qui fait quoi</h3>
+                        <p data-t="vitrine.f6Texte">La répartition des stations entre partenaires, pour arriver le jour J avec un vrai plan de course.</p>
+                    </div>
+                </li>
+                <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2"/></svg>
+                    <div>
+                        <h3 data-t="vitrine.f7Titre">Les règles et les charges</h3>
+                        <p data-t="vitrine.f7Texte">Les poids de ta catégorie, les règles des stations et le calendrier des courses, toujours sous la main.</p>
+                    </div>
+                </li>
+            </ul>
+
+            <!-- 4. Comment ça marche -->
+            <h2 data-t="vitrine.comment">Comment ça marche</h2>
+            <ol class="comment">
+                <li data-t="vitrine.etape1"><strong>Présente-toi</strong> : ton niveau, ta catégorie, tes charges et ton matériel.</li>
+                <li data-t="vitrine.etape2"><strong>Choisis ta course</strong>, ou entraîne-toi sans date : le planning basculera dès que tu en choisiras une.</li>
+                <li data-t="vitrine.etape3"><strong>Suis tes séances</strong> : tu notes ce que tu as fait, l'application s'ajuste.</li>
+            </ol>
+
+            <!-- 5. Le dernier appel -->
+            <a href="HTML/questionnaire.html" class="bouton" data-t="vitrine.commencer">Commencer</a>
+            <p class="rassurance" data-t="vitrine.appareils">Fonctionne sur téléphone et sur ordinateur</p>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
+        </footer>
     </body>
 </html>

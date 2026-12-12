@@ -15,7 +15,7 @@ function remplirDivisions() {
   for (const nom of divisions[format]) {
     const option = document.createElement("option");
     option.value = nom;
-    option.textContent = nom;
+    option.textContent = t("division." + nom, nom);
     menuDivision.appendChild(option);
   }
 }
@@ -35,7 +35,7 @@ boutonEnregistrer.addEventListener("click", function () {
   const division = menuDivision.value;
 
   if (format === "") {
-    document.getElementById("resume").textContent = "Choisis un format !";
+    document.getElementById("resume").textContent = t("categorie.choisisFormatErreur", "Choisis un format !");
     return;
   }
 

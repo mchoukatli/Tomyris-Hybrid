@@ -45,9 +45,9 @@ const stationsRepere = [
   { cle: "push", nom: "Sled push", repere: 210 },
   { cle: "pull", nom: "Sled pull", repere: 270 },
   { cle: "burpees", nom: "Burpee broad jumps", repere: 300 },
-  { cle: "row", nom: "Rameur", repere: 285 },
+  { cle: "row", nom: t("charges.Rameur", "Rameur"), repere: 285 },
   { cle: "farmer", nom: "Farmers carry", repere: 120 },
-  { cle: "fente", nom: "Fentes", repere: 270 },
+  { cle: "fente", nom: t("materiel.fente", "Fentes"), repere: 270 },
   { cle: "ball", nom: "Wall balls", repere: 360 }
 ];
 
@@ -84,7 +84,7 @@ function stationsFaibles() {
 function calculerPrediction(simulations, course) {
   const derniere = simulations[simulations.length - 1];
   let prediction = derniere.total;
-  let explication = "D'après ta dernière simulation, si la course avait lieu aujourd'hui.";
+  let explication = t("prediction.aujourdhui", "D'après ta dernière simulation, si la course avait lieu aujourd'hui.");
 
   if (course !== null && simulations.length >= 2) {
     // On regarde la progression sur les 5 dernières simulations au maximum
@@ -100,7 +100,7 @@ function calculerPrediction(simulations, course) {
       // On prolonge la progression, sans dépasser 10 % de gain
       const gain = Math.min(gainParJour * joursRestants, derniere.total * 0.10);
       prediction = derniere.total - gain;
-      explication = "En prolongeant ta progression actuelle jusqu'au jour de " + course.nom + ".";
+      explication = t("prediction.progression", "En prolongeant ta progression actuelle jusqu'au jour de {nom}.", { nom: course.nom });
     }
   }
   return { temps: prediction, explication: explication };
@@ -108,7 +108,7 @@ function calculerPrediction(simulations, course) {
 
 // 1. Les redirections
 if (!parcoursTermine && pagesReservees.includes(pageActuelle)) {
-  location.href = "accueil.html";
+  location.href = "../index.html";
 }
 if (parcoursTermine && pageActuelle === "accueil.html") {
   location.href = "mon-parcours.html";
@@ -131,11 +131,11 @@ const icones = {
 
 // Chaque onglet : [adresse, texte, icône, pages où il est allumé]
 const onglets = [
-  ["mon-parcours.html", "Accueil", "accueil", ["mon-parcours.html"]],
-  ["planning.html", "Planning", "planning", ["planning.html"]],
-  ["simulation.html", "Simulation", "simulation", ["simulation.html"]],
-  ["suivi.html", "Suivi", "suivi", ["suivi.html", "mes-temps.html"]],
-  ["plus.html", "Plus", "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html"]]
+  ["mon-parcours.html", t("menu.accueil", "Accueil"), "accueil", ["mon-parcours.html"]],
+  ["planning.html", t("menu.planning", "Planning"), "planning", ["planning.html"]],
+  ["simulation.html", t("menu.simulation", "Simulation"), "simulation", ["simulation.html"]],
+  ["suivi.html", t("menu.suivi", "Suivi"), "suivi", ["suivi.html", "mes-temps.html"]],
+  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html"]]
 ];
 
 if (!parcoursTermine) {
@@ -154,7 +154,7 @@ if (!parcoursTermine) {
 }
 
 // 3. Les sous-onglets du Suivi : simulations et courses officielles
-const pagesSuivi = [["suivi.html", "Simulations"], ["mes-temps.html", "Courses officielles"]];
+const pagesSuivi = [["suivi.html", t("suivi.simulations", "Simulations")], ["mes-temps.html", t("suivi.courses", "Courses officielles")]];
 const titre = document.querySelector("h1");
 if (parcoursTermine && titre !== null && (pageActuelle === "suivi.html" || pageActuelle === "mes-temps.html")) {
   let html = '<div class="sous-onglets">';
@@ -166,16 +166,16 @@ if (parcoursTermine && titre !== null && (pageActuelle === "suivi.html" || pageA
 
 // 4. Les étapes du parcours de départ (avant d'avoir fini)
 const etapesParcours = {
-  "questionnaire.html": [1, "Mon niveau"],
-  "resultat.html": [1, "Mon niveau"],
-  "categorie.html": [2, "Ma catégorie"],
-  "poids.html": [3, "Mes charges"],
-  "materiels.html": [4, "Mon matériel"]
+  "questionnaire.html": [1, t("parcours.niveau", "Mon niveau")],
+  "resultat.html": [1, t("parcours.niveau", "Mon niveau")],
+  "categorie.html": [2, t("parcours.categorie", "Ma catégorie")],
+  "poids.html": [3, t("parcours.charges", "Mes charges")],
+  "materiels.html": [4, t("parcours.materiel", "Mon matériel")]
 };
 if (!parcoursTermine && titre !== null && etapesParcours[pageActuelle] !== undefined) {
   const [numero, nom] = etapesParcours[pageActuelle];
   titre.insertAdjacentHTML("beforebegin",
-    '<div class="etapes-parcours"><p>Étape ' + numero + " sur 4 · " + nom + "</p>" +
+    '<div class="etapes-parcours"><p>' + t("parcours.etape", "Étape {numero} sur 4 · {nom}", { numero: numero, nom: nom }) + "</p>" +
     '<div class="barre"><div style="width: ' + (numero * 25) + '%"></div></div></div>');
 }
 
@@ -187,10 +187,10 @@ const pagesAvecRetour = {
 };
 if (titre !== null && pagesAvecRetour[pageActuelle] !== undefined) {
   if (parcoursTermine) {
-    titre.insertAdjacentHTML("beforebegin", '<a href="' + pagesAvecRetour[pageActuelle] + '" class="retour">‹ Retour</a>');
+    titre.insertAdjacentHTML("beforebegin", '<a href="' + pagesAvecRetour[pageActuelle] + '" class="retour">' + t("commun.retour", "‹ Retour") + '</a>');
   } else if (pageActuelle === "toutes-charges.html" || pageActuelle === "regles.html") {
     // Pendant le parcours de départ, on revient simplement à la page précédente
-    titre.insertAdjacentHTML("beforebegin", '<a href="#" class="retour" onclick="history.back(); return false;">‹ Retour</a>');
+    titre.insertAdjacentHTML("beforebegin", '<a href="#" class="retour" onclick="history.back(); return false;">' + t("commun.retour", "‹ Retour") + '</a>');
   }
 }
 
@@ -209,6 +209,16 @@ if (menuTheme !== null) {
   });
 }
 
+// 6 bis. Le choix de la langue, sur la page « Plus »
+const menuLangue = document.getElementById("langue-choix");
+if (menuLangue !== null) {
+  menuLangue.value = langue;
+  menuLangue.addEventListener("change", function () {
+    localStorage.setItem("langue", menuLangue.value);
+    location.reload();
+  });
+}
+
 // 7. Cacher ce qui est réservé aux duos
 if (localStorage.getItem("format") !== "duo") {
   for (const element of document.querySelectorAll("[data-duo]")) {
@@ -221,13 +231,13 @@ const pied = document.querySelector("footer");
 if (pied !== null) {
   const lienTest = document.createElement("a");
   lienTest.href = "#";
-  lienTest.textContent = "Réinitialiser l'application (test)";
+  lienTest.textContent = t("commun.test", "Réinitialiser l'application (test)");
   lienTest.className = "modifier";
   lienTest.addEventListener("click", function (evenement) {
     evenement.preventDefault();
-    if (confirm("Tout effacer et revenir à l'accueil ?")) {
+    if (confirm(t("commun.testConfirmer", "Tout effacer et revenir à l'accueil ?"))) {
       localStorage.clear();
-      location.href = "accueil.html";
+      location.href = "../index.html";
     }
   });
   pied.appendChild(lienTest);

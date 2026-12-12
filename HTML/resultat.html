@@ -2,28 +2,30 @@
 <html lang="fr">
     <head>
         <meta charset="utf-8">
-        <title>Résultat</title>
+        <title data-t="resultat.titrePage">Résultat</title>
         <meta name="author" content="CHOUKATLI Myriam">
         <meta name="description" content="Résultat du niveau obtenu">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
         <script src="../JS/commun.js" defer></script>
         <script src="../JS/resultat.js" defer></script>
     </head>
     <body>
         <nav></nav>
         <main>
-            <h1>Ton niveau</h1>
+            <h1 data-t="resultat.titre">Ton niveau</h1>
             <div class="station">
                 <p class="compte" id="niveau-obtenu"></p>
                 <p id="niveau-texte"></p>
             </div>
-            <a href="categorie.html" class="bouton" id="niveau-suite">Continuer : ma catégorie</a>
+            <a href="categorie.html" class="bouton" id="niveau-suite" data-t="resultat.suite">Continuer : ma catégorie</a>
         </main>
         <footer>
-            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
-            <p>Application indépendante, non affiliée à HYROX.</p>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
         </footer>
     </body>
 </html>

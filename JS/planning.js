@@ -1,18 +1,16 @@
 // ===== Les données du planning =====
-const nomsJours = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const typesSeances = ["Course d'endurance", "Course fractionnée", "Technique des stations", "Renforcement",
   "Enchaînement Hyrox", "Simulation", "Récupération active"];
-const ressentis = ["Épuisant", "Dur", "Correct", "Bien", "Facile"];
+const ressentis = [t("ressenti.1", "Épuisant"), t("ressenti.2", "Dur"), t("ressenti.3", "Correct"), t("ressenti.4", "Bien"), t("ressenti.5", "Facile")];
 
 // Le point nutrition, affiché sous les séances intenses
 const pointNutrition =
-  '<details class="nutrition"><summary>Point nutrition</summary><ul>' +
-  "<li><strong>Avant :</strong> prends ton dernier repas 2 à 3 heures avant la séance. Si tu as faim plus tard, choisis une petite collation facile à digérer.</li>" +
-  "<li><strong>Pendant :</strong> bois régulièrement par petites gorgées, surtout s'il fait chaud ou si la séance est longue.</li>" +
-  "<li><strong>Séance longue ou très intense :</strong> une boisson d'effort, des électrolytes ou un gel apportant des glucides peuvent t'aider. Teste-les toujours à l'entraînement, jamais pour la première fois le jour de la course.</li>" +
-  "<li><strong>Après :</strong> réhydrate-toi, puis prends un repas ou une collation avec des glucides et des protéines dans les heures qui suivent.</li>" +
-  '</ul><p class="modifier">Conseils généraux, qui ne remplacent pas l\'avis d\'un professionnel de santé. ' +
-  "Pour des conseils adaptés à toi, consulte un médecin ou un diététicien-nutritionniste.</p></details>";
+  '<details class="nutrition"><summary>' + t("nutrition.titre", "Point nutrition") + "</summary><ul>" +
+  "<li>" + t("nutrition.avant", "<strong>Avant :</strong> prends ton dernier repas 2 à 3 heures avant la séance. Si tu as faim plus tard, choisis une petite collation facile à digérer.") + "</li>" +
+  "<li>" + t("nutrition.pendant", "<strong>Pendant :</strong> bois régulièrement par petites gorgées, surtout s'il fait chaud ou si la séance est longue.") + "</li>" +
+  "<li>" + t("nutrition.long", "<strong>Séance longue ou très intense :</strong> une boisson d'effort, des électrolytes ou un gel apportant des glucides peuvent t'aider. Teste-les toujours à l'entraînement, jamais pour la première fois le jour de la course.") + "</li>" +
+  "<li>" + t("nutrition.apres", "<strong>Après :</strong> réhydrate-toi, puis prends un repas ou une collation avec des glucides et des protéines dans les heures qui suivent.") + "</li>" +
+  '</ul><p class="modifier">' + t("nutrition.avertissement", "Conseils généraux, qui ne remplacent pas l'avis d'un professionnel de santé. Pour des conseils adaptés à toi, consulte un médecin ou un diététicien-nutritionniste.") + "</p></details>";
 
 const zone = document.getElementById("planning");
 const course = JSON.parse(localStorage.getItem("course"));
@@ -38,11 +36,11 @@ if (planning !== null && planning.jours !== undefined) {
 // ===== Les outils =====
 // "2026-11-30" -> "lundi 30 novembre"
 function jourEnLettres(texte) {
-  return new Date(texte + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return new Date(texte + "T00:00:00").toLocaleDateString(localeDates, { weekday: "long", day: "numeric", month: "long" });
 }
 
 function dateCourte(date) {
-  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  return date.toLocaleDateString(localeDates, { day: "numeric", month: "long" });
 }
 
 // Empêcher le texte d'une note d'être lu comme du HTML
@@ -81,9 +79,10 @@ function menuJours(lundi) {
     const date = ajouterJours(lundi, j);
     if (date > aujourdhui) break;
     dernier = enTexte(date);
-    options += '<option value="' + dernier + '">' + nomsJours[j] + " " + dateCourte(date) + "</option>";
+    const nomJour = jourEnLettres(dernier);
+    options += '<option value="' + dernier + '">' + nomJour.charAt(0).toUpperCase() + nomJour.slice(1) + "</option>";
   }
-  return '<label>Quel jour ?<select class="journal-date">' + options.replace('value="' + dernier + '"', 'value="' + dernier + '" selected') + "</select></label>";
+  return "<label>" + t("planning.quelJour", "Quel jour ?") + '<select class="journal-date">' + options.replace('value="' + dernier + '"', 'value="' + dernier + '" selected') + "</select></label>";
 }
 
 function menuRessenti() {
@@ -91,16 +90,16 @@ function menuRessenti() {
   for (let r = 0; r < ressentis.length; r++) {
     options += '<option value="' + (r + 1) + '"' + (r === 2 ? " selected" : "") + ">" + ressentis[r] + "</option>";
   }
-  return '<label>Ressenti<select class="journal-ressenti">' + options + "</select></label>";
+  return "<label>" + t("planning.ressenti", "Ressenti") + '<select class="journal-ressenti">' + options + "</select></label>";
 }
 
 // La petite ligne sous le nom d'une séance notée
 function statutEntree(entree) {
   if (entree.faite) {
-    const jour = new Date(entree.date + "T00:00:00").toLocaleDateString("fr-FR", { weekday: "long" });
-    return "Faite " + jour + " · " + ressentis[entree.ressenti - 1];
+    const jour = new Date(entree.date + "T00:00:00").toLocaleDateString(localeDates, { weekday: "long" });
+    return t("planning.faiteLe", "Faite {jour}", { jour: jour }) + " · " + ressentis[entree.ressenti - 1];
   }
-  return "Pas faite";
+  return t("planning.pasFaite", "Pas faite");
 }
 
 // Une ligne de la liste des séances
@@ -122,15 +121,15 @@ function afficherFormulaire() {
   for (let n = 1; n <= 10; n++) {
     options += '<option value="' + n + '"' + (n === 5 ? " selected" : "") + ">" + n + "</option>";
   }
-  let html = '<div class="station"><h2>Créer mon planning</h2>';
-  html += '<label>Combien de séances par semaine ?<select id="planning-nombre">' + options + "</select></label>";
-  html += '<p class="modifier">Tu pourras changer ce nombre à tout moment, et faire tes séances les jours que tu veux.</p>';
+  let html = '<div class="station"><h2>' + t("accueil.creerPlanning", "Créer mon planning") + "</h2>";
+  html += "<label>" + t("planning.combien", "Combien de séances par semaine ?") + '<select id="planning-nombre">' + options + "</select></label>";
+  html += '<p class="modifier">' + t("planning.changerNombre", "Tu pourras changer ce nombre à tout moment, et faire tes séances les jours que tu veux.") + "</p>";
   if (format === "duo" || format === "relais") {
-    html += "<p>D'habitude, vous vous entraînez :</p>";
-    html += '<label><input type="radio" name="ensemble" value="oui" checked> Ensemble</label>';
-    html += '<label><input type="radio" name="ensemble" value="non"> Séparément</label>';
+    html += "<p>" + t("planning.habitude", "D'habitude, vous vous entraînez :") + "</p>";
+    html += '<label><input type="radio" name="ensemble" value="oui" checked> ' + t("planning.ensemble", "Ensemble") + "</label>";
+    html += '<label><input type="radio" name="ensemble" value="non"> ' + t("planning.separement", "Séparément") + "</label>";
   }
-  html += '<button id="planning-creer">Créer mon planning</button></div>';
+  html += '<button id="planning-creer">' + t("accueil.creerPlanning", "Créer mon planning") + "</button></div>";
   zone.innerHTML = html;
 
   document.getElementById("planning-creer").addEventListener("click", function () {
@@ -146,18 +145,13 @@ function afficherFormulaire() {
 }
 
 function afficherPlanning() {
-  const debut = new Date(planning.debut + "T00:00:00");
-  const jourCourse = new Date(course.date + "T00:00:00");
-  const nbSemaines = Math.round((lundiDe(jourCourse) - debut) / UNE_SEMAINE) + 1;
-
-  if (nbSemaines < 1) {
-    zone.innerHTML = '<p>Ta course est passée. Choisis ta prochaine course dans <a href="mon-parcours.html">Mon parcours</a>.</p>';
-    return;
-  }
-
-  const phases = calculerPhases(nbSemaines, niveau);
-  const semaineActuelle = Math.min(nbSemaines - 1, Math.max(0, Math.round((lundiDe(new Date()) - debut) / UNE_SEMAINE)));
-  if (semaineAffichee === null) semaineAffichee = semaineActuelle;
+  // Le plan : entraînement libre, ou préparation jusqu'à la course (calculé dans calcul-planning.js)
+  const plan = construirePlan(planning, course, niveau);
+  const debut = plan.debut;
+  const phases = plan.phases;
+  const semaineActuelle = plan.semaineActuelle;
+  const avecCourse = plan.semaineCourse !== null;
+  if (semaineAffichee === null || semaineAffichee > plan.derniere) semaineAffichee = semaineActuelle;
 
   const phase = phases[semaineAffichee];
   let seances = seancesDeLaSemaine(phases, semaineAffichee, planning.seancesParSemaine, profil);
@@ -201,19 +195,25 @@ function afficherPlanning() {
 
   // 1. L'en-tête : la semaine et les flèches
   html += '<div class="semaine-entete">';
-  html += '<button id="semaine-avant" class="fleche" aria-label="Semaine précédente"' + (semaineAffichee === 0 ? " disabled" : "") + ">‹</button>";
-  html += "<div><h2>Semaine " + (semaineAffichee + 1) + " sur " + nbSemaines + "</h2>";
+  html += '<button id="semaine-avant" class="fleche" aria-label="' + t("planning.precedente", "Semaine précédente") + '"' + (semaineAffichee === 0 ? " disabled" : "") + ">‹</button>";
+  html += "<div><h2>" + (avecCourse ? t("planning.semaineSur", "Semaine {n} sur {total}", { n: semaineAffichee + 1, total: plan.semaineCourse + 1 }) : t("commun.semaine", "Semaine {n}", { n: semaineAffichee + 1 })) + "</h2>";
   html += "<p>" + dateCourte(lundi) + " – " + dateCourte(dimanche) + " · " + phasesInfos[phase].nom;
-  if (semaineAffichee === semaineActuelle) html += ' · <span class="cette-semaine">cette semaine</span>';
+  if (semaineAffichee === semaineActuelle) html += ' · <span class="cette-semaine">' + t("planning.cetteSemaine", "cette semaine") + "</span>";
   html += "</p></div>";
-  html += '<button id="semaine-apres" class="fleche" aria-label="Semaine suivante"' + (semaineAffichee === nbSemaines - 1 ? " disabled" : "") + ">›</button>";
+  html += '<button id="semaine-apres" class="fleche" aria-label="' + t("planning.suivante", "Semaine suivante") + '"' + (semaineAffichee === plan.derniere ? " disabled" : "") + ">›</button>";
   html += "</div>";
 
   // 2. La progression
-  const joursRestants = Math.round((jourCourse - aujourdhuiMinuit()) / 86400000);
-  html += '<div class="progression"><span>' + nbFaites + " sur " + seances.length + " faite" + (nbFaites > 1 ? "s" : "");
-  if (notes.extras.length > 0) html += " · +" + notes.extras.length + " en plus";
-  html += "</span><span>J-" + joursRestants + "</span></div>";
+  html += '<div class="progression"><span>' + (nbFaites > 1 ? t("planning.faites", "{n} sur {total} faites", { n: nbFaites, total: seances.length }) : t("planning.faite", "{n} sur {total} faite", { n: nbFaites, total: seances.length }));
+  if (notes.extras.length > 0) html += t("planning.enPlus", " · +{n} en plus", { n: notes.extras.length });
+  html += "</span>";
+  if (avecCourse) {
+    const joursRestants = Math.round((new Date(course.date + "T00:00:00") - aujourdhuiMinuit()) / 86400000);
+    html += "<span>" + t("accueil.compte", "J-{n}", { n: joursRestants }) + "</span>";
+  } else {
+    html += '<span><a href="mon-parcours.html">' + t("accueil.choisirCourse", "Choisir une course") + "</a></span>";
+  }
+  html += "</div>";
   html += '<div class="barre"><div style="width: ' + Math.min(100, Math.round(nbFaites / seances.length * 100)) + '%"></div></div>';
 
   // 3. Les messages importants
@@ -236,7 +236,7 @@ function afficherPlanning() {
     }
   }
   if (doublon !== null) {
-    html += '<p class="adaptation">Deux séances intenses le ' + jourEnLettres(doublon) + " : pense à bien récupérer avant la prochaine.</p>";
+    html += '<p class="adaptation">' + t("planning.doublon", "Deux séances intenses le {jour} : pense à bien récupérer avant la prochaine.", { jour: jourEnLettres(doublon) }) + "</p>";
   }
 
   // 4. Les séances
@@ -253,76 +253,81 @@ function afficherPlanning() {
       classes += entree.faite ? " faite" : " manquee";
       sousTitre = statutEntree(entree);
       if (entree.note !== "") corps = '<p class="note">« ' + sansHtml(entree.note) + " »</p>" + corps;
-      corps += '<a href="#" class="journal-retirer">Annuler ma réponse</a>';
+      corps += '<a href="#" class="journal-retirer">' + t("planning.annuler", "Annuler ma réponse") + "</a>";
     } else if (semaineCommencee) {
       corps += '<div class="journal-boutons">' +
-        '<button class="journal-ouvrir" data-faite="oui">Je l\'ai faite</button>' +
-        '<button class="secondaire journal-ouvrir" data-faite="non">Pas pu la faire</button></div>';
+        '<button class="journal-ouvrir" data-faite="oui">' + t("planning.jeLaiFaite", "Je l'ai faite") + "</button>" +
+        '<button class="secondaire journal-ouvrir" data-faite="non">' + t("planning.pasPu", "Pas pu la faire") + "</button></div>";
     } else {
-      corps += '<p class="modifier">Tu pourras la noter à partir du ' + jourEnLettres(enTexte(lundi)) + ".</p>";
+      corps += '<p class="modifier">' + t("planning.aPartirDu", "Tu pourras la noter à partir du {jour}.", { jour: jourEnLettres(enTexte(lundi)) }) + "</p>";
     }
-    html += ligneSeance("s" + i, type, sousTitre, classes, corps);
+    html += ligneSeance("s" + i, nomSeance(type), sousTitre, classes, corps);
   }
   for (let e = 0; e < notes.extras.length; e++) {
     const extra = notes.extras[e];
     let corps = "";
     if (extra.note !== "") corps += '<p class="note">« ' + sansHtml(extra.note) + " »</p>";
-    corps += '<a href="#" class="extra-retirer">Supprimer cette séance</a>';
+    corps += '<a href="#" class="extra-retirer">' + t("planning.supprimer", "Supprimer cette séance") + "</a>";
     const classes = " faite en-plus" + (intenses.includes(extra.type) ? " intense" : "");
-    html += ligneSeance("e" + e, extra.type + ' <span class="badge badge-plus">En plus</span>', statutEntree(extra), classes, corps);
+    html += ligneSeance("e" + e, nomSeance(extra.type) + ' <span class="badge badge-plus">' + t("planning.badgePlus", "En plus") + "</span>", statutEntree(extra), classes, corps);
   }
-  if (lundiDe(jourCourse).getTime() === lundi.getTime()) {
+  if (avecCourse && semaineAffichee === plan.semaineCourse) {
     html += '<li class="seance jour-course"><div class="seance-entete"><span class="rond" aria-hidden="true"></span>' +
-      '<span class="seance-titre"><strong>Jour de course : ' + course.nom + "</strong><span>" + jourEnLettres(course.date) + "</span></span></div></li>";
+      '<span class="seance-titre"><strong>' + t("planning.jourCourse", "Jour de course : {nom}", { nom: course.nom }) + "</strong><span>" + jourEnLettres(course.date) + "</span></span></div></li>";
   }
   html += "</ul>";
 
   if (semaineCommencee) {
-    html += '<button id="extra-ouvrir" class="ajouter">+ Ajouter une séance</button>';
+    html += '<button id="extra-ouvrir" class="ajouter">' + t("planning.ajouter", "+ Ajouter une séance") + "</button>";
   }
 
   // 5. Les réglages, repliés
-  let resumeReglages = planning.seancesParSemaine + " séance" + (planning.seancesParSemaine > 1 ? "s" : "") + "/sem.";
-  resumeReglages += choix.sansMateriel ? " · sans matériel" : " · matériel habituel";
-  if (format === "duo" || format === "relais") resumeReglages += choix.aDeux ? " · à deux" : " · seul·e";
+  let resumeReglages = planning.seancesParSemaine > 1 ? t("planning.nbSeances", "{n} séances/sem.", { n: planning.seancesParSemaine }) : t("planning.nbSeance", "{n} séance/sem.", { n: planning.seancesParSemaine });
+  resumeReglages += " · " + (choix.sansMateriel ? t("planning.sansMateriel", "sans matériel") : t("planning.materielHabituel", "matériel habituel"));
+  if (format === "duo" || format === "relais") resumeReglages += " · " + (choix.aDeux ? t("planning.aDeux", "à deux") : t("planning.seul", "seul·e"));
 
   html += '<details class="reglages"' + (reglagesOuverts ? " open" : "") + ">";
-  html += "<summary>Réglages <span>" + resumeReglages + "</span></summary>";
-  html += "<p>" + nbSemaines + " semaine" + (nbSemaines > 1 ? "s" : "") + " jusqu'à " + course.nom + " · niveau " + niveau + "</p>";
+  html += "<summary>" + t("planning.reglages", "Réglages") + " <span>" + resumeReglages + "</span></summary>";
+  if (avecCourse) {
+    const nbSemaines = plan.semaineCourse - semaineActuelle + 1;
+    html += "<p>" + (nbSemaines > 1 ? t("planning.semainesJusqua", "{n} semaines jusqu'à {nom}", { n: nbSemaines, nom: course.nom }) : t("planning.semaineJusqua", "{n} semaine jusqu'à {nom}", { n: nbSemaines, nom: course.nom })) + " · " + t("planning.niveau", "niveau {niveau}", { niveau: nomNiveau(niveau) }) + "</p>";
+  } else {
+    html += "<p>" + phasesInfos.libre.nom + " · " + t("planning.niveau", "niveau {niveau}", { niveau: nomNiveau(niveau) }) + "</p>";
+  }
   html += '<div class="frise">';
-  for (const cle of ["base", "construction", "intensite", "affutage"]) {
+  for (const cle of ["libre", "base", "construction", "intensite", "affutage"]) {
     const nombre = phases.filter(function (p) { return p === cle; }).length;
     if (nombre > 0) {
       html += '<div class="frise-' + cle + '" style="flex: ' + nombre + '">' + phasesInfos[cle].nom + "</div>";
     }
   }
   html += "</div>";
-  html += '<p class="modifier">Phase ' + phasesInfos[phase].nom + " : " + phasesInfos[phase].texte + "</p>";
+  html += '<p class="modifier">' + t("planning.phase", "Phase {nom} : {texte}", { nom: phasesInfos[phase].nom, texte: phasesInfos[phase].texte }) + "</p>";
 
   let options = "";
   for (let n = 1; n <= 10; n++) {
     options += '<option value="' + n + '"' + (n === planning.seancesParSemaine ? " selected" : "") + ">" + n + "</option>";
   }
-  html += '<label>Séances par semaine<select id="planning-nombre">' + options + "</select></label>";
-  html += '<label>Matériel aujourd\'hui<select id="jour-materiel">' +
-    '<option value="habituel"' + (choix.sansMateriel ? "" : " selected") + ">Mon matériel habituel</option>" +
-    '<option value="aucun"' + (choix.sansMateriel ? " selected" : "") + ">Sans matériel</option></select></label>";
+  html += "<label>" + t("planning.parSemaine", "Séances par semaine") + '<select id="planning-nombre">' + options + "</select></label>";
+  html += "<label>" + t("planning.materielAujourdhui", "Matériel aujourd'hui") + '<select id="jour-materiel">' +
+    '<option value="habituel"' + (choix.sansMateriel ? "" : " selected") + ">" + t("planning.monMateriel", "Mon matériel habituel") + "</option>" +
+    '<option value="aucun"' + (choix.sansMateriel ? " selected" : "") + ">" + t("planning.sansMaterielOption", "Sans matériel") + "</option></select></label>";
   if (format === "duo" || format === "relais") {
-    html += '<label>Aujourd\'hui, je m\'entraîne<select id="jour-ensemble">' +
-      '<option value="seul"' + (choix.aDeux ? "" : " selected") + ">Seul·e</option>" +
-      '<option value="deux"' + (choix.aDeux ? " selected" : "") + ">À deux</option></select></label>";
+    html += "<label>" + t("planning.jeMEntraine", "Aujourd'hui, je m'entraîne") + '<select id="jour-ensemble">' +
+      '<option value="seul"' + (choix.aDeux ? "" : " selected") + ">" + t("planning.seulOption", "Seul·e") + "</option>" +
+      '<option value="deux"' + (choix.aDeux ? " selected" : "") + ">" + t("planning.deuxOption", "À deux") + "</option></select></label>";
   }
   // Le profil sportif utilisé pour le planning
-  const nomsTypes = { course: "plutôt course", equilibre: "course et salle", salle: "plutôt salle" };
+  const nomsTypes = { course: t("planning.plutotCourse", "plutôt course"), equilibre: t("planning.courseSalle", "course et salle"), salle: t("planning.plutotSalle", "plutôt salle") };
   const nomsDurees = { 45: "45 min", 60: "1 h", 90: "1 h 30", 120: "2 h" };
-  let texteProfil = (nomsDurees[profil.duree] || profil.duree + " min") + " par séance · " + nomsTypes[profil.type];
-  if (profil.reprise === "course") texteProfil += " · reprise de la course";
-  html += '<p class="modifier">Mon profil : ' + texteProfil + ' · <a href="questionnaire.html">Modifier</a></p>';
-  html += '<p class="modifier">Fais tes séances dans l\'ordre et les jours que tu veux, en évitant d\'enchaîner deux séances intenses.</p>';
-  html += '<a href="#" id="planning-modifier" class="modifier">Recommencer mon planning</a>';
+  let texteProfil = t("planning.parSeance", "{duree} par séance", { duree: nomsDurees[profil.duree] || profil.duree + " min" }) + " · " + nomsTypes[profil.type];
+  if (profil.reprise === "course") texteProfil += " · " + t("planning.reprise", "reprise de la course");
+  html += '<p class="modifier">' + t("planning.monProfil", "Mon profil : {profil}", { profil: texteProfil }) + ' · <a href="questionnaire.html">' + t("commun.modifier", "Modifier") + "</a></p>";
+  html += '<p class="modifier">' + t("planning.ordreLibre", "Fais tes séances dans l'ordre et les jours que tu veux, en évitant d'enchaîner deux séances intenses.") + "</p>";
+  html += '<a href="#" id="planning-modifier" class="modifier">' + t("planning.recommencer", "Recommencer mon planning") + "</a>";
   html += "</details>";
 
-  html += '<p class="modifier">Ce planning est un guide général, pas l\'avis d\'un coach. Écoute ton corps, et consulte un professionnel de santé en cas de douleur.</p>';
+  html += '<p class="modifier">' + t("planning.avertissement", "Ce planning est un guide général, pas l'avis d'un coach. Écoute ton corps, et consulte un professionnel de santé en cas de douleur.") + "</p>";
 
   zone.innerHTML = html;
 
@@ -348,11 +353,11 @@ function afficherPlanning() {
       let formulaire = '<div class="journal-formulaire">';
       if (faite) {
         formulaire += menuJours(lundi) + menuRessenti();
-        formulaire += '<label>Note (facultatif)<input type="text" class="journal-note" placeholder="Comment ça s\'est passé ?"></label>';
+        formulaire += "<label>" + t("planning.note", "Note (facultatif)") + '<input type="text" class="journal-note" placeholder="' + t("planning.commentCa", "Comment ça s'est passé ?") + '"></label>';
       } else {
-        formulaire += '<label>Pourquoi ? (facultatif)<input type="text" class="journal-note" placeholder="Fatigue, blessure, manque de temps…"></label>';
+        formulaire += "<label>" + t("planning.pourquoi", "Pourquoi ? (facultatif)") + '<input type="text" class="journal-note" placeholder="' + t("planning.raisons", "Fatigue, blessure, manque de temps…") + '"></label>';
       }
-      formulaire += '<button class="journal-enregistrer">Enregistrer</button></div>';
+      formulaire += '<button class="journal-enregistrer">' + t("commun.enregistrer", "Enregistrer") + "</button></div>";
       corps.insertAdjacentHTML("beforeend", formulaire);
 
       corps.querySelector(".journal-enregistrer").addEventListener("click", function () {
@@ -388,14 +393,14 @@ function afficherPlanning() {
     boutonExtra.addEventListener("click", function () {
       let options = "";
       for (const type of typesSeances) {
-        options += '<option value="' + type + '">' + type + "</option>";
+        options += '<option value="' + type + '">' + nomSeance(type) + "</option>";
       }
       boutonExtra.insertAdjacentHTML("afterend",
         '<div class="journal-formulaire station-plus">' +
-        '<label>Type de séance<select class="extra-type">' + options + "</select></label>" +
+        "<label>" + t("planning.type", "Type de séance") + '<select class="extra-type">' + options + "</select></label>" +
         menuJours(lundi) + menuRessenti() +
-        '<label>Note (facultatif)<input type="text" class="journal-note"></label>' +
-        '<button class="extra-enregistrer">Ajouter</button></div>');
+        "<label>" + t("planning.note", "Note (facultatif)") + '<input type="text" class="journal-note"></label>' +
+        '<button class="extra-enregistrer">' + t("planning.ajouterBouton", "Ajouter") + "</button></div>");
       boutonExtra.remove();
 
       const formulaire = zone.querySelector(".station-plus");
@@ -463,7 +468,7 @@ function afficherPlanning() {
 
   document.getElementById("planning-modifier").addEventListener("click", function (evenement) {
     evenement.preventDefault();
-    if (confirm("Recommencer ton planning ? Ton journal sera effacé.")) {
+    if (confirm(t("planning.confirmer", "Recommencer ton planning ? Ton journal sera effacé."))) {
       localStorage.removeItem("planning");
       localStorage.removeItem("journalPlanning");
       planning = null;
@@ -476,9 +481,8 @@ function afficherPlanning() {
 }
 
 // ===== Au chargement de la page =====
-if (course === null) {
-  zone.innerHTML = '<p>Pour créer ton planning, choisis d\'abord ta prochaine course dans <a href="mon-parcours.html">Mon parcours</a>.</p>';
-} else if (planning === null) {
+// Pas besoin de course : sans course, le planning fonctionne en entraînement libre
+if (planning === null) {
   afficherFormulaire();
 } else {
   afficherPlanning();

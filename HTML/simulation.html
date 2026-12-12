@@ -8,6 +8,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <link rel="stylesheet" href="../CSS/style.css">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
         <script src="../JS/commun.js" defer></script>
         <script src="../JS/simulation.js" defer></script>
     </head>
@@ -16,21 +18,21 @@
         <main>
             <h1>Simulation</h1>
             <div class="station chrono" id="chrono-carte">
-                <p id="etape-numero" class="etape-numero">8 × (1 km de course + 1 station)</p>
-                <p id="etape-nom" class="etape-nom">Prêt·e ?</p>
+                <p id="etape-numero" class="etape-numero" data-t="simulationPage.1">8 × (1 km de course + 1 station)</p>
+                <p id="etape-nom" class="etape-nom" data-t="simulationPage.2">Prêt·e ?</p>
                 <p id="chrono-etape" class="chrono-etape">0:00:00.00</p>
-                <p class="chrono-label">Temps total</p>
+                <p class="chrono-label" data-t="simulationPage.3">Temps total</p>
                 <p id="chrono-total" class="chrono-total">0:00:00.00</p>
                 <div id="chrono-progression" class="chrono-progression"></div>
-                <p id="etape-suivante" class="etape-suivante">Appuie sur le gros bouton à la fin de chaque étape.</p>
+                <p id="etape-suivante" class="etape-suivante" data-t="simulationPage.4">Appuie sur le gros bouton à la fin de chaque étape.</p>
             </div>
-            <button id="chrono-bouton" class="gros-bouton">Départ</button>
-            <button id="chrono-pause" class="secondaire" hidden>Pause</button>
+            <button id="chrono-bouton" class="gros-bouton" data-t="simulationPage.5">Départ</button>
+            <button id="chrono-pause" class="secondaire" hidden data-t="simulationPage.6">Pause</button>
             <div id="chrono-resultat"></div>
         </main>
         <footer>
-            <p>© 2026 Myriam Choukatli. Tous droits réservés.</p>
-            <p>Application indépendante, non affiliée à HYROX.</p>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
         </footer>
     </body>
 </html>

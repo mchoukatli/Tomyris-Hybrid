@@ -30,23 +30,23 @@ const zoneCategorie = document.getElementById("categorie");
 const tableau = document.getElementById("tableau-poids");
 
 if (format === null) {
-  zoneCategorie.textContent = "Choisis d'abord ta catégorie.";
+  zoneCategorie.textContent = t("poids.dAbordCategorie", "Choisis d'abord ta catégorie.");
 } else {
   const formatAffiche = format.charAt(0).toUpperCase() + format.slice(1);
-  zoneCategorie.textContent = formatAffiche + " – " + division;
+  zoneCategorie.textContent = t("format." + format, formatAffiche) + " – " + t("division." + division, division);
     const lienSuite = document.getElementById("lien-materiel");
   if (parcoursTermine) {
     lienSuite.href = "plus.html";
-    lienSuite.textContent = "Terminé";
+    lienSuite.textContent = t("commun.termine", "Terminé");
   }
   const colonne = colonneParCategorie[format + "-" + division];
 
   if (colonne === undefined) {
-    zoneCategorie.textContent += " : consulte le règlement officiel pour cette catégorie.";
+    zoneCategorie.textContent += t("poids.reglement", " : consulte le règlement officiel pour cette catégorie.");
   } else {
     for (const station of stations) {
       const ligne = document.createElement("li");
-      ligne.innerHTML = "<span>" + station.nom + "</span><strong>" + station[colonne] + "</strong>";
+      ligne.innerHTML = "<span>" + t("charges." + station.nom, station.nom) + "</span><strong>" + station[colonne] + "</strong>";
       tableau.appendChild(ligne);
     }
   }

@@ -20,7 +20,7 @@ bouton.addEventListener("click", function() {
         const reponse = document.querySelector('input[name="q' + i + '"]:checked');
 
         if (reponse === null) {
-            document.getElementById("niveau").textContent = "Réponds à toutes les questions !";
+            document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
             return;
         }
 
@@ -39,7 +39,7 @@ bouton.addEventListener("click", function() {
     for (const nom of ["duree", "type", "reprise"]) {
         const reponse = document.querySelector('input[name="' + nom + '"]:checked');
         if (reponse === null) {
-            document.getElementById("niveau").textContent = "Réponds à toutes les questions !";
+            document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
             return;
         }
         profil[nom] = nom === "duree" ? Number(reponse.value) : reponse.value;
@@ -51,7 +51,7 @@ bouton.addEventListener("click", function() {
     profil.temps5k = null;
     if (minutes5k > 0) {
         if (minutes5k < 12 || minutes5k > 60 || secondes5k > 59) {
-            document.getElementById("niveau").textContent = "Vérifie ton temps sur 5 km.";
+            document.getElementById("niveau").textContent = t("questionnaire.verifie5k", "Vérifie ton temps sur 5 km.");
             return;
         }
         profil.temps5k = minutes5k * 60 + secondes5k;

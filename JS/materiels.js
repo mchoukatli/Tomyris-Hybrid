@@ -35,7 +35,7 @@ document.getElementById("enregistrer-materiel").addEventListener("click", functi
     const reponse = document.querySelector('input[name="' + id + '"]:checked');
 
     if (reponse === null) {
-      document.getElementById("message").textContent = "Réponds à toutes les questions !";
+      document.getElementById("message").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
       return;
     }
 
