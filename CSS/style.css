@@ -962,3 +962,8 @@ details.station summary {
     border-color: var(--accent);
     color: var(--sur-accent);
 }
+
+/* ===== Installer l'application (page « Plus ») ===== */
+#installer-zone .modifier {
+    margin-top: 0;
+}

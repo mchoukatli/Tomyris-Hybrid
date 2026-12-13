@@ -10,3 +10,8 @@ if (themeChoisi !== null) {
 if (localStorage.getItem("parcoursTermine") === "oui") {
   location.replace("HTML/mon-parcours.html");
 }
+
+// L'application installable : on lance le service worker (seulement sur un vrai site, pas en ouvrant le fichier)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js");
+}

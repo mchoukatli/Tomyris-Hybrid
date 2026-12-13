@@ -606,5 +606,13 @@ traductions.en = {
   "plan.egal": "Plan calculated for equal effort time.",
   "plan.commence": "{qui} starts.",
   "plan.parts": "A: {a}, B: {b}, in blocks of {pas}.",
-  "plan.estime": "Estimated time: {temps}"
+  "plan.estime": "Estimated time: {temps}",
+
+  // --- L'application installable ---
+  "plus.application": "App",
+  "installer.installer": "Install the app",
+  "installer.dejaFait": "The app is installed on your device.",
+  "installer.iphone": "On iPhone: in Safari, tap the Share button, then “Add to Home Screen”.",
+  "installer.autre": "Open your browser menu, then “Install app” or “Add to Home screen”.",
+  "installer.bouton": "Add the app to your home screen: it opens full screen and works even without a connection."
 };

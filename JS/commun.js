@@ -219,6 +219,43 @@ if (menuLangue !== null) {
   });
 }
 
+// L'application installable : on lance le service worker (seulement sur un vrai site, pas en ouvrant le fichier)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("../sw.js");
+}
+
+// 6 ter. Installer l'application, depuis la page « Plus »
+const zoneInstaller = document.getElementById("installer-zone");
+if (zoneInstaller !== null) {
+  const boutonInstaller = document.getElementById("installer");
+  const texteInstaller = document.getElementById("installer-texte");
+  const dejaInstallee = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const surIphone = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  if (dejaInstallee) {
+    texteInstaller.textContent = t("installer.dejaFait", "L'application est installée sur ton appareil.");
+  } else if (surIphone) {
+    texteInstaller.textContent = t("installer.iphone", "Sur iPhone : dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ».");
+  } else {
+    texteInstaller.textContent = t("installer.autre", "Ouvre le menu de ton navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».");
+  }
+
+  // Sur Android et sur ordinateur (Chrome, Edge…), le navigateur propose lui-même l'installation
+  let invitation = null;
+  window.addEventListener("beforeinstallprompt", function (evenement) {
+    evenement.preventDefault();
+    invitation = evenement;
+    boutonInstaller.hidden = false;
+    texteInstaller.textContent = t("installer.bouton", "Ajoute l'application sur ton écran d'accueil : elle s'ouvre en plein écran et marche même sans réseau.");
+  });
+  boutonInstaller.addEventListener("click", function () {
+    if (invitation === null) return;
+    invitation.prompt();
+    invitation = null;
+    boutonInstaller.hidden = true;
+  });
+}
+
 // 7. Cacher ce qui est réservé aux duos
 if (localStorage.getItem("format") !== "duo") {
   for (const element of document.querySelectorAll("[data-duo]")) {

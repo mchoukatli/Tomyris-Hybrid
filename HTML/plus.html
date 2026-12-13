@@ -8,6 +8,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="manifest" href="../manifest.json">
+        <meta name="theme-color" content="#e4572e">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
         <script src="../JS/langues/en.js" defer></script>
         <script src="../JS/langue.js" defer></script>
         <script src="../JS/commun.js" defer></script>
@@ -29,6 +33,11 @@
                 <li><a href="materiels.html" data-t="plus.materiel">Mon matériel</a></li>
                 <li><a href="questionnaire.html" data-t="plus.niveau">Mon niveau et mon profil sportif</a></li>
             </ul>
+            <p class="liste-titre" data-t="plus.application">Application</p>
+            <div class="station" id="installer-zone">
+                <p class="modifier" id="installer-texte"></p>
+                <button id="installer" hidden data-t="installer.installer">Installer l'application</button>
+            </div>
             <p class="liste-titre" data-t="plus.affichage">Affichage</p>
             <div class="station">
                 <label><span data-t="plus.theme">Thème</span>
