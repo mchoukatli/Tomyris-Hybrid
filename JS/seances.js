@@ -11,8 +11,8 @@ const ordreStations = ["ski", "push", "pull", "burpees", "row", "farmer", "fente
 // selon le matériel choisi dans « Mon matériel »
 const exercices = {
   ski: { officiel: ["SkiErg", "250 m"], rameur: [t("seances.1", "Rameur (à la place du SkiErg)"), "250 m"], aucune: ["Burpees", t("seances.2", "15 répétitions")] },
-  push: { officiel: ["Sled push", "2 × 12,5 m"], presse: [t("seances.3", "Presse à cuisses"), t("seances.4", "2 × 12 répétitions")], aucune: [t("seances.5", "Squats sautés"), t("seances.2", "15 répétitions")] },
-  pull: { officiel: ["Sled pull", "2 × 12,5 m"], tirage: [t("seances.6", "Tirage horizontal"), t("seances.4", "2 × 12 répétitions")], aucune: [t("seances.7", "Gainage planche"), t("seances.8", "45 secondes")] },
+  push: { officiel: ["Sled push", t("seances.dose125", "2 × 12,5 m")], presse: [t("seances.3", "Presse à cuisses"), t("seances.4", "2 × 12 répétitions")], aucune: [t("seances.5", "Squats sautés"), t("seances.2", "15 répétitions")] },
+  pull: { officiel: ["Sled pull", t("seances.dose125", "2 × 12,5 m")], tirage: [t("seances.6", "Tirage horizontal"), t("seances.4", "2 × 12 répétitions")], aucune: [t("seances.7", "Gainage planche"), t("seances.8", "45 secondes")] },
   burpees: { officiel: ["Burpee broad jumps", t("seances.9", "10 répétitions")] },
   row: { officiel: [t("seances.10", "Rameur"), "250 m"], velo: [t("seances.11", "Vélo"), "1 minute"], aucune: [t("seances.12", "Montées de genoux"), "1 minute"] },
   farmer: { officiel: ["Farmer carry (kettlebells)", "50 m"], haltere: [t("seances.13", "Farmer carry (haltères)"), "50 m"], bidon: [t("seances.14", "Farmer carry (bidons)"), "50 m"],
@@ -137,15 +137,25 @@ function preparerSeance(type, options) {
     // Un tour des 8 stations prend environ 20 minutes
     const tours = Math.max(1, Math.min(dose(2, niveauChoisi, 1), Math.floor((dureeMax - 20) / 20)));
     minutesEstimees = 20 + tours * 20;
-    resume = tours > 1 ? t("seances.toursResume", "{n} tours des 8 stations, sans chrono", { n: tours }) : t("seances.tourResume", "{n} tour des 8 stations, sans chrono", { n: tours });
-    corps.push(tours > 1 ? t("seances.toursDetail", "{n} tours des 8 stations, sans chercher la vitesse :", { n: tours }) : t("seances.tourDetail", "{n} tour des 8 stations, sans chercher la vitesse :", { n: tours }));
+    // Relais : seulement mes 2 stations, mais 3 fois plus de tours (un tour est beaucoup plus court)
+    const toursRelais = tours * 3;
+    resume = mesStationsRelais() !== null ? t("seances.relaisResume", "{n} tours de tes 2 stations, sans chrono", { n: toursRelais }) : tours > 1 ? t("seances.toursResume", "{n} tours des 8 stations, sans chrono", { n: tours }) : t("seances.tourResume", "{n} tour des 8 stations, sans chrono", { n: tours });
+    corps.push(mesStationsRelais() !== null ? t("seances.relaisDetail", "{n} tours de tes 2 stations de relais, sans chercher la vitesse :", { n: toursRelais }) : tours > 1 ? t("seances.toursDetail", "{n} tours des 8 stations, sans chercher la vitesse :", { n: tours }) : t("seances.tourDetail", "{n} tour des 8 stations, sans chercher la vitesse :", { n: tours }));
     // Les stations faibles en premier, avec une dose doublée
     const faibles = stationsFaibles().map(function (station) { return station.cle; });
     const ordre = faibles.concat(ordreStations.filter(function (station) { return !faibles.includes(station); }));
-    corps.push(liste(ordre.map(function (station) {
-      const ligne = exerciceDuJour(station, options.sansMateriel);
-      return faibles.includes(station) ? "<strong>" + ligne + t("seances.deuxFois", " · 2 fois (point faible)") + "</strong>" : ligne;
-    })));
+    const stationsRelais = mesStationsRelais();
+    if (stationsRelais !== null) {
+      // Relais : seulement mes 2 stations, plus de fois
+      corps.push(liste(stationsRelais.map(function (station) {
+        return "<strong>" + exerciceDuJour(station, options.sansMateriel) + "</strong>";
+      })));
+    } else {
+      corps.push(liste(ordre.map(function (station) {
+        const ligne = exerciceDuJour(station, options.sansMateriel);
+        return faibles.includes(station) ? "<strong>" + ligne + t("seances.deuxFois", " · 2 fois (point faible)") + "</strong>" : ligne;
+      })));
+    }
     corps.push(t("seances.43", "Le but est un geste propre et économique. Repose-toi autant que nécessaire entre les stations."));
     conseilDuo = t("seances.44", "Regardez-vous travailler à tour de rôle et corrigez le geste de l'autre.");
   }
@@ -180,12 +190,20 @@ function preparerSeance(type, options) {
     }
     // Les stations faibles d'abord, puis les autres, qui changent chaque semaine
     const faibles = stationsFaibles().map(function (station) { return station.cle; });
-    const choisies = faibles.slice(0, tours - 1);
+    let choisies = faibles.slice(0, tours - 1);
     let decalage = options.numeroSemaine * 2;
     while (choisies.length < tours) {
       const station = ordreStations[decalage % ordreStations.length];
       if (!choisies.includes(station)) choisies.push(station);
       decalage++;
+    }
+    // Relais : on enchaîne seulement mes stations, à tour de rôle
+    const stationsRelaisEnchainement = mesStationsRelais();
+    if (stationsRelaisEnchainement !== null) {
+      choisies = [];
+      for (let tour = 0; tour < tours; tour++) {
+        choisies.push(stationsRelaisEnchainement[tour % stationsRelaisEnchainement.length]);
+      }
     }
     const stations = [];
     for (let tour = 0; tour < tours; tour++) {
@@ -233,6 +251,15 @@ function preparerSeance(type, options) {
     corps.push(t("seances.71", "Puis 10 minutes de mobilité : hanches, chevilles, épaules et dos."));
     retour = t("seances.72", "Tu dois finir la séance plus en forme qu'au début.");
     conseilDuo = t("seances.73", "Une séance tranquille à faire ensemble, en discutant.");
+  }
+
+  // Relais : la simulation, c'est mes 2 parties au rythme de la course
+  if (type === "Simulation" && mesPartiesRelais() !== null) {
+    resume = t("seances.relaisSimuResume", "Tes 2 parties de relais, chronométrées");
+    minutesEstimees = 45;
+    corps = [t("seances.relaisSimu", "Tes 2 parties de relais, au rythme de la course, avec 3 à 5 minutes de récupération entre les deux. Note ton temps sur chaque partie :"),
+      liste(mesPartiesRelais().map(function (numero) { return nomPartie(numero); })),
+      t("seances.65", "Garde un rythme que tu peux tenir jusqu'au bout : le but est de bien gérer ton effort.")];
   }
 
   // Reprise après blessure : la course des enchaînements et des simulations est allégée

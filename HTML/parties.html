@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title data-t="partiesPage.titrePage">Mes parties</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Mes parties de relais">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="manifest" href="../manifest.json">
+        <meta name="theme-color" content="#e4572e">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/parties.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1 data-t="partiesPage.titre">Mes parties de relais</h1>
+            <p data-t="partiesPage.intro">Chacun des quatre fait 2 parties (1 km + la station qui suit), dans l'ordre que votre équipe choisit. Tu peux faire deux parties à la suite.</p>
+            <fieldset class="question" id="parties-liste">
+                <label><input type="checkbox" name="partie" value="0"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="1"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="2"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="3"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="4"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="5"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="6"> <span class="nom-partie"></span></label>
+                <label><input type="checkbox" name="partie" value="7"> <span class="nom-partie"></span></label>
+            </fieldset>
+            <fieldset class="question">
+                <label><input type="checkbox" id="parties-plus-tard"> <span data-t="partiesPage.plusTard">Notre équipe n'a pas encore décidé</span></label>
+            </fieldset>
+            <p class="modifier" data-t="partiesPage.fin">À la fin, les trois autres rejoignent celui ou celle qui fait les wall balls, puis toute l'équipe passe la ligne d'arrivée ensemble.</p>
+            <p class="modifier"><span data-t="partiesPage.aider">Vous hésitez ?</span> <a href="relais.html" data-t="relaisPage.titre">Répartiteur relais</a></p>
+            <button id="parties-enregistrer" data-t="commun.enregistrer">Enregistrer</button>
+            <p id="parties-message"></p>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

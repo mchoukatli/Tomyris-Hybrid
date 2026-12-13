@@ -402,11 +402,41 @@ if (course === null && sansCourse) {
     });
   }
 
-  // ===== 4. Le plan de course, seulement s'il manque (duo) =====
-  if (format === "duo" && plan === null) {
+}
+
+// ===== Duo : notre plan de course, avec ou sans course prévue =====
+if (format === "duo") {
+  if (plan === null) {
     ajouterCarte(t("plus.notrePlan", "Notre plan de course"),
       "<p>" + t("accueil.planTexte", "Calculez qui fait quoi sur chaque station.") + "</p>" +
       '<a href="repartiteur.html" class="bouton secondaire">' + t("accueil.calculerPartage", "Calculer notre partage") + "</a>",
       null);
+  } else {
+    // Qui commence sur combien de stations
+    let commenceA = 0;
+    for (const station of plan.stations) {
+      if (station.partA >= station.partB) commenceA++;
+    }
+    ajouterCarte(t("plus.notrePlan", "Notre plan de course"),
+      "<p>" + t("accueil.planResume", "Plan enregistré pour {n} stations : A commence sur {a}, B sur {b}.", { n: plan.stations.length, a: commenceA, b: plan.stations.length - commenceA }) + "</p>" +
+      '<a href="plan.html" class="bouton secondaire">' + t("accueil.voirPlan", "Voir notre plan") + "</a>",
+      null);
   }
+}
+
+// ===== Relais : mes parties =====
+if (format === "relais") {
+  const parties = mesPartiesRelais();
+  let contenu;
+  if (parties === null) {
+    contenu = "<p>" + t("accueil.partiesPasEncore", "Ton équipe n'a pas encore choisi qui fait quoi : ton planning travaille toutes les stations en attendant.") + "</p>" +
+      '<a href="parties.html" class="bouton secondaire">' + t("accueil.choisirParties", "Choisir mes parties") + "</a>" +
+      '<a href="relais.html" class="modifier">' + t("relaisPage.titre", "Répartiteur relais") + "</a>";
+  } else {
+    contenu = '<ul class="chiffres">' + parties.map(function (numero) {
+      return "<li><span>" + nomPartie(numero) + "</span></li>";
+    }).join("") + "</ul>" +
+      '<a href="parties.html" class="modifier">' + t("accueil.modifierParties", "Modifier mes parties") + "</a>";
+  }
+  ajouterCarte(t("partiesPage.titre", "Mes parties de relais"), contenu, null);
 }

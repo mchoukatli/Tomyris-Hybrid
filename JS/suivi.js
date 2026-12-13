@@ -27,7 +27,43 @@ function formaterEcart(secondes) {
   return signe + (langue === "fr" ? valeur.toFixed(1).replace(".", ",") : valeur.toFixed(1)) + " s";
 }
 
+// Relais : les simulations de mes parties, rangées à part
+let simulationsRelais = JSON.parse(localStorage.getItem("simulationsRelais")) || [];
+
+function carteRelais() {
+  if (simulationsRelais.length === 0) return "";
+  const derniereRelais = simulationsRelais[simulationsRelais.length - 1];
+  let html = '<div class="station"><h2>' + t("suivi.relaisTitre", "Mes parties de relais") + "</h2>";
+  html += '<p class="temps-total">' + formaterChrono(derniereRelais.total) + "</p>";
+  html += '<p class="sous-titre">' + dateEnLettres(derniereRelais.date) + " · " +
+    derniereRelais.parties.map(function (numero) { return nomPartie(numero); }).join(" · ") + "</p>";
+  // Le détail des 4 étapes de la dernière
+  html += '<ul class="etapes">';
+  let index = 0;
+  for (const numero of derniereRelais.parties) {
+    html += "<li><span>" + etapes[2 * numero] + "</span><span>" + formaterChrono(derniereRelais.temps[index]) + "</span></li>";
+    html += "<li><span>" + etapes[2 * numero + 1] + "</span><span>" + formaterChrono(derniereRelais.temps[index + 1]) + "</span></li>";
+    index += 2;
+  }
+  html += "</ul>";
+  // Toutes mes simulations de relais
+  html += '<details class="detail"><summary>' + t("suivi.relaisToutes", "Toutes mes simulations de relais ({n})", { n: simulationsRelais.length }) + '</summary><ul class="chiffres">';
+  for (let i = simulationsRelais.length - 1; i >= 0; i--) {
+    const simulation = simulationsRelais[i];
+    html += "<li><span>" + dateEnLettres(simulation.date) + "</span><span><strong>" + formaterChrono(simulation.total) + "</strong>" +
+      ' <button class="supprimer supprimer-relais" data-id="' + simulation.id + '" aria-label="' + t("suivi.supprimer", "Supprimer cette simulation") + '">×</button></span></li>';
+  }
+  html += "</ul></details></div>";
+  return html;
+}
+
 function afficherSuivi() {
+  if (simulations.length === 0 && simulationsRelais.length > 0) {
+    // Seulement des simulations de relais : on montre leur carte
+    zone.innerHTML = carteRelais() + '<a href="simulation.html" class="bouton secondaire">' + t("simulation.nouvelle", "Nouvelle simulation") + "</a>";
+    brancherSuppressions();
+    return;
+  }
   if (simulations.length === 0) {
     zone.innerHTML = '<div class="station"><h2>' + t("suivi.pasEncore", "Pas encore de simulation") + "</h2>" +
       "<p>" + t("suivi.pasEncoreTexte", "Fais une simulation complète avec le chrono : tu verras ici ta prédiction et ta progression.") + "</p>" +
@@ -38,7 +74,7 @@ function afficherSuivi() {
   const derniere = simulations[simulations.length - 1];
   const precedente = simulations.length >= 2 ? simulations[simulations.length - 2] : null;
   const course = JSON.parse(localStorage.getItem("course"));
-  let html = "";
+  let html = carteRelais();
 
   // ===== 1. La prédiction (calculée dans commun.js) =====
   const resultat = calculerPrediction(simulations, course);
@@ -122,15 +158,24 @@ function afficherSuivi() {
 
   zone.innerHTML = html;
 
-  // Les boutons « × » pour supprimer
+  brancherSuppressions();
+}
+
+// Les boutons « × » pour supprimer (simulations complètes et simulations de relais)
+function brancherSuppressions() {
   for (const bouton of zone.querySelectorAll(".supprimer")) {
     bouton.addEventListener("click", function () {
       if (confirm(t("suivi.confirmer", "Supprimer cette simulation ?"))) {
         const id = Number(bouton.dataset.id);
-        simulations = simulations.filter(function (simulation) {
-          return simulation.id !== id;
-        });
-        localStorage.setItem("simulations", JSON.stringify(simulations));
+        if (bouton.classList.contains("supprimer-relais")) {
+          simulationsRelais = simulationsRelais.filter(function (simulation) { return simulation.id !== id; });
+          localStorage.setItem("simulationsRelais", JSON.stringify(simulationsRelais));
+        } else {
+          simulations = simulations.filter(function (simulation) {
+            return simulation.id !== id;
+          });
+          localStorage.setItem("simulations", JSON.stringify(simulations));
+        }
         afficherSuivi();
       }
     });

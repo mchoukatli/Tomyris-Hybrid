@@ -38,6 +38,22 @@ function formaterChrono(secondes) {
   return formaterDuree(secondes) + "." + String(centiemes).padStart(2, "0");
 }
 
+// ===== Les charges : léger, moyen ou lourd selon la catégorie =====
+// (Relais Mixte et Adaptive : pas de colonne, voir le règlement officiel)
+const colonneParCategorie = {
+  "solo-Femmes Open": "leger",
+  "solo-Hommes Open": "moyen",
+  "solo-Femmes Pro": "moyen",
+  "solo-Hommes Pro": "lourd",
+  "duo-Femmes": "leger",
+  "duo-Hommes": "moyen",
+  "duo-Mixte": "moyen",
+  "duo-Femmes Pro": "moyen",
+  "duo-Hommes Pro": "lourd",
+  "relais-Femmes": "leger",
+  "relais-Hommes": "moyen"
+};
+
 // ===== Les stations faibles =====
 // Les 8 stations dans l'ordre de la course, avec un temps de repère en secondes
 const stationsRepere = [
@@ -78,6 +94,25 @@ function stationsFaibles() {
     .filter(function (station) { return station.ecart > 0.05; })
     .sort(function (a, b) { return b.ecart - a.ecart; })
     .slice(0, 2);
+}
+
+// ===== Le relais : mes 2 parties (une partie = 1 km + la station qui suit) =====
+// localStorage "mesParties" = les numéros des parties, de 0 à 7 (ex. [1, 5]), ou [] si l'équipe n'a pas encore décidé
+function mesPartiesRelais() {
+  if (localStorage.getItem("format") !== "relais") return null;
+  const parties = JSON.parse(localStorage.getItem("mesParties"));
+  return (parties !== null && parties.length > 0) ? parties : null;
+}
+
+// Les stations de mes parties ("push", "farmer"…), ou null hors relais
+function mesStationsRelais() {
+  const parties = mesPartiesRelais();
+  return parties === null ? null : parties.map(function (numero) { return stationsRepere[numero].cle; });
+}
+
+// "Partie 2 : 1 km + Sled push"
+function nomPartie(numero) {
+  return t("relais.partie", "Partie {n} : 1 km + {station}", { n: numero + 1, station: stationsRepere[numero].nom });
 }
 
 // La prédiction du temps le jour de la course : { temps, explication }
@@ -135,7 +170,7 @@ const onglets = [
   ["planning.html", t("menu.planning", "Planning"), "planning", ["planning.html"]],
   ["simulation.html", t("menu.simulation", "Simulation"), "simulation", ["simulation.html"]],
   ["suivi.html", t("menu.suivi", "Suivi"), "suivi", ["suivi.html", "mes-temps.html"]],
-  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html"]]
+  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html", "parties.html", "relais.html"]]
 ];
 
 if (!parcoursTermine) {
@@ -166,24 +201,28 @@ if (parcoursTermine && titre !== null && (pageActuelle === "suivi.html" || pageA
 
 // 4. Les étapes du parcours de départ (avant d'avoir fini)
 const etapesParcours = {
-  "questionnaire.html": [1, t("parcours.niveau", "Mon niveau")],
-  "resultat.html": [1, t("parcours.niveau", "Mon niveau")],
-  "categorie.html": [2, t("parcours.categorie", "Ma catégorie")],
-  "poids.html": [3, t("parcours.charges", "Mes charges")],
-  "materiels.html": [4, t("parcours.materiel", "Mon matériel")]
+  "format.html": [1, t("parcours.format", "Mon format")],
+  "questionnaire.html": [2, t("parcours.niveau", "Mon niveau")],
+  "resultat.html": [2, t("parcours.niveau", "Mon niveau")],
+  "categorie.html": [3, t("parcours.categorie", "Ma catégorie")],
+  "poids.html": [4, t("parcours.charges", "Mes charges")],
+  "materiels.html": [5, t("parcours.materiel", "Mon matériel")],
+  "parties.html": [6, t("parcours.parties", "Mes parties")]
 };
 if (!parcoursTermine && titre !== null && etapesParcours[pageActuelle] !== undefined) {
   const [numero, nom] = etapesParcours[pageActuelle];
+  // En relais, une étape de plus : « Mes parties »
+  const totalEtapes = localStorage.getItem("format") === "relais" ? 6 : 5;
   titre.insertAdjacentHTML("beforebegin",
-    '<div class="etapes-parcours"><p>' + t("parcours.etape", "Étape {numero} sur 4 · {nom}", { numero: numero, nom: nom }) + "</p>" +
-    '<div class="barre"><div style="width: ' + (numero * 25) + '%"></div></div></div>');
+    '<div class="etapes-parcours"><p>' + t("parcours.etape", "Étape {numero} sur {total} · {nom}", { numero: numero, total: totalEtapes, nom: nom }) + "</p>" +
+    '<div class="barre"><div style="width: ' + Math.round(numero / totalEtapes * 100) + '%"></div></div></div>');
 }
 
 // 5. Le lien « Retour » sur les pages rangées dans « Plus »
 const pagesAvecRetour = {
   "toutes-charges.html": "plus.html", "regles.html": "plus.html", "plan.html": "plus.html",
   "categorie.html": "plus.html", "poids.html": "plus.html", "materiels.html": "plus.html",
-  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html"
+  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html"
 };
 if (titre !== null && pagesAvecRetour[pageActuelle] !== undefined) {
   if (parcoursTermine) {
@@ -256,9 +295,34 @@ if (zoneInstaller !== null) {
   });
 }
 
-// 7. Cacher ce qui est réservé aux duos
+// 6 quater. Mettre en avant ce qui concerne mon format et ma catégorie
+const monFormat = localStorage.getItem("format");
+// Les règles : la partie équipe ouverte pour un duo ou un relais, sinon le format de la course
+const reglesEquipe = document.getElementById("regles-equipe");
+if (reglesEquipe !== null && monFormat !== null) {
+  const aOuvrir = (monFormat === "duo" || monFormat === "relais") ? reglesEquipe : document.getElementById("regles-format");
+  aOuvrir.open = true;
+  aOuvrir.querySelector("summary").insertAdjacentHTML("beforeend", ' <span class="badge">' + t("format.pourToi", "Pour toi") + "</span>");
+}
+// Toutes les charges : la colonne de ma catégorie en couleur
+const tableCharges = document.getElementById("toutes-charges");
+const maColonne = colonneParCategorie[monFormat + "-" + localStorage.getItem("division")];
+if (tableCharges !== null && maColonne !== undefined) {
+  const numeroColonne = { leger: 1, moyen: 2, lourd: 3 }[maColonne];
+  for (const ligne of tableCharges.rows) {
+    ligne.cells[numeroColonne].classList.add("ma-colonne");
+  }
+  tableCharges.rows[0].cells[numeroColonne].insertAdjacentHTML("beforeend", "<br><small>" + t("format.taCategorie", "ta catégorie") + "</small>");
+}
+
+// 7. Cacher ce qui est réservé aux duos, et ce qui est réservé aux relais
 if (localStorage.getItem("format") !== "duo") {
   for (const element of document.querySelectorAll("[data-duo]")) {
+    element.hidden = true;
+  }
+}
+if (localStorage.getItem("format") !== "relais") {
+  for (const element of document.querySelectorAll("[data-relais]")) {
     element.hidden = true;
   }
 }

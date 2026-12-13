@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title data-t="relaisPage.titrePage">Répartiteur relais</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Qui fait quoi dans le relais">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="manifest" href="../manifest.json">
+        <meta name="theme-color" content="#e4572e">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/relais.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1 data-t="relaisPage.titre">Répartiteur relais</h1>
+            <p data-t="relaisPage.intro">Notez chacun chaque partie de 1 (difficile pour moi) à 3 (mon point fort). L'appli cherche la répartition où chacun fait 2 parties et où l'équipe est la plus forte, en évitant d'enchaîner deux parties à la suite.</p>
+            <div class="station">
+                <h2 data-t="relaisPage.equipe">L'équipe</h2>
+                <div id="relais-noms"></div>
+                <label><span data-t="relaisPage.moi">Moi, je suis</span>
+                    <select id="relais-moi"></select>
+                </label>
+            </div>
+            <div class="station">
+                <h2 data-t="relaisPage.notes">Les notes</h2>
+                <div class="tableau-defilant">
+                    <table class="comparatif" id="relais-notes"></table>
+                </div>
+            </div>
+            <button id="relais-calculer" data-t="repartiteurPage.3">Calculer</button>
+            <div id="relais-resultat"></div>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

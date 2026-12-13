@@ -967,3 +967,48 @@ details.station summary {
 #installer-zone .modifier {
     margin-top: 0;
 }
+
+/* ===== Le format (première étape du parcours) ===== */
+.modifier-ligne {
+    font-size: 0.9rem;
+    color: var(--texte-moyen);
+}
+
+/* ===== Toutes les charges : la colonne de ma catégorie ===== */
+.comparatif .ma-colonne {
+    background-color: var(--accent-pale);
+    font-weight: 600;
+}
+
+/* ===== Simulation en duo : qui fait quoi ===== */
+.chrono .etape-duo {
+    margin: 4px 0 0;
+    font-weight: 600;
+    color: var(--accent);
+}
+/* Les ronds des choix gardent leur taille, même quand le texte fait deux lignes */
+.question input[type="radio"] {
+    flex-shrink: 0;
+}
+
+/* ===== Répartiteur relais : le tableau des notes ===== */
+.tableau-defilant {
+    overflow-x: auto;
+}
+#relais-notes th, #relais-notes td {
+    padding: 4px 2px;
+}
+#relais-notes th {
+    font-size: 0.8rem;
+    max-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#relais-notes select {
+    width: 52px;
+    padding: 6px 4px;
+}
+#relais-notes td:first-child {
+    font-size: 0.85rem;
+}

@@ -48,6 +48,12 @@ document.getElementById("enregistrer-materiel").addEventListener("click", functi
 
   localStorage.setItem("materiel", JSON.stringify(materiel));
 
+  // Premier passage en relais : il reste l'étape « Mes parties »
+  if (!parcoursTermine && localStorage.getItem("format") === "relais") {
+    window.location.href = "parties.html";
+    return;
+  }
+
   // Premier passage : le parcours est fini, direction l'accueil. Sinon, retour à « Plus ».
   const destination = parcoursTermine ? "plus.html" : "mon-parcours.html";
   localStorage.setItem("parcoursTermine", "oui");

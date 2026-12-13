@@ -10,19 +10,7 @@ const stations = [
   { nom: "Wall balls (100 rep)", leger: "4 kg", moyen: "6 kg", lourd: "9 kg" }
 ];
 
-const colonneParCategorie = {
-  "solo-Femmes Open": "leger",
-  "solo-Hommes Open": "moyen",
-  "solo-Femmes Pro": "moyen",
-  "solo-Hommes Pro": "lourd",
-  "duo-Femmes": "leger",
-  "duo-Hommes": "moyen",
-  "duo-Mixte": "moyen",
-  "duo-Femmes Pro": "moyen",
-  "duo-Hommes Pro": "lourd",
-  "relais-Femmes": "leger",
-  "relais-Hommes": "moyen"
-};
+// colonneParCategorie (léger, moyen ou lourd selon la catégorie) est dans commun.js
 
 const format = localStorage.getItem("format");
 const division = localStorage.getItem("division");
