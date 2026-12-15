@@ -835,8 +835,13 @@ details.station summary {
 }
 
 /* ===== La page vitrine (index.html) ===== */
-.vitrine .accroche {
+.vitrine .logo-vitrine {
+    display: block;
     margin: 24px 0 0;
+    border-radius: 16px;
+}
+.vitrine .accroche {
+    margin: 12px 0 0;
     color: var(--texte-doux);
     font-size: 0.85rem;
     font-weight: 600;

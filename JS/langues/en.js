@@ -30,15 +30,14 @@ traductions.en = {
   "parcours.materiel": "My equipment",
 
   // --- La vitrine (index.html) ---
-  "vitrine.titrePage": "Get ready for your Hyrox",
+  "vitrine.titrePage": "Tomyris Hybrid · Get ready for your Hyrox",
   "vitrine.accroche": "Hyrox training app",
-  "vitrine.titre": "Get ready for your Hyrox",
   "vitrine.intro": "A training plan that adapts to you, your race and how you feel, from day one to the finish line.",
   "vitrine.commencer": "Get started",
   "vitrine.rassurance": "5 steps, about 3 minutes · No account · Your data stays on your phone",
   "vitrine.pourQui": "Who is it for?",
   "vitrine.pourQui1": "Beginner or experienced",
-  "vitrine.pourQui2": "Solo or doubles",
+  "vitrine.pourQui2": "Solo, doubles or relay",
   "vitrine.pourQui3": "With a race booked… or not yet",
   "vitrine.pourQui4": "In a full gym or with little equipment",
   "vitrine.fonctions": "Everything you need",

@@ -327,6 +327,11 @@ if (localStorage.getItem("format") !== "relais") {
   }
 }
 
+// 8. Le nom de l'application dans l'onglet du navigateur : « Planning · Tomyris »
+if (!document.title.includes("Tomyris")) {
+  document.title = document.title + " · Tomyris";
+}
+
 // ===== OUTIL DE TEST : À SUPPRIMER AVANT LA MISE EN LIGNE =====
 const pied = document.querySelector("footer");
 if (pied !== null) {
