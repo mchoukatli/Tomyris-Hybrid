@@ -31,6 +31,7 @@ const FICHIERS = [
   "./HTML/suivi.html",
   "./HTML/toutes-charges.html",
   "./CSS/style.css",
+  "./FONTS/fraunces-600.woff2",
   "./JS/calcul-planning.js",
   "./JS/categorie.js",
   "./JS/commun.js",

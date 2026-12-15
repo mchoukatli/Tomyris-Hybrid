@@ -296,6 +296,8 @@ traductions.en = {
   "accueil.dateInexistante": "This date doesn't exist.",
   "accueil.maCourse": "My race",
   "accueil.compte": "D-{n}",
+  "accueil.compteJours": "{n} days",
+  "accueil.demain": "It's tomorrow!",
   "accueil.aujourdhui": "It's today!",
   "accueil.passee": "Race over",
   "accueil.changerCourse": "Change race",

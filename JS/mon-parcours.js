@@ -289,8 +289,10 @@ if (course === null && sansCourse) {
   const jours = Math.round((jourCourse - aujourdhui) / (1000 * 60 * 60 * 24));
 
   let compte;
-  if (jours > 0) {
-    compte = t("accueil.compte", "J-{n}", { n: jours });
+  if (jours > 1) {
+    compte = t("accueil.compteJours", "{n} jours", { n: jours });
+  } else if (jours === 1) {
+    compte = t("accueil.demain", "C'est demain !");
   } else if (jours === 0) {
     compte = t("accueil.aujourdhui", "C'est aujourd'hui !");
   } else {
