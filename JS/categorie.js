@@ -21,6 +21,20 @@ function remplirDivisions() {
 }
 menuFormat.addEventListener("change", remplirDivisions);
 
+// L'Adaptive : la division officielle (membre inférieur, vision, assis…), seulement pour ce format
+const zoneAdaptive = document.getElementById("zone-adaptive");
+const menuAdaptive = document.getElementById("division-adaptive");
+for (const divisionAdaptive of divisionsAdaptive) {
+  const option = document.createElement("option");
+  option.value = divisionAdaptive.code;
+  option.textContent = nomDivisionAdaptive(divisionAdaptive.code);
+  menuAdaptive.appendChild(option);
+}
+function afficherZoneAdaptive() {
+  zoneAdaptive.hidden = menuFormat.value !== "adaptive";
+}
+menuFormat.addEventListener("change", afficherZoneAdaptive);
+
 // Si une catégorie est déjà enregistrée, on la remet dans les menus
 const formatEnregistre = localStorage.getItem("format");
 if (formatEnregistre !== null) {
@@ -32,6 +46,13 @@ if (formatEnregistre !== null) {
     menuDivision.value = divisionEnregistree;
   }
 }
+// La division Adaptive enregistrée, s'il y en a une
+const adaptiveEnregistree = localStorage.getItem("adaptiveDivision");
+if (adaptiveEnregistree !== null) {
+  menuAdaptive.value = adaptiveEnregistree;
+}
+afficherZoneAdaptive();
+
 // Pendant le parcours de départ, le format vient d'être choisi à l'étape 1 : on ne le redemande pas
 if (!parcoursTermine && formatEnregistre !== null) {
   menuFormat.closest("label").hidden = true;
@@ -46,9 +67,18 @@ boutonEnregistrer.addEventListener("click", function () {
     document.getElementById("resume").textContent = t("categorie.choisisFormatErreur", "Choisis un format !");
     return;
   }
+  if (format === "adaptive" && menuAdaptive.value === "") {
+    document.getElementById("resume").textContent = t("categorie.choisisAdaptiveErreur", "Choisis ta division Adaptive !");
+    return;
+  }
 
   localStorage.setItem("format", format);
   localStorage.setItem("division", division);
+  if (format === "adaptive") {
+    localStorage.setItem("adaptiveDivision", menuAdaptive.value);
+  } else {
+    localStorage.removeItem("adaptiveDivision");
+  }
 
 window.location.href = "poids.html";
 });

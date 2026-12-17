@@ -21,15 +21,26 @@ if (format === null) {
   zoneCategorie.textContent = t("poids.dAbordCategorie", "Choisis d'abord ta catégorie.");
 } else {
   const formatAffiche = format.charAt(0).toUpperCase() + format.slice(1);
-  zoneCategorie.textContent = t("format." + format, formatAffiche) + " – " + t("division." + division, division);
+  zoneCategorie.textContent = nomCategorie(format, division);
     const lienSuite = document.getElementById("lien-materiel");
   if (parcoursTermine) {
     lienSuite.href = "plus.html";
     lienSuite.textContent = t("commun.termine", "Terminé");
   }
   const colonne = colonneParCategorie[format + "-" + division];
+  const adaptive = valeursAdaptive();
 
-  if (colonne === undefined) {
+  if (adaptive !== null) {
+    // Adaptive : les distances et les charges de ma division, d'après le règlement officiel
+    const lignesAdaptive = [["Course", "course"], ["SkiErg", "ski"], ["Sled push", "push"], ["Sled pull", "pull"],
+      ["Burpee broad jumps", "burpees"], ["Rameur", "row"], ["Farmers carry", "farmer"], ["Fentes sandbag", "fente"], ["Wall balls", "ball"]];
+    for (const [nom, cle] of lignesAdaptive) {
+      const valeur = adaptive[cle];
+      const ligne = document.createElement("li");
+      ligne.innerHTML = "<span>" + t("chargesAdaptive." + cle, nom) + "<br><small>" + valeur.charge + "</small></span><strong>" + valeur.distance + "</strong>";
+      tableau.appendChild(ligne);
+    }
+  } else if (colonne === undefined) {
     zoneCategorie.textContent += t("poids.reglement", " : consulte le règlement officiel pour cette catégorie.");
   } else {
     for (const station of stations) {

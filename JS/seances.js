@@ -23,8 +23,44 @@ const exercices = {
     aucune: [t("seances.24", "Squats au poids du corps"), t("seances.25", "20 répétitions")] }
 };
 
+// Adaptive : les versions adaptées des stations, par famille de division
+// Pour chaque station : [avec le matériel], [sans matériel] (null = l'exercice habituel sans matériel)
+const exercicesAdaptive = {
+  assis: {
+    ski: [[t("adaptive.exSki", "SkiErg assis"), "250 m"], [t("adaptive.exPropulsionRapide", "Propulsion rapide"), "1 minute"]],
+    push: [[t("adaptive.exPush", "Sled push attaché au fauteuil"), t("seances.dose125", "2 × 12,5 m")], [t("adaptive.exPushSans", "Poussées de fauteuil en montée ou contre un élastique"), t("seances.dose125", "2 × 12,5 m")]],
+    pull: [[t("adaptive.exPull", "Sled pull assis"), t("seances.dose125", "2 × 12,5 m")], [t("adaptive.exElastique", "Tirage avec un élastique"), t("seances.4", "2 × 12 répétitions")]],
+    burpees: [[t("adaptive.exDips", "Dips au fauteuil, puis 2 poussées"), t("seances.9", "10 répétitions")], [t("adaptive.exDips", "Dips au fauteuil, puis 2 poussées"), t("seances.9", "10 répétitions")]],
+    row: [[t("adaptive.exRow", "Rameur depuis ton fauteuil"), "250 m"], [t("adaptive.exElastique", "Tirage avec un élastique"), "1 minute"]],
+    farmer: [[t("adaptive.exFarmer", "1 kettlebell sur les genoux, en propulsion"), "50 m"], [t("adaptive.exFarmerSans", "Sac lesté sur les genoux, en propulsion"), "50 m"]],
+    fente: [[t("adaptive.exFente", "Levés de sandbag sur les genoux, côtés alternés"), t("seances.9", "10 répétitions")], [t("adaptive.exFenteSans", "Levés de sac lesté sur les genoux, côtés alternés"), t("seances.9", "10 répétitions")]],
+    ball: [[t("adaptive.exBall", "Wall balls assis, balle sur les genoux entre deux lancers"), t("seances.2", "15 répétitions")], [t("adaptive.exBallSans", "Développés au-dessus de la tête avec un sac lesté"), t("seances.2", "15 répétitions")]]
+  },
+  "membre-inferieur": {
+    pull: [[t("adaptive.exPullMI", "Sled pull, assis ou debout"), t("seances.dose125", "2 × 12,5 m")], null],
+    burpees: [[t("adaptive.exBurpeesMI", "Burpees sur place (ou walkouts), puis 4 pas, si tu ne peux pas sauter"), t("seances.9", "10 répétitions")], null]
+  },
+  "membre-superieur": {
+    ball: [[t("adaptive.exBallSquat", "Wall balls, ou squats avec la balle sans la lancer"), t("seances.2", "15 répétitions")], null]
+  },
+  vision: {
+    ball: [[t("adaptive.exBallSquat", "Wall balls, ou squats avec la balle sans la lancer"), t("seances.2", "15 répétitions")], null]
+  }
+};
+
+// La version adaptée d'une station pour ma division, ou null s'il n'y en a pas
+function exerciceAdaptive(station, sansMateriel) {
+  const versions = exercicesAdaptive[familleAdaptive()];
+  if (versions === undefined || versions[station] === undefined) return null;
+  const exercice = sansMateriel ? versions[station][1] : versions[station][0];
+  if (exercice === null) return null;
+  return t("seances.exerciceDose", "{nom} : {dose}", { nom: exercice[0], dose: exercice[1] });
+}
+
 // L'exercice d'une station avec le matériel du jour : "Nom (dose)"
 function exerciceDuJour(station, sansMateriel) {
+  const adaptee = exerciceAdaptive(station, sansMateriel);
+  if (adaptee !== null) return adaptee;
   const materielHabituel = JSON.parse(localStorage.getItem("materiel")) || {};
   let choix = materielHabituel[station] || "officiel";
   if (sansMateriel) choix = "aucune";
@@ -72,15 +108,24 @@ function preparerSeance(type, options) {
   const profil = options.profil;
   const dureeMax = profil.duree;   // le temps disponible pour une séance, en minutes
   let minutesEstimees = 0;
-  const allures = calculerAllures(profil);
-  let echauffement = t("seances.26", "10 minutes de footing très lent, puis quelques gammes (montées de genoux, talons-fesses).");
+  // Adaptive : la famille de ma division (assis, membre inférieur…) et la distance d'un segment de course
+  const famille = familleAdaptive();
+  const assis = famille === "assis";
+  const valeursDivision = valeursAdaptive();
+  const segment = valeursDivision !== null ? valeursDivision.course.distance.replace("8 × ", "") : "1 km";
+  // En fauteuil, les allures de course ne s'appliquent pas
+  const allures = assis ? null : calculerAllures(profil);
+  let echauffement = assis ? t("adaptive.echauffementAssis", "10 minutes de propulsion facile en fauteuil, puis mobilité des épaules et des poignets.")
+    : t("seances.26", "10 minutes de footing très lent, puis quelques gammes (montées de genoux, talons-fesses).");
   let corps = [];
-  let retour = t("seances.27", "5 à 10 minutes de marche, puis quelques étirements doux.");
+  let retour = assis ? t("adaptive.retourAssis", "5 à 10 minutes de propulsion lente, puis étirements doux des épaules, des bras et du dos.")
+    : t("seances.27", "5 à 10 minutes de marche, puis quelques étirements doux.");
   let conseilDuo = "";
   let resume = "";
 
   if (type === "Course d'endurance") {
-    echauffement = t("seances.28", "5 minutes de marche rapide, puis 5 minutes de footing très lent.");
+    echauffement = assis ? t("adaptive.echauffementEndurance", "5 minutes de propulsion très lente, puis mobilité des épaules et des poignets.")
+      : t("seances.28", "5 minutes de marche rapide, puis 5 minutes de footing très lent.");
     const minutes = { base: 30, construction: 40, intensite: 45, affutage: 25 };
     // Jamais plus long que le temps disponible, échauffement et retour au calme compris
     const duree = Math.min(dose(minutes[phase], niveauChoisi, 15), dureeMax - 15);
@@ -94,6 +139,10 @@ function preparerSeance(type, options) {
     } else {
       resume = t("seances.footingResume", "{n} min de footing tranquille", { n: duree });
       corps.push(t("seances.footingDetail", "{n} minutes de footing en aisance respiratoire : tu dois pouvoir parler en courant.", { n: duree }));
+      if (assis) {
+        resume = t("adaptive.propulsionResume", "{n} min de propulsion tranquille", { n: duree });
+        corps = [t("adaptive.propulsionDetail", "{n} minutes de propulsion en fauteuil, en aisance respiratoire : tu dois pouvoir parler en poussant.", { n: duree })];
+      }
       if (allures !== null) {
         resume = t("seances.footingAllure", "{n} min de footing à {min}–{max}/km", { n: duree, min: formaterAllure(allures.enduranceMin), max: formaterAllure(allures.enduranceMax) });
         corps.push(t("seances.allureEndurance", "Ton allure : entre {min} et {max} par km. Si tu ne peux plus parler, ralentis.", { min: formaterAllure(allures.enduranceMin), max: formaterAllure(allures.enduranceMax) }));
@@ -104,7 +153,13 @@ function preparerSeance(type, options) {
 
   if (type === "Course fractionnée") {
     // [répétitions, résumé, détail]
-    const series = {
+    const seriesAssis = {
+      base: [6, t("adaptive.fr1", "1 min rapide"), t("adaptive.fr1Detail", "1 minute de propulsion rapide, puis 1 min 30 de propulsion lente")],
+      construction: [5, t("adaptive.fr3", "3 min rapide"), t("adaptive.fr3Detail", "3 minutes de propulsion rapide, puis 2 minutes lente")],
+      intensite: [6, t("adaptive.frSegment", "{segment} allure course", { segment: segment }), t("adaptive.frSegmentDetail", "{segment} de propulsion au rythme que tu vises le jour de la course, puis 1 min 30 lente", { segment: segment })],
+      affutage: [4, t("adaptive.fr2", "2 min rapide"), t("adaptive.fr2Detail", "2 minutes de propulsion rapide, puis 2 minutes lente")]
+    };
+    const series = assis ? seriesAssis : {
       base: [6, t("seances.31", "1 min vite"), t("seances.32", "1 minute vite, puis 1 min 30 de trot")],
       construction: [5, t("seances.33", "3 min vite"), t("seances.34", "3 minutes vite, puis 2 minutes de trot")],
       intensite: [6, t("seances.35", "1 km allure course"), t("seances.36", "1 km au rythme que tu vises le jour de la course, puis 1 min 30 de trot")],
@@ -123,17 +178,20 @@ function preparerSeance(type, options) {
       const allureCible = { base: allures.vite, construction: allures.seuil, intensite: allures.hyrox, affutage: allures.vite }[phase];
       resume += t("seances.aAllure", " à {allure}/km", { allure: formaterAllure(allureCible) });
       corps.push(t("seances.allureRapide", "Ton allure sur les parties rapides : {allure} par km.", { allure: formaterAllure(allureCible) }));
+    } else if (phase !== "intensite" && assis) {
+      corps.push(t("adaptive.rapide", "« Rapide » veut dire un effort difficile, mais que tu tiens jusqu'à la dernière répétition."));
     } else if (phase !== "intensite") {
       corps.push(t("seances.39", "« Vite » veut dire un effort difficile, mais que tu tiens jusqu'à la dernière répétition."));
     }
-    if (allures === null) {
+    if (allures === null && !assis) {
       corps.push(t("seances.40", 'Pour voir tes allures en chiffres, indique ton temps sur 5 km dans <a href="questionnaire.html">ton profil</a>.'));
     }
     conseilDuo = t("seances.41", "Partez ensemble sur chaque répétition, et récupérez ensemble.");
   }
 
   if (type === "Technique des stations") {
-    echauffement = t("seances.42", "10 minutes de footing léger (ou de rameur, ou de vélo), puis la mobilité des épaules et des hanches.");
+    echauffement = assis ? t("adaptive.echauffementTechnique", "10 minutes de propulsion légère, puis la mobilité des épaules et des poignets.")
+      : t("seances.42", "10 minutes de footing léger (ou de rameur, ou de vélo), puis la mobilité des épaules et des hanches.");
     // Un tour des 8 stations prend environ 20 minutes
     const tours = Math.max(1, Math.min(dose(2, niveauChoisi, 1), Math.floor((dureeMax - 20) / 20)));
     minutesEstimees = 20 + tours * 20;
@@ -175,6 +233,14 @@ function preparerSeance(type, options) {
         t("seances.49", "Gainage planche : 30 à 45 secondes")]));
       corps.push(t("seances.54", "Choisis une charge qui te laisse 2 répétitions « en réserve » à la fin de chaque série."));
     }
+    // En fauteuil : tout le travail passe par le haut du corps et le gainage
+    if (assis) {
+      corps[1] = options.sansMateriel
+        ? liste([t("adaptive.r1", "Dips au fauteuil : 8 répétitions"), t("adaptive.r2", "Tirage avec un élastique : 12 répétitions"), t("adaptive.r3", "Développé avec un sac lesté ou des bouteilles : 12 répétitions"),
+          t("adaptive.r4", "Rotations du buste : 10 par côté"), t("adaptive.r5", "Gainage assis, adapté à ta fonction de tronc : 30 secondes")])
+        : liste([t("adaptive.r6", "Développé assis avec haltères : 10 répétitions"), t("adaptive.r7", "Tirage assis (poulie ou élastique) : 10 répétitions"), t("adaptive.r1", "Dips au fauteuil : 8 répétitions"),
+          t("adaptive.r8", "Rotations du buste avec un médecine-ball : 10 par côté"), t("adaptive.r5", "Gainage assis, adapté à ta fonction de tronc : 30 secondes")]);
+    }
     conseilDuo = t("seances.55", "L'un fait sa série pendant que l'autre récupère : vous n'attendez jamais.");
   }
 
@@ -183,8 +249,13 @@ function preparerSeance(type, options) {
     // Un tour (1 km + 1 station) prend environ 10 minutes
     const tours = Math.max(2, Math.min(dose(toursParPhase[phase], niveauChoisi, 2), Math.floor((dureeMax - 20) / 10)));
     minutesEstimees = 20 + tours * 10;
-    resume = tours + " × (1 km + 1 station)";
-    corps.push(t("seances.enchainementDetail", "{n} tours sans pause : 1 km de course, puis une station.", { n: tours }));
+    resume = tours + " × (" + segment + " + 1 station)";
+    if (valeursDivision !== null) {
+      corps.push(t("adaptive.enchainementDetail", "{n} tours sans pause : {segment} de {mode}, puis une station.",
+        { n: tours, segment: segment, mode: assis ? t("adaptive.modePropulsion", "propulsion") : t("adaptive.modeCourse", "course") }));
+    } else {
+      corps.push(t("seances.enchainementDetail", "{n} tours sans pause : 1 km de course, puis une station.", { n: tours }));
+    }
     if (allures !== null && profil.reprise !== "course") {
       corps.push(t("seances.allureHyrox", "Vise ton allure de course Hyrox : {allure} par km, même avec les jambes lourdes.", { allure: formaterAllure(allures.hyrox) }));
     }
@@ -207,12 +278,16 @@ function preparerSeance(type, options) {
     }
     const stations = [];
     for (let tour = 0; tour < tours; tour++) {
-      let ligne = t("seances.tour", "Tour {n} : 1 km, puis {exercice}", { n: tour + 1, exercice: exerciceDuJour(choisies[tour], options.sansMateriel) });
+      let ligne = valeursDivision !== null
+        ? t("adaptive.tour", "Tour {n} : {segment}, puis {exercice}", { n: tour + 1, segment: segment, exercice: exerciceDuJour(choisies[tour], options.sansMateriel) })
+        : t("seances.tour", "Tour {n} : 1 km, puis {exercice}", { n: tour + 1, exercice: exerciceDuJour(choisies[tour], options.sansMateriel) });
       if (faibles.includes(choisies[tour])) ligne = "<strong>" + ligne + t("seances.pointFaible", " (point faible)") + "</strong>";
       stations.push(ligne);
     }
     corps.push(liste(stations));
-    if (phase === "intensite") {
+    if (phase === "intensite" && valeursDivision !== null) {
+      corps.push(t("adaptive.chargesDivision", 'Utilise les charges de ta division (voir <a href="poids.html">Mes charges</a>).'));
+    } else if (phase === "intensite") {
       corps.push(t("seances.56", 'Utilise les charges de ta catégorie (voir <a href="toutes-charges.html">Toutes les charges</a>).'));
     } else {
       corps.push(t("seances.57", "Utilise des charges un peu plus légères que celles de ta catégorie, pour garder un geste propre."));
@@ -221,16 +296,22 @@ function preparerSeance(type, options) {
   }
 
   if (type === "Simulation") {
-    echauffement = t("seances.59", "15 minutes : footing lent, gammes, puis quelques répétitions légères de chaque station.");
+    echauffement = assis ? t("adaptive.echauffementSimu", "15 minutes : propulsion lente, mobilité des épaules, puis quelques répétitions légères de chaque station.")
+      : t("seances.59", "15 minutes : footing lent, gammes, puis quelques répétitions légères de chaque station.");
     if (dureeMax >= 120) {
       resume = t("seances.60", "La course complète, chronométrée");
       minutesEstimees = 120;
-      corps.push(t("seances.61", 'La course complète : 8 × (1 km + 1 station). Lance le chrono de la page <a href="simulation.html">Simulation</a> pour enregistrer tes temps.'));
+      corps.push(valeursDivision !== null
+        ? t("adaptive.simuComplete", 'La course complète : 8 × ({segment} + 1 station), aux distances de ta division. Lance le chrono de la page <a href="simulation.html">Simulation</a> pour enregistrer tes temps.', { segment: segment })
+        : t("seances.61", 'La course complète : 8 × (1 km + 1 station). Lance le chrono de la page <a href="simulation.html">Simulation</a> pour enregistrer tes temps.'));
     } else {
       // Pas assez de temps pour tout : une demi-simulation
-      resume = t("seances.62", "Demi-simulation : 4 × (1 km + 1 station)");
+      resume = valeursDivision !== null ? t("adaptive.demiSimuResume", "Demi-simulation : 4 × ({segment} + 1 station)", { segment: segment })
+        : t("seances.62", "Demi-simulation : 4 × (1 km + 1 station)");
       minutesEstimees = Math.min(dureeMax, 75);
-      corps.push(t("seances.63", "Une demi-simulation : les 4 premiers tours (1 km + 1 station), au rythme de la course. Note ton temps."));
+      corps.push(valeursDivision !== null
+        ? t("adaptive.demiSimu", "Une demi-simulation : les 4 premiers tours ({segment} + 1 station), au rythme de la course. Note ton temps.", { segment: segment })
+        : t("seances.63", "Une demi-simulation : les 4 premiers tours (1 km + 1 station), au rythme de la course. Note ton temps."));
       corps.push(t("seances.64", 'Quand tu auras 2 heures devant toi, fais la course complète avec le chrono de la page <a href="simulation.html">Simulation</a>.'));
     }
     corps.push(t("seances.65", "Garde un rythme que tu peux tenir jusqu'au bout : le but est de bien gérer ton effort."));
@@ -247,8 +328,13 @@ function preparerSeance(type, options) {
     echauffement = t("seances.68", "Pas besoin d'échauffement : commence très doucement.");
     resume = t("seances.69", "20 à 30 min très léger + mobilité");
     minutesEstimees = 40;
-    corps.push(t("seances.70", "20 à 30 minutes d'effort très léger : vélo, marche, natation ou rameur."));
-    corps.push(t("seances.71", "Puis 10 minutes de mobilité : hanches, chevilles, épaules et dos."));
+    if (assis) {
+      corps.push(t("adaptive.recup1", "20 à 30 minutes d'effort très léger : propulsion, ergocycle à bras, natation ou rameur adapté."));
+      corps.push(t("adaptive.recup2", "Puis 10 minutes de mobilité : épaules, poignets, nuque et dos."));
+    } else {
+      corps.push(t("seances.70", "20 à 30 minutes d'effort très léger : vélo, marche, natation ou rameur."));
+      corps.push(t("seances.71", "Puis 10 minutes de mobilité : hanches, chevilles, épaules et dos."));
+    }
     retour = t("seances.72", "Tu dois finir la séance plus en forme qu'au début.");
     conseilDuo = t("seances.73", "Une séance tranquille à faire ensemble, en discutant.");
   }
@@ -267,9 +353,44 @@ function preparerSeance(type, options) {
     corps.push(t("seances.74", "Tu reprends la course : remplace chaque 1 km par 500 m de footing très facile ou de la marche rapide, selon l'avis de ton kiné ou de ton médecin."));
   }
 
+  // Adaptive : la séance s'adapte à la famille de ma division (assis, membre inférieur…)
+  let conseilAdaptive = "";
+  if (famille !== null) {
+    const course = ["Course d'endurance", "Course fractionnée", "Récupération active"].includes(type);
+    const stations = ["Technique des stations", "Enchaînement Hyrox", "Simulation"].includes(type);
+    const renfo = type === "Renforcement";
+    if (famille === "assis") {
+      if (course) conseilAdaptive = t("adaptive.coursAssis2", "fie-toi à ton ressenti : en fauteuil, les allures en minutes par kilomètre ne s'appliquent pas.");
+      if (stations) conseilAdaptive = t("adaptive.stationsAssis2", "les distances et les charges de ta division sont dans « Mes charges ». Entraîne-toi avec le fauteuil que tu utiliseras le jour de la course.");
+      if (renfo) conseilAdaptive = t("adaptive.renfoAssis2", "si ta fonction de tronc est limitée, fais le gainage calé ou sanglé dans ton fauteuil.");
+    }
+    if (famille === "membre-inferieur") {
+      if (course) conseilAdaptive = t("adaptive.coursMI", "adapte la course à ta prothèse, à tes béquilles ou à ta douleur. Réduis le nombre d'impacts si besoin et complète avec du rameur ou du SkiErg au même ressenti d'effort.");
+      if (stations) conseilAdaptive = t("adaptive.stationsMI2", "les distances et les charges de ta division sont dans « Mes charges ». Les variantes autorisées sont déjà dans la liste des stations.");
+      if (renfo) conseilAdaptive = t("adaptive.renfoMI", "garde les exercices de jambes que tu fais sans douleur, en unilatéral si besoin, et renforce davantage le haut du corps et le gainage.");
+    }
+    if (famille === "membre-superieur") {
+      if (stations) conseilAdaptive = t("adaptive.stationsMS", "trouve ta prise sur le SkiErg, le rameur et les sleds, et entraîne les wall balls en squat seul si tu ne lances pas la balle. Sangles et crochets ne sont permis qu'en déficit majeur.");
+      if (renfo) conseilAdaptive = t("adaptive.renfoMS", "fais les exercices de bras en unilatéral ou avec ton équipement adapté, et garde tout le travail de jambes et de gainage.");
+    }
+    if (famille === "vision") {
+      if (course) conseilAdaptive = t("adaptive.coursVision", "cours avec ton guide et votre cordon (non élastique, environ 50 cm) dès que possible : c'est aussi un entraînement pour lui.");
+      if (stations) conseilAdaptive = t("adaptive.stationsVision", "répète les enchaînements avec ton guide pour caler les transitions et vos repères à chaque station.");
+    }
+    if (famille === "audition" && stations) {
+      conseilAdaptive = t("adaptive.stationsAudition", "le jour J, beaucoup d'annonces se font au micro : repère à l'avance les signaux visuels et convenez de gestes avec ton accompagnant si tu en as un.");
+    }
+    if (famille === "neuro") {
+      conseilAdaptive = t("adaptive.neuro", "adapte le volume à ta forme du jour et arrête-toi avant de perdre le contrôle du mouvement. Les distances de ta division sont dans « Mes charges ».");
+    }
+    if (famille === "petite-stature" && stations) {
+      conseilAdaptive = t("adaptive.stationsPetite", "entraîne-toi avec les distances et les charges de ta division, qui sont réduites (par exemple 50 wall balls à une cible plus basse). Tu les trouves dans « Mes charges ».");
+    }
+  }
+
   // La durée estimée, ajoutée au résumé
   resume += " · ≈ " + minutesEstimees + " min";
-  return { resume: resume, echauffement: echauffement, corps: corps, retour: retour, conseilDuo: conseilDuo };
+  return { resume: resume, echauffement: echauffement, corps: corps, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive };
 }
 
 // Une ligne courte pour la liste : "6 × 1 min vite"
@@ -288,6 +409,9 @@ function contenuSeance(type, options) {
     html += ligne.startsWith("<ul>") ? ligne : "<p>" + ligne + "</p>";
   }
   html += "<p><strong>" + t("seances.retour", "Retour au calme :") + "</strong> " + seance.retour + "</p>";
+  if (seance.conseilAdaptive !== "") {
+    html += '<p class="adaptation">' + t("adaptive.pourToi", "Adapté pour toi : ") + seance.conseilAdaptive + "</p>";
+  }
   if (options.aDeux && seance.conseilDuo !== "") {
     html += '<p class="adaptation">' + t("seances.aDeux", "À deux : ") + seance.conseilDuo + "</p>";
   }

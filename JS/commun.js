@@ -54,6 +54,90 @@ const colonneParCategorie = {
   "relais-Hommes": "moyen"
 };
 
+// ===== L'Adaptive =====
+// La famille de ma division : "mi-mineur" -> "membre-inferieur", "assis-hanche" -> "assis"… ou null hors Adaptive
+function familleAdaptive() {
+  if (localStorage.getItem("format") !== "adaptive") return null;
+  const code = localStorage.getItem("adaptiveDivision");
+  if (code === null) return null;
+  if (code.startsWith("mi-")) return "membre-inferieur";
+  if (code.startsWith("ms-")) return "membre-superieur";
+  if (code.startsWith("neuro-")) return "neuro";
+  if (code.startsWith("assis-")) return "assis";
+  return code;   // "petite-stature", "vision" ou "audition"
+}
+
+// Les valeurs du règlement officiel Adaptive 2026-2027, division par division
+// course : 0 = 8 × 1 km, 1 ou 2 = nombre de tours du circuit par segment
+// sleds : [longueurs femmes, longueurs hommes, kg femmes, kg hommes] ("vide" = sled vide)
+// farmer : [mètres, nombre de kettlebells, kg femmes, kg hommes] · fente : [mètres, kg femmes, kg hommes]
+// ball : [répétitions, kg femmes, kg hommes, cible "haute" ou "basse", squat seul permis]
+const reglesAdaptive = {
+  "mi-mineur": { course: 0, ski: 1000, push: [4, 4, 77, 102], pull: [2, 2, 78, 103], row: 1000, farmer: [200, 2, 16, 24], fente: [100, 10, 20], ball: [100, 4, 6, "haute", false] },
+  "mi-majeur": { course: 0, ski: 1000, push: [2, 2, 77, 102], pull: [2, 2, 53, 78], row: 1000, farmer: [200, 2, 12, 16], fente: [100, 5, 10], ball: [100, 2, 4, "haute", false] },
+  "ms-mineur": { course: 0, ski: 1000, push: [4, 4, 102, 152], pull: [2, 2, 78, 103], row: 1000, farmer: [200, 2, 16, 24], fente: [100, 10, 20], ball: [100, 4, 6, "haute", true] },
+  "ms-majeur": { course: 0, ski: 750, push: [2, 2, 102, 152], pull: [2, 2, 53, 78], row: 750, farmer: [200, 2, 12, 16], fente: [100, 10, 20], ball: [100, 4, 6, "haute", true] },
+  "petite-stature": { course: 1, ski: 500, push: [2, 2, 77, 102], pull: [2, 2, 53, 78], row: 500, farmer: [100, 2, 12, 16], fente: [50, 5, 10], ball: [50, 2, 4, "basse", false] },
+  "vision": { course: 0, ski: 1000, push: [4, 4, 102, 152], pull: [4, 4, 78, 103], row: 1000, farmer: [200, 2, 16, 24], fente: [100, 10, 20], ball: [100, 4, 6, "haute", true] },
+  "audition": { course: 0, ski: 1000, push: [4, 4, 102, 152], pull: [4, 4, 78, 103], row: 1000, farmer: [200, 2, 16, 24], fente: [100, 10, 20], ball: [100, 4, 6, "haute", false] },
+  "neuro-mineur": { course: 2, ski: 1000, push: [4, 4, 77, 102], pull: [4, 4, 53, 78], row: 1000, farmer: [200, 2, 16, 24], fente: [100, 5, 10], ball: [100, 4, 6, "haute", false] },
+  "neuro-modere": { course: 2, ski: 750, push: [2, 2, 77, 102], pull: [2, 2, "vide", 53], row: 750, farmer: [100, 2, 16, 24], fente: [50, 5, 10], ball: [100, 4, 6, "basse", false] },
+  "neuro-majeur": { course: 1, ski: 500, push: [2, 2, "vide", 77], pull: [2, 2, "vide", 53], row: 500, farmer: [100, 2, 12, 16], fente: [50, 5, 10], ball: [100, 2, 4, "basse", false] },
+  "assis-hanche": { course: 0, ski: 900, push: [2, 4, 77, 77], pull: [2, 2, 53, 78], row: 900, farmer: [200, 1, 16, 24], fente: [50, 10, 20], ball: [85, 2, 4, "basse", false] },
+  "assis-sans-hanche": { course: 0, ski: 800, push: [2, 4, 77, 77], pull: [2, 2, 53, 78], row: 800, farmer: [200, 1, 16, 24], fente: [50, 10, 20], ball: [75, 2, 4, "basse", false] },
+  "assis-sans-tronc": { course: 0, ski: 500, push: [2, 4, "vide", "vide"], pull: [2, 4, "vide", "vide"], row: 500, farmer: [200, 1, 12, 16], fente: [50, 5, 10], ball: [65, 2, 4, "basse", false] }
+};
+
+// Les distances et les charges de ma division, prêtes à afficher, ou null hors Adaptive
+// { course, ski, push, pull, burpees, row, farmer, fente, ball } : chacune { distance, charge }
+function valeursAdaptive() {
+  const code = localStorage.getItem("adaptiveDivision");
+  const regles = reglesAdaptive[code];
+  if (localStorage.getItem("format") !== "adaptive" || regles === undefined) return null;
+  const homme = localStorage.getItem("division") === "Hommes";
+  const assis = code.startsWith("assis-");
+  const nombre = function (n) { return n.toLocaleString(localeDates); };
+
+  // 1 km, 1 tour ou 2 tours ; en fauteuil, c'est de la propulsion
+  let course = t("adaptive.km", "1 km");
+  if (regles.course === 1) course = t("adaptive.unTour", "1 tour du circuit");
+  if (regles.course === 2) course = t("adaptive.deuxTours", "2 tours du circuit");
+
+  // Un sled : "4 × 12,5 m" et "77 kg sled compris" (ou "sled vide, 50 kg")
+  function sled(valeurs, poidsVide) {
+    const longueurs = homme ? valeurs[1] : valeurs[0];
+    const kg = homme ? valeurs[3] : valeurs[2];
+    return {
+      distance: longueurs + " × " + nombre(12.5) + " m",
+      charge: kg === "vide" ? t("adaptive.sledVide", "sled vide ({kg} kg)", { kg: poidsVide }) : t("adaptive.sledCompris", "{kg} kg sled compris", { kg: kg })
+    };
+  }
+
+  // Les burpee broad jumps : variante avec dips en fauteuil, variante avec béquilles, distance non précisée en petite stature
+  let burpees = { distance: "80 m", charge: "" };
+  if (assis) burpees.charge = t("adaptive.burpeesAssis", "dips et poussées de fauteuil");
+  if (code === "mi-mineur" || code === "neuro-mineur" || code === "neuro-modere") burpees.charge = t("adaptive.burpeesVariante", "variante sans saut possible (béquilles)");
+  if (code === "mi-majeur" || code === "neuro-majeur") burpees = { distance: "80 m", charge: t("adaptive.burpeesMajeur", "ou 40 m sans saut (béquilles)") };
+  if (code === "petite-stature") burpees = { distance: "–", charge: t("adaptive.burpeesNonPrecise", "distance non précisée dans le règlement") };
+
+  const ball = regles.ball;
+  const cible = ball[3] === "haute" ? (homme ? 3 : 2.7) : (homme ? 2.3 : 2);
+  let chargeBall = (homme ? ball[2] : ball[1]) + " kg · " + t("adaptive.cible", "cible {m} m", { m: cible.toLocaleString(localeDates, { minimumFractionDigits: 2 }) });
+  if (ball[4]) chargeBall += " " + t("adaptive.squatSeul", "(ou squat seul, sans lancer)");
+
+  return {
+    course: { distance: "8 × " + course, charge: assis ? t("adaptive.propulsion", "en fauteuil (propulsion)") : "" },
+    ski: { distance: nombre(regles.ski) + " m", charge: "" },
+    push: sled(regles.push, 50),
+    pull: sled(regles.pull, 25),
+    burpees: burpees,
+    row: { distance: nombre(regles.row) + " m", charge: assis ? t("adaptive.rameurAssis", "sans quitter ton fauteuil") : "" },
+    farmer: { distance: nombre(regles.farmer[0]) + " m", charge: regles.farmer[1] + " × " + (homme ? regles.farmer[3] : regles.farmer[2]) + " kg" },
+    fente: { distance: nombre(regles.fente[0]) + " m", charge: (homme ? regles.fente[2] : regles.fente[1]) + " kg" + (assis ? " · " + t("adaptive.fentesAssis", "sur les genoux, côtés alternés") : "") },
+    ball: { distance: ball[0] + " " + t("adaptive.rep", "rép."), charge: chargeBall }
+  };
+}
+
 // ===== Les stations faibles =====
 // Les 8 stations dans l'ordre de la course, avec un temps de repère en secondes
 const stationsRepere = [
@@ -300,7 +384,9 @@ const monFormat = localStorage.getItem("format");
 // Les règles : la partie équipe ouverte pour un duo ou un relais, sinon le format de la course
 const reglesEquipe = document.getElementById("regles-equipe");
 if (reglesEquipe !== null && monFormat !== null) {
-  const aOuvrir = (monFormat === "duo" || monFormat === "relais") ? reglesEquipe : document.getElementById("regles-format");
+  let aOuvrir = document.getElementById("regles-format");
+  if (monFormat === "duo" || monFormat === "relais") aOuvrir = reglesEquipe;
+  if (monFormat === "adaptive") aOuvrir = document.getElementById("regles-adaptive");
   aOuvrir.open = true;
   aOuvrir.querySelector("summary").insertAdjacentHTML("beforeend", ' <span class="badge">' + t("format.pourToi", "Pour toi") + "</span>");
 }

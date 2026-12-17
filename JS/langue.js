@@ -38,7 +38,36 @@ const localeDates = langue === "fr" ? "fr-FR" : "en-GB";
 // "duo" + "Mixte" -> "Duo – Mixte" ou "Doubles – Mixed" (ce qui est enregistré reste en français)
 function nomCategorie(format, division) {
   const formatAffiche = format.charAt(0).toUpperCase() + format.slice(1);
-  return t("format." + format, formatAffiche) + " – " + t("division." + division, division);
+  let nom = t("format." + format, formatAffiche) + " – " + t("division." + division, division);
+  // En Adaptive, on ajoute la division : "Adaptive – Femmes · Membre inférieur – déficit mineur"
+  const codeAdaptive = localStorage.getItem("adaptiveDivision");
+  if (format === "adaptive" && codeAdaptive !== null) {
+    nom += " · " + nomDivisionAdaptive(codeAdaptive);
+  }
+  return nom;
+}
+
+// ===== Les 13 divisions Adaptive (règlement officiel 2026-2027) =====
+// Le code est enregistré dans localStorage "adaptiveDivision" ; le nom s'affiche dans la langue choisie
+const divisionsAdaptive = [
+  { code: "mi-majeur", nom: "Membre inférieur – déficit majeur" },
+  { code: "mi-mineur", nom: "Membre inférieur – déficit mineur" },
+  { code: "ms-majeur", nom: "Membre supérieur – déficit majeur" },
+  { code: "ms-mineur", nom: "Membre supérieur – déficit mineur" },
+  { code: "petite-stature", nom: "Petite stature" },
+  { code: "vision", nom: "Déficience visuelle" },
+  { code: "audition", nom: "Sourd ou malentendant" },
+  { code: "neuro-majeur", nom: "Neurologique – majeur" },
+  { code: "neuro-modere", nom: "Neurologique – modéré" },
+  { code: "neuro-mineur", nom: "Neurologique – mineur" },
+  { code: "assis-hanche", nom: "Assis – avec fonction de la hanche" },
+  { code: "assis-sans-hanche", nom: "Assis – sans fonction de la hanche" },
+  { code: "assis-sans-tronc", nom: "Assis – sans fonction du tronc" }
+];
+
+function nomDivisionAdaptive(code) {
+  const division = divisionsAdaptive.find(function (d) { return d.code === code; });
+  return division === undefined ? "" : t("adaptive." + code, division.nom);
 }
 
 // "Confirmé" -> "Intermediate" en anglais

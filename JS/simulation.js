@@ -1,12 +1,22 @@
 // Les 16 étapes : une course, une station, huit fois
-const stations = ["SkiErg – 1000 m", "Sled push – 50 m", "Sled pull – 50 m", "Burpee broad jumps – 80 m",
+let stations = ["SkiErg – 1000 m", "Sled push – 50 m", "Sled pull – 50 m", "Burpee broad jumps – 80 m",
   t("simulation.rameur", "Rameur – 1000 m"), "Farmers carry – 200 m", t("simulation.fentes", "Fentes sandbag – 100 m"), t("simulation.wallBalls", "Wall balls – 100 rep")];
+let distanceCourse = t("adaptive.km", "1 km");
+// En Adaptive : les distances de ma division (par exemple « Rameur – 800 m »)
+const adaptive = valeursAdaptive();
+if (adaptive !== null) {
+  stations = ["SkiErg – " + adaptive.ski.distance, "Sled push – " + adaptive.push.distance, "Sled pull – " + adaptive.pull.distance,
+    "Burpee broad jumps – " + adaptive.burpees.distance, t("chargesAdaptive.row", "Rameur") + " – " + adaptive.row.distance,
+    "Farmers carry – " + adaptive.farmer.distance, t("chargesAdaptive.fente", "Fentes sandbag") + " – " + adaptive.fente.distance,
+    "Wall balls – " + adaptive.ball.distance];
+  distanceCourse = adaptive.course.distance.replace("8 × ", "");
+}
 // En relais, avec mes parties choisies : seulement mes 2 parties (4 étapes)
 const partiesRelais = mesPartiesRelais();
 const etapes = [];
 for (let i = 0; i < 8; i++) {
   if (partiesRelais !== null && !partiesRelais.includes(i)) continue;
-  etapes.push(t("simulation.course", "Course {n} – 1 km", { n: i + 1 }));
+  etapes.push(t("simulation.courseDistance", "Course {n} – {d}", { n: i + 1, d: distanceCourse }));
   etapes.push(stations[i]);
 }
 
