@@ -15,6 +15,7 @@
         <script src="../JS/langues/en.js" defer></script>
         <script src="../JS/langue.js" defer></script>
         <script src="../JS/commun.js" defer></script>
+        <script src="../JS/sauvegarde.js" defer></script>
     </head>
     <body>
         <nav></nav>
@@ -40,6 +41,24 @@
                 <p class="modifier" id="installer-texte"></p>
                 <button id="installer" hidden data-t="installer.installer">Installer l'application</button>
             </div>
+            <p class="liste-titre" data-t="sauvegarde.titre">Mes données</p>
+            <div class="station">
+                <p class="modifier" data-t="sauvegarde.intro">Tes données restent sur ce téléphone. Fais une sauvegarde de temps en temps : elle te permet de tout retrouver sur un nouveau téléphone, ou après avoir vidé ton navigateur.</p>
+                <p class="modifier" id="sauvegarde-derniere"></p>
+                <button id="sauvegarde-exporter" data-t="sauvegarde.exporter">Sauvegarder mes données</button>
+                <button id="sauvegarde-importer" class="secondaire" data-t="sauvegarde.importer">Restaurer une sauvegarde</button>
+                <input type="file" id="sauvegarde-fichier" accept=".json,application/json" hidden>
+                <div id="sauvegarde-confirmation" hidden>
+                    <p id="sauvegarde-message"></p>
+                    <button id="sauvegarde-remplacer" data-t="sauvegarde.remplacer">Remplacer mes données</button>
+                    <button id="sauvegarde-annuler" class="secondaire" data-t="sauvegarde.annuler">Annuler</button>
+                </div>
+                <p class="erreur" id="sauvegarde-erreur" hidden></p>
+            </div>
+            <p class="liste-titre" data-t="plus.aPropos">À propos</p>
+            <ul class="liste-liens">
+                <li><a href="a-propos.html" data-t="plus.aProposLien">L'histoire de Tomyris, ta santé, tes données, le contact</a></li>
+            </ul>
             <p class="liste-titre" data-t="plus.affichage">Affichage</p>
             <div class="station">
                 <label><span data-t="plus.theme">Thème</span>

@@ -82,16 +82,23 @@ function formaterAllure(secondes) {
   return Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
 }
 
-// Les allures en secondes par kilomètre, ou null si le temps sur 5 km n'est pas connu
-function calculerAllures(profil) {
-  if (profil.temps5k === null) return null;
-  const allure5k = profil.temps5k / 5;   // l'allure du 5 km, en secondes par km
+// Les allures de la séance, en secondes par kilomètre, ou null sans référence (voir mesAllures dans commun.js)
+// L'allure Hyrox se rapproche de l'objectif au fil des phases :
+// hyrox = actuelle + (objectif - actuelle) × progression (0 en base, 50 % en construction, 100 % en intensité et en affûtage)
+function calculerAllures(profil, phase) {
+  const allures = mesAllures(profil);
+  if (allures === null) return null;
+  let hyrox = allures.hyroxActuelle;
+  if (allures.hyroxObjectif !== null && allures.hyroxObjectif < allures.hyroxActuelle) {
+    const progression = { base: 0, libre: 0.5, construction: 0.5, intensite: 1, affutage: 1 }[phase];
+    hyrox = allures.hyroxActuelle + (allures.hyroxObjectif - allures.hyroxActuelle) * (progression === undefined ? 0.5 : progression);
+  }
   return {
-    enduranceMin: allure5k * 1.25,       // footing : 25 à 35 % plus lent que le 5 km
-    enduranceMax: allure5k * 1.35,
-    vite: allure5k * 0.97,               // fractionné court : un peu plus vite que le 5 km
-    seuil: allure5k * 1.05,              // fractionné long : un peu plus lent que le 5 km
-    hyrox: allure5k * 1.15               // 1 km de course Hyrox, avec les jambes fatiguées par les stations
+    enduranceMin: allures.enduranceMin,
+    enduranceMax: allures.enduranceMax,
+    vite: allures.vite,
+    seuil: allures.seuil,
+    hyrox: hyrox
   };
 }
 
@@ -114,7 +121,7 @@ function preparerSeance(type, options) {
   const valeursDivision = valeursAdaptive();
   const segment = valeursDivision !== null ? valeursDivision.course.distance.replace("8 × ", "") : "1 km";
   // En fauteuil, les allures de course ne s'appliquent pas
-  const allures = assis ? null : calculerAllures(profil);
+  const allures = assis ? null : calculerAllures(profil, options.phase);
   let echauffement = assis ? t("adaptive.echauffementAssis", "10 minutes de propulsion facile en fauteuil, puis mobilité des épaules et des poignets.")
     : t("seances.26", "10 minutes de footing très lent, puis quelques gammes (montées de genoux, talons-fesses).");
   let corps = [];
@@ -122,6 +129,7 @@ function preparerSeance(type, options) {
     : t("seances.27", "5 à 10 minutes de marche, puis quelques étirements doux.");
   let conseilDuo = "";
   let resume = "";
+  let intervalles = null;   // pour le minuteur : { repetitions, effort, recup, distance } (effort null = à la distance)
 
   if (type === "Course d'endurance") {
     echauffement = assis ? t("adaptive.echauffementEndurance", "5 minutes de propulsion très lente, puis mobilité des épaules et des poignets.")
@@ -172,11 +180,15 @@ function preparerSeance(type, options) {
     const repetitions = Math.max(3, Math.min(dose(choix[0], niveauChoisi, 3), repetitionsMax));
     minutesEstimees = 25 + Math.round(repetitions * minutesParRepetition[phase]);
     resume = repetitions + " × " + choix[1];
+    // Le minuteur : la durée des efforts et des récupérations, en secondes (null = effort à la distance)
+    const minuteurParPhase = { base: [60, 90], construction: [180, 120], intensite: [null, 90], affutage: [120, 120] };
+    intervalles = { repetitions: repetitions, effort: minuteurParPhase[phase][0], recup: minuteurParPhase[phase][1], distance: segment };
     corps.push(t("seances.fois", "{n} fois : {detail}.", { n: repetitions, detail: choix[2] }));
     if (allures !== null) {
       // L'allure dépend de la phase : vite sur les efforts courts, plus posé sur les longs
       const allureCible = { base: allures.vite, construction: allures.seuil, intensite: allures.hyrox, affutage: allures.vite }[phase];
       resume += t("seances.aAllure", " à {allure}/km", { allure: formaterAllure(allureCible) });
+      intervalles.allure = formaterAllure(allureCible);   // affichée dans le minuteur
       corps.push(t("seances.allureRapide", "Ton allure sur les parties rapides : {allure} par km.", { allure: formaterAllure(allureCible) }));
     } else if (phase !== "intensite" && assis) {
       corps.push(t("adaptive.rapide", "« Rapide » veut dire un effort difficile, mais que tu tiens jusqu'à la dernière répétition."));
@@ -184,9 +196,21 @@ function preparerSeance(type, options) {
       corps.push(t("seances.39", "« Vite » veut dire un effort difficile, mais que tu tiens jusqu'à la dernière répétition."));
     }
     if (allures === null && !assis) {
-      corps.push(t("seances.40", 'Pour voir tes allures en chiffres, indique ton temps sur 5 km dans <a href="questionnaire.html">ton profil</a>.'));
+      corps.push(t("allures.sansReference", 'Pour voir tes allures en chiffres, indique ton temps sur 5 km ou fais un test dans <a href="allures.html">Mes allures</a>.'));
     }
     conseilDuo = t("seances.41", "Partez ensemble sur chaque répétition, et récupérez ensemble.");
+  }
+
+  if (type === "Test d'allure") {
+    // Un 5 km chronométré (un 3 km si les séances sont courtes) : il met à jour toutes les allures
+    const distanceTest = profil.duree < 50 ? 3 : 5;
+    echauffement = t("allures.testEchauffement", "15 minutes de footing lent, puis 3 accélérations progressives d'environ 100 m.");
+    resume = t("allures.testResume", "{d} km chronométrés", { d: distanceTest });
+    minutesEstimees = 25 + distanceTest * 6;
+    corps.push(t("allures.testDetail", "{d} km le plus vite possible, à une allure régulière : pars un peu moins vite que tu ne le penses, puis accélère sur le dernier kilomètre.", { d: distanceTest }));
+    corps.push(t("allures.testOu", "Sur une piste, sur un parcours plat que tu connais, ou sur un tapis incliné à 1 %."));
+    corps.push(t("allures.testEnregistrer", 'Note ensuite ton temps dans <a href="allures.html">Mes allures</a> : toutes tes allures d\'entraînement se mettront à jour.'));
+    conseilDuo = t("allures.testDuo", "Faites le test ensemble, mais chacun à son rythme, et notez chacun votre temps.");
   }
 
   if (type === "Technique des stations") {
@@ -390,7 +414,7 @@ function preparerSeance(type, options) {
 
   // La durée estimée, ajoutée au résumé
   resume += " · ≈ " + minutesEstimees + " min";
-  return { resume: resume, echauffement: echauffement, corps: corps, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive };
+  return { resume: resume, echauffement: echauffement, corps: corps, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive, intervalles: intervalles };
 }
 
 // Une ligne courte pour la liste : "6 × 1 min vite"
@@ -407,6 +431,14 @@ function contenuSeance(type, options) {
   for (const ligne of seance.corps) {
     // Une ligne est soit une phrase, soit déjà une liste d'exercices
     html += ligne.startsWith("<ul>") ? ligne : "<p>" + ligne + "</p>";
+  }
+  // Le fractionné : un bouton pour lancer le minuteur avec les durées de la séance
+  if (seance.intervalles !== null) {
+    const i = seance.intervalles;
+    let adresse = "minuteur.html?rep=" + i.repetitions + "&effort=" + (i.effort === null ? 0 : i.effort) + "&recup=" + i.recup;
+    if (i.effort === null) adresse += "&distance=" + encodeURIComponent(i.distance);
+    if (i.allure !== undefined) adresse += "&allure=" + encodeURIComponent(i.allure);
+    html += '<a class="bouton secondaire" href="' + adresse + '">' + t("minuteur.lancer", "Lancer le minuteur") + "</a>";
   }
   html += "<p><strong>" + t("seances.retour", "Retour au calme :") + "</strong> " + seance.retour + "</p>";
   if (seance.conseilAdaptive !== "") {

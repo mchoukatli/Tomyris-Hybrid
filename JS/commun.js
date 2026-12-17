@@ -1,6 +1,6 @@
 const parcoursTermine = localStorage.getItem("parcoursTermine") === "oui";
 const pageActuelle = location.pathname.split("/").pop();
-const pagesReservees = ["mon-parcours.html", "planning.html", "mes-temps.html", "simulation.html", "suivi.html", "repartiteur.html", "plan.html", "plus.html"];
+const pagesReservees = ["mon-parcours.html", "planning.html", "minuteur.html", "allures.html", "mes-temps.html", "simulation.html", "suivi.html", "repartiteur.html", "plan.html", "plus.html"];
 const pagesDuo = ["repartiteur.html", "plan.html"];
 
 // ===== Le thème : clair, sombre, ou automatique (comme le téléphone) =====
@@ -138,6 +138,104 @@ function valeursAdaptive() {
   };
 }
 
+// ===== Les allures de course : mesurées, puis mises à jour =====
+// Toutes les allures sont en secondes par kilomètre (300 = 5:00 par km)
+
+// Les tests d'allure enregistrés dans « Mes allures » : [{ date: "2026-12-17", distance: 5 ou 3, secondes }]
+function lireTestsAllure() {
+  return JSON.parse(localStorage.getItem("testsAllure")) || [];
+}
+
+// Un test converti en temps sur 5 km. Pour un 3 km, formule de Riegel : T5 = T3 × (5 / 3) puissance 1,06
+function equivalent5k(test) {
+  return test.distance === 5 ? test.secondes : test.secondes * Math.pow(5 / test.distance, 1.06);
+}
+
+// La référence de toutes les allures : le dernier test, sinon le temps sur 5 km du profil
+// { temps5k, source: "test" ou "profil", test } ou null
+function referenceAllure(profil) {
+  const tests = lireTestsAllure();
+  if (tests.length > 0) {
+    const dernier = tests[tests.length - 1];
+    return { temps5k: equivalent5k(dernier), source: "test", test: dernier };
+  }
+  const temps5k = (profil || lireProfil()).temps5k;
+  return temps5k ? { temps5k: temps5k, source: "profil", test: null } : null;
+}
+
+// Les simulations complètes (16 étapes), en solo ou en duo
+function simulationsCompletes() {
+  return (JSON.parse(localStorage.getItem("simulations")) || []).filter(function (simulation) {
+    return Array.isArray(simulation.temps) && simulation.temps.length === 16;
+  });
+}
+
+// Les 8 runs d'une simulation (les étapes 0, 2, 4… sont les courses)
+function runsDe(simulation) {
+  return [0, 2, 4, 6, 8, 10, 12, 14].map(function (i) { return simulation.temps[i]; });
+}
+
+// L'allure réelle en Hyrox, d'après les 2 dernières simulations : la moyenne des 8 runs,
+// celle des 2 premiers et des 2 derniers, et le ralentissement entre les deux (0,08 = 8 %)
+// null sans simulation, ou en Adaptive quand les segments ne font pas 1 km
+function allureHyroxMesuree() {
+  const code = localStorage.getItem("adaptiveDivision");
+  if (familleAdaptive() !== null && reglesAdaptive[code] !== undefined && reglesAdaptive[code].course !== 0) return null;
+  const recentes = simulationsCompletes().slice(-2);
+  if (recentes.length === 0) return null;
+  let moyenne = 0, debut = 0, fin = 0;
+  for (const simulation of recentes) {
+    const runs = runsDe(simulation);
+    moyenne += runs.reduce(function (a, b) { return a + b; }, 0) / 8;
+    debut += (runs[0] + runs[1]) / 2;
+    fin += (runs[6] + runs[7]) / 2;
+  }
+  const n = recentes.length;
+  return { allure: moyenne / n, debut: debut / n, fin: fin / n, perte: fin / debut - 1, nombre: n };
+}
+
+// L'allure de run qu'il faut tenir pour l'objectif de course
+// allure = objectif × part du temps passée à courir ÷ 8
+// La part vient de la dernière simulation ; sans simulation, 52 % (repère courant en Hyrox)
+function allureObjectif() {
+  const course = JSON.parse(localStorage.getItem("course"));
+  if (course === null || course.objectif === undefined) return null;
+  const simulations = simulationsCompletes();
+  let part = 0.52;
+  let partMesuree = false;
+  if (simulations.length > 0) {
+    const derniere = simulations[simulations.length - 1];
+    part = runsDe(derniere).reduce(function (a, b) { return a + b; }, 0) / derniere.total;
+    partMesuree = true;
+  }
+  return { allure: course.objectif * part / 8, part: part, partMesuree: partMesuree, objectif: course.objectif };
+}
+
+// Toutes mes allures, ou null sans référence
+// hyroxActuelle : mesurée en simulation, sinon estimée à 1,15 × l'allure du 5 km
+// hyroxObjectif : l'allure de l'objectif, jamais plus rapide que l'allure du 5 km (irréaliste avec les stations)
+function mesAllures(profil) {
+  const reference = referenceAllure(profil);
+  if (reference === null) return null;
+  const a5k = reference.temps5k / 5;
+  const mesuree = allureHyroxMesuree();
+  const objectif = allureObjectif();
+  return {
+    reference: reference,
+    a5k: a5k,
+    enduranceMin: a5k * 1.25,   // footing : 25 à 35 % plus lent que le 5 km
+    enduranceMax: a5k * 1.35,
+    vite: a5k * 0.97,           // fractionné court : un peu plus vite que le 5 km
+    seuil: a5k * 1.05,          // fractionné long : un peu plus lent que le 5 km
+    hyroxActuelle: mesuree !== null ? mesuree.allure : a5k * 1.15,
+    hyroxMesuree: mesuree !== null,
+    hyroxObjectif: objectif !== null ? Math.max(objectif.allure, a5k) : null,
+    objectifTropRapide: objectif !== null && objectif.allure < a5k,
+    mesuree: mesuree,
+    objectif: objectif
+  };
+}
+
 // ===== Les stations faibles =====
 // Les 8 stations dans l'ordre de la course, avec un temps de repère en secondes
 const stationsRepere = [
@@ -251,10 +349,10 @@ const icones = {
 // Chaque onglet : [adresse, texte, icône, pages où il est allumé]
 const onglets = [
   ["mon-parcours.html", t("menu.accueil", "Accueil"), "accueil", ["mon-parcours.html"]],
-  ["planning.html", t("menu.planning", "Planning"), "planning", ["planning.html"]],
+  ["planning.html", t("menu.planning", "Planning"), "planning", ["planning.html", "minuteur.html"]],
   ["simulation.html", t("menu.simulation", "Simulation"), "simulation", ["simulation.html"]],
-  ["suivi.html", t("menu.suivi", "Suivi"), "suivi", ["suivi.html", "mes-temps.html"]],
-  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html", "parties.html", "relais.html"]]
+  ["suivi.html", t("menu.suivi", "Suivi"), "suivi", ["suivi.html", "mes-temps.html", "allures.html"]],
+  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html", "parties.html", "relais.html", "a-propos.html"]]
 ];
 
 if (!parcoursTermine) {
@@ -273,9 +371,9 @@ if (!parcoursTermine) {
 }
 
 // 3. Les sous-onglets du Suivi : simulations et courses officielles
-const pagesSuivi = [["suivi.html", t("suivi.simulations", "Simulations")], ["mes-temps.html", t("suivi.courses", "Courses officielles")]];
+const pagesSuivi = [["suivi.html", t("suivi.simulations", "Simulations")], ["allures.html", t("suivi.allures", "Mes allures")], ["mes-temps.html", t("suivi.courses", "Courses officielles")]];
 const titre = document.querySelector("h1");
-if (parcoursTermine && titre !== null && (pageActuelle === "suivi.html" || pageActuelle === "mes-temps.html")) {
+if (parcoursTermine && titre !== null && (pageActuelle === "suivi.html" || pageActuelle === "mes-temps.html" || pageActuelle === "allures.html")) {
   let html = '<div class="sous-onglets">';
   for (const [adresse, texte] of pagesSuivi) {
     html += '<a href="' + adresse + '"' + (adresse === pageActuelle ? ' class="actif"' : "") + ">" + texte + "</a>";
@@ -306,12 +404,12 @@ if (!parcoursTermine && titre !== null && etapesParcours[pageActuelle] !== undef
 const pagesAvecRetour = {
   "toutes-charges.html": "plus.html", "regles.html": "plus.html", "plan.html": "plus.html",
   "categorie.html": "plus.html", "poids.html": "plus.html", "materiels.html": "plus.html",
-  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html"
+  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html", "a-propos.html": "plus.html", "minuteur.html": "planning.html"
 };
 if (titre !== null && pagesAvecRetour[pageActuelle] !== undefined) {
   if (parcoursTermine) {
     titre.insertAdjacentHTML("beforebegin", '<a href="' + pagesAvecRetour[pageActuelle] + '" class="retour">' + t("commun.retour", "‹ Retour") + '</a>');
-  } else if (pageActuelle === "toutes-charges.html" || pageActuelle === "regles.html") {
+  } else if (pageActuelle === "toutes-charges.html" || pageActuelle === "regles.html" || pageActuelle === "a-propos.html") {
     // Pendant le parcours de départ, on revient simplement à la page précédente
     titre.insertAdjacentHTML("beforebegin", '<a href="#" class="retour" onclick="history.back(); return false;">' + t("commun.retour", "‹ Retour") + '</a>');
   }

@@ -1,6 +1,6 @@
 // ===== Le calcul du planning, partagé par l'Accueil et le Planning =====
 
-const intenses = ["Course fractionnée", "Enchaînement Hyrox", "Simulation"];
+const intenses = ["Course fractionnée", "Enchaînement Hyrox", "Simulation", "Test d'allure"];
 
 // Part de la base et de la construction selon le niveau (l'intensité prend le reste)
 const repartition = {
@@ -140,6 +140,15 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
   if (profil.reprise === "course") {
     liste = liste.map(function (type) { return type === "Course fractionnée" ? "Renforcement" : type; });
   }
+
+  // Un test d'allure toutes les 5 semaines (semaines 2, 7, 12…), et dès la 1re semaine si aucun temps n'est connu,
+  // à la place d'un fractionné ou d'un footing. Pas en affûtage, ni en reprise, ni en fauteuil.
+  const semaineTest = numero % 5 === 1 || (numero === 0 && referenceAllure(profil) === null);
+  if (semaineTest && phase !== "affutage" && profil.reprise !== "course" && familleAdaptive() !== "assis") {
+    let position = liste.indexOf("Course fractionnée");
+    if (position === -1) position = liste.indexOf("Course d'endurance");
+    if (position !== -1) liste[position] = "Test d'allure";
+  }
   return ordonner(liste);
 }
 
@@ -197,7 +206,7 @@ function alleger(liste) {
       intenseGardee = true;
       return type;
     }
-    if (type === "Course fractionnée") return "Course d'endurance";
+    if (type === "Course fractionnée" || type === "Test d'allure") return "Course d'endurance";
     if (type === "Simulation") return "Technique des stations";
     return "Récupération active";
   });

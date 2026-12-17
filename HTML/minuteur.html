@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title data-t="minuteur.titre">Minuteur</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Minuteur d'intervalles pour les séances de fractionné">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="manifest" href="../manifest.json">
+        <meta name="theme-color" content="#f3eee5">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/minuteur.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1 data-t="minuteur.titre">Minuteur</h1>
+            <div class="station chrono" id="minuteur-carte">
+                <p class="etape-numero" id="minuteur-repetition"></p>
+                <p class="etape-nom" id="minuteur-phase" data-t="minuteur.pret">Prêt·e ?</p>
+                <p class="minuteur-cible" id="minuteur-cible" hidden></p>
+                <p class="chrono-etape minuteur-temps" id="minuteur-temps">0:00</p>
+                <div class="chrono-progression" id="minuteur-progression"></div>
+                <p class="etape-suivante" id="minuteur-suivante"></p>
+            </div>
+            <button id="minuteur-bouton" class="gros-bouton" data-t="minuteur.demarrer">Démarrer</button>
+            <button id="minuteur-pause" class="secondaire" hidden data-t="minuteur.pause">Pause</button>
+            <button id="minuteur-arreter" class="secondaire" hidden data-t="minuteur.arreter">Arrêter</button>
+            <a href="planning.html" class="bouton" id="minuteur-fin" hidden data-t="minuteur.retour">Retour au planning</a>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

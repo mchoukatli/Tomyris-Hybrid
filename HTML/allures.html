@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title data-t="allures.titrePage">Mes allures</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Mes allures de course : tests, simulations et objectif">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="manifest" href="../manifest.json">
+        <meta name="theme-color" content="#f3eee5">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/allures.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1 data-t="suiviPage.2">Mon suivi</h1>
+
+            <!-- 1. Mes allures d'entraînement -->
+            <h2 data-t="allures.mesAllures">Mes allures d'entraînement</h2>
+            <div class="station" id="allures-actuelles"></div>
+
+            <!-- 2. Enregistrer un test -->
+            <h2 data-t="allures.nouveauTest">Enregistrer un test</h2>
+            <div class="station">
+                <p class="modifier" data-t="allures.testAide">Un test toutes les 5 semaines est prévu dans ton planning. Tu peux aussi noter ici le temps d'une course de 5 km ou de 3 km faite à fond.</p>
+                <label><span data-t="allures.distance">Distance</span>
+                    <select id="test-distance">
+                        <option value="5">5 km</option>
+                        <option value="3">3 km</option>
+                    </select>
+                </label>
+                <div class="saisie-temps">
+                    <input type="number" id="test-m" min="0" placeholder="min" inputmode="numeric">
+                    <input type="number" id="test-s" min="0" max="59" placeholder="s" inputmode="numeric">
+                </div>
+                <button id="test-enregistrer" data-t="allures.enregistrerTest">Enregistrer mon test</button>
+                <p class="erreur" id="test-erreur" hidden></p>
+            </div>
+
+            <!-- 3. Mes tests -->
+            <div id="allures-tests"></div>
+
+            <!-- 4. Mon allure en Hyrox (simulations) -->
+            <h2 data-t="allures.hyroxTitre">Mon allure en Hyrox</h2>
+            <div class="station" id="allures-hyrox"></div>
+
+            <!-- 5. Mon objectif -->
+            <h2 data-t="allures.objectifTitre">Mon objectif</h2>
+            <div class="station" id="allures-objectif"></div>
+
+            <!-- 6. Comment c'est calculé -->
+            <details class="question">
+                <summary data-t="allures.calculTitre">Comment c'est calculé</summary>
+                <p data-t="allures.calcul1">Tout part de ton allure sur 5 km : ton dernier test, sinon le temps indiqué dans ton profil. Un test sur 3 km est converti en temps sur 5 km avec la formule de Riegel, utilisée par les coureurs pour comparer des distances.</p>
+                <p data-t="allures.calcul2">Le footing se fait 25 à 35 % plus lentement que ton 5 km, le fractionné court un peu plus vite (97 %), le fractionné long un peu plus lentement (105 %).</p>
+                <p data-t="allures.calcul3">Ton allure Hyrox vient de tes simulations : la moyenne de tes 8 runs sur les 2 dernières. Sans simulation, elle est estimée à 115 % de ton allure sur 5 km.</p>
+                <p data-t="allures.calcul4">Avec un objectif, ton allure Hyrox d'entraînement s'en rapproche au fil des phases : la moitié du chemin en construction, l'objectif en intensité.</p>
+            </details>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

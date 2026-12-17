@@ -1,6 +1,6 @@
 // ===== Les données du planning =====
 const typesSeances = ["Course d'endurance", "Course fractionnée", "Technique des stations", "Renforcement",
-  "Enchaînement Hyrox", "Simulation", "Récupération active"];
+  "Enchaînement Hyrox", "Simulation", "Récupération active", "Test d'allure"];
 const ressentis = [t("ressenti.1", "Épuisant"), t("ressenti.2", "Dur"), t("ressenti.3", "Correct"), t("ressenti.4", "Bien"), t("ressenti.5", "Facile")];
 
 // Le point nutrition, affiché sous les séances intenses
