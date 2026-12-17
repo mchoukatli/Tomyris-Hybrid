@@ -857,6 +857,48 @@ details.station summary {
     margin-bottom: 8px;
 }
 
+/* ===== L'écran de démarrage (index.html) ===== */
+#demarrage {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: var(--fond);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s;
+}
+#demarrage img {
+    border-radius: 22px;
+    animation: apparition 0.6s ease-out;
+}
+.demarrage-nom {
+    font-family: var(--titres);
+    font-weight: 600;
+    font-size: 2rem;
+    margin: 16px 0 0;
+}
+.demarrage-appli {
+    color: var(--texte-doux);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    margin: 2px 0 0;
+}
+#demarrage.fini {
+    opacity: 0;
+}
+@keyframes apparition {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #demarrage img {
+        animation: none;
+    }
+}
+
 /* ===== La page vitrine (index.html) ===== */
 .vitrine .logo-vitrine {
     display: block;
