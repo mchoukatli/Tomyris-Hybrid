@@ -307,6 +307,8 @@ if (course === null && sansCourse) {
   ajouterCarte(course.nom,
     '<p class="compte">' + compte + "</p>" +
     '<p class="sous-titre">' + profil + "</p>" +
+    // La dernière ligne droite : à 10 jours ou moins, l'accès à « Ma semaine de course »
+    (jours >= 0 && jours <= 10 ? '<a href="semaine-course.html" class="bouton">' + t("accueil.semaineCourse", "Ma semaine de course") + "</a>" : "") +
     '<a href="#" id="course-changer" class="modifier">' + t("accueil.changerCourse", "Changer de course") + "</a>",
     null);
 

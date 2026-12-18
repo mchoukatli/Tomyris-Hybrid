@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title data-t="semaine.titrePage">Ma semaine de course</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="La semaine de la course : programme, sac, échauffement, repères de rythme">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="manifest" href="../manifest.json">
+        <meta name="theme-color" content="#f3eee5">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/semaine-course.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1 data-t="semaine.titre">Ma semaine de course</h1>
+
+            <!-- 1. La course et le compte à rebours -->
+            <div class="station" id="semaine-entete"></div>
+
+            <div id="semaine-contenu">
+                <!-- 2. L'heure de départ de ma vague -->
+                <h2 data-t="semaine.vagueTitre">Mon heure de départ</h2>
+                <div class="station">
+                    <p class="modifier" data-t="semaine.vagueAide">L'heure de ta vague est dans ton mail de confirmation ou sur le site de l'événement. Avec elle, le programme du jour J se calcule à la minute près.</p>
+                    <label><span data-t="semaine.vagueLabel">Heure de ma vague</span>
+                        <input type="time" id="heure-vague">
+                    </label>
+                    <button id="vague-enregistrer" class="secondaire" data-t="commun.enregistrer">Enregistrer</button>
+                </div>
+
+                <!-- 3. Le programme, de J-7 au jour J -->
+                <h2 data-t="semaine.programmeTitre">Le programme</h2>
+                <div class="station" id="semaine-programme"></div>
+
+                <!-- 4. Mon sac -->
+                <h2 data-t="semaine.sacTitre">Mon sac</h2>
+                <div class="station">
+                    <ul class="sac" id="semaine-sac"></ul>
+                    <div class="sac-ajout">
+                        <input type="text" id="sac-nouveau" aria-label="Nouvel élément du sac" data-aria="aria.sacNouveau" placeholder="Ajouter un élément">
+                        <button id="sac-ajouter" class="secondaire" data-t="semaine.sacAjouter">Ajouter</button>
+                    </div>
+                    <a href="#" id="sac-vider" class="modifier" data-t="semaine.sacVider">Tout décocher</a>
+                </div>
+
+                <!-- 5. L'échauffement avant le départ -->
+                <h2 data-t="semaine.echauffementTitre">L'échauffement</h2>
+                <div class="station" id="semaine-echauffement"></div>
+
+                <!-- 6. Mes repères pour la course -->
+                <h2 data-t="semaine.reperesTitre">Mes repères pour la course</h2>
+                <div class="station" id="semaine-reperes"></div>
+
+                <!-- 7. Manger et boire -->
+                <h2 data-t="semaine.mangerTitre">Manger et boire</h2>
+                <div class="station">
+                    <ul>
+                        <li data-t="semaine.manger1">Rien de nouveau le jour J : un petit-déjeuner que tu connais, 2 à 3 heures avant ton départ.</li>
+                        <li data-t="semaine.manger2">La veille, un dîner habituel avec des féculents (pâtes, riz, pommes de terre), sans excès.</li>
+                        <li data-t="semaine.manger3">Bois régulièrement par petites gorgées, sans te forcer à boire beaucoup d'un coup.</li>
+                        <li data-t="semaine.manger4">Si tu as faim moins d'une heure avant, un encas facile : une banane ou une barre que tu as déjà testée.</li>
+                        <li data-t="semaine.manger5">Après la course : bois, puis mange des glucides et des protéines dans l'heure.</li>
+                    </ul>
+                    <p class="modifier" data-t="semaine.mangerAvertissement">Ce sont des conseils généraux : ils ne remplacent pas l'avis d'un professionnel de santé. Voir <a href="a-propos.html">À propos</a>.</p>
+                </div>
+            </div>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+            <p data-t="commun.nonAffiliee">Application indépendante, non affiliée à HYROX.</p>
+        </footer>
+    </body>
+</html>

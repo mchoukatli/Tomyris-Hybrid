@@ -28,19 +28,19 @@
                 <label><span data-t="accueil.nomCourse">Nom de la course</span><input type="text" id="temps-nom" placeholder="Hyrox Lyon 2026"></label>
                 <p data-t="tempsPage.5">Date</p>
                 <div class="date-choix">
-                    <select id="temps-mois"></select>
-                    <select id="temps-annee"></select>
+                    <select id="temps-mois" aria-label="Mois" data-aria="aria.mois"></select>
+                    <select id="temps-annee" aria-label="Année" data-aria="aria.annee"></select>
                 </div>
                 <p data-t="tempsPage.6">Catégorie</p>
                 <div class="date-choix">
-                    <select id="temps-format"></select>
-                    <select id="temps-division"></select>
+                    <select id="temps-format" aria-label="Format" data-aria="aria.format"></select>
+                    <select id="temps-division" aria-label="Division" data-aria="aria.division"></select>
                 </div>
                 <p data-t="tempsPage.7">Temps final</p>
                 <div class="date-choix">
-                    <input type="number" id="temps-h" min="0" placeholder="h" inputmode="numeric">
-                    <input type="number" id="temps-m" min="0" max="59" placeholder="min" inputmode="numeric">
-                    <input type="number" id="temps-s" min="0" max="59" placeholder="s" inputmode="numeric">
+                    <input type="number" id="temps-h" aria-label="Heures" data-aria="aria.heures" min="0" placeholder="h" inputmode="numeric">
+                    <input type="number" id="temps-m" aria-label="Minutes" data-aria="aria.minutes" min="0" max="59" placeholder="min" inputmode="numeric">
+                    <input type="number" id="temps-s" aria-label="Secondes" data-aria="aria.secondes" min="0" max="59" placeholder="s" inputmode="numeric">
                 </div>
                 <p id="temps-message"></p>
                 <button id="temps-enregistrer" data-t="tempsPage.8">Enregistrer</button>

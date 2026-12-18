@@ -40,7 +40,8 @@ for (let partie = 0; partie < 8; partie++) {
   // Libellé court pour tenir sur un téléphone : "2 · Sled push"
   lignesNotes += "<tr><td>" + (partie + 1) + " · " + stationsRepere[partie].nom + "</td>";
   for (let p = 0; p < 4; p++) {
-    lignesNotes += '<td><select class="relais-note" data-partie="' + partie + '" data-personne="' + p + '">';
+    const etiquetteNote = t("relaisPage.noteAria", "Note de {nom} pour la partie {n}", { nom: noms[p], n: partie + 1 }).replace(/"/g, "&quot;");
+    lignesNotes += '<td><select class="relais-note" aria-label="' + etiquetteNote + '" data-partie="' + partie + '" data-personne="' + p + '">';
     for (const note of [1, 2, 3]) {
       lignesNotes += '<option value="' + note + '"' + (notes[partie][p] === note ? " selected" : "") + ">" + note + "</option>";
     }
@@ -101,6 +102,7 @@ document.getElementById("relais-calculer").addEventListener("click", function ()
   html += "</ul>";
   html += '<p class="modifier">' + t("relaisPage.discutez", "Une proposition, pas une obligation : discutez-en en équipe. Tes parties sont en vert.") + "</p></div>";
   html += '<button id="relais-garder">' + t("relaisPage.garder", "Garder mes parties") + "</button>";
+  html += '<a href="simulation.html?equipe=1" class="bouton secondaire">' + t("relaisPage.chronoEquipe", "Lancer le chrono d'équipe") + "</a>";
   document.getElementById("relais-resultat").innerHTML = html;
 
   // On retient l'équipe, les notes et la répartition, pour la prochaine fois
@@ -115,3 +117,20 @@ document.getElementById("relais-calculer").addEventListener("click", function ()
     window.location.href = "mon-parcours.html";
   });
 });
+
+// ===== Les chronos d'équipe déjà faits (simulation.html?equipe=1), du plus récent au plus ancien =====
+const chronosEquipe = JSON.parse(localStorage.getItem("simulationsEquipe")) || [];
+if (chronosEquipe.length > 0) {
+  let lignes = "";
+  for (let i = chronosEquipe.length - 1; i >= 0; i--) {
+    const chrono = chronosEquipe[i];
+    let ecart = "";
+    if (i > 0) {
+      const difference = chrono.total - chronosEquipe[i - 1].total;
+      ecart = ' <span class="' + (difference < 0 ? "gain" : "perte") + '">' + (difference < 0 ? "−" : "+") + formaterDuree(Math.abs(difference)) + "</span>";
+    }
+    const date = new Date(chrono.date + "T00:00:00").toLocaleDateString(localeDates, { day: "numeric", month: "long" });
+    lignes += "<li><span>" + date + "</span><strong>" + formaterDuree(chrono.total) + ecart + "</strong></li>";
+  }
+  document.getElementById("relais-chronos").innerHTML = "<h2>" + t("relaisPage.nosChronos", "Nos chronos d'équipe") + '</h2><div class="station"><ul class="chiffres">' + lignes + "</ul></div>";
+}

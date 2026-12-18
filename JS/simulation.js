@@ -11,8 +11,14 @@ if (adaptive !== null) {
     "Wall balls – " + adaptive.ball.distance];
   distanceCourse = adaptive.course.distance.replace("8 × ", "");
 }
-// En relais, avec mes parties choisies : seulement mes 2 parties (4 étapes)
-const partiesRelais = mesPartiesRelais();
+// Le chrono d'équipe (relais) : simulation.html?equipe=1
+// Toute l'équipe sur un seul téléphone, d'après la répartition du répartiteur relais
+const planRelais = JSON.parse(localStorage.getItem("planRelais"));
+const modeEquipe = new URLSearchParams(location.search).get("equipe") === "1" &&
+  planRelais !== null && Array.isArray(planRelais.repartition) && planRelais.repartition.length === 8;
+
+// En relais, avec mes parties choisies : seulement mes 2 parties (4 étapes) ; en équipe, les 8 parties
+const partiesRelais = modeEquipe ? null : mesPartiesRelais();
 const etapes = [];
 for (let i = 0; i < 8; i++) {
   if (partiesRelais !== null && !partiesRelais.includes(i)) continue;
@@ -35,7 +41,7 @@ const planDuo = localStorage.getItem("format") === "duo" ? JSON.parse(localStora
 // Les noms des stations dans le plan, dans l'ordre de la course
 const nomsPlan = ["SkiErg", "Sled push", "Sled pull", "Burpee broad jumps", "Rameur", "Farmers carry", "Fentes sandbag", "Wall balls"];
 let zoneDuo = null;
-if (planDuo !== null) {
+if (planDuo !== null || modeEquipe) {
   zoneNom.insertAdjacentHTML("afterend", '<p id="etape-duo" class="etape-duo"></p>');
   zoneDuo = document.getElementById("etape-duo");
 }
@@ -51,6 +57,37 @@ function texteDuo(index) {
   const u = " " + station.unite;
   const qui = station.partA >= station.partB ? "A" : "B";
   return t("simulation.duoStation", "A : {a} · B : {b} · {qui} commence", { a: station.partA + u, b: station.partB + u, qui: qui });
+}
+
+// Le prénom du coéquipier qui fait une partie (0 à 7)
+function coureurDe(partie) {
+  const numero = planRelais.repartition[partie];
+  return planRelais.noms[numero] || t("relaisPage.coequipier", "Coéquipier {n}", { n: numero + 1 });
+}
+
+// La ligne « qui fait quoi » de l'étape en cours (chrono d'équipe)
+function texteEquipe(index) {
+  const partie = Math.floor(index / 2);
+  const nom = coureurDe(partie);
+  if (index % 2 === 1) {
+    return partie === 7
+      ? t("simulation.equipeFinale", "{nom} aux wall balls, puis toute l'équipe ensemble jusqu'à l'arrivée", { nom: nom })
+      : t("simulation.equipeStation", "{nom} à la station", { nom: nom });
+  }
+  if (partie === 0) return t("simulation.equipeDepart", "{nom} prend le départ", { nom: nom });
+  if (planRelais.repartition[partie] === planRelais.repartition[partie - 1]) return t("simulation.equipeEnchaine", "{nom} enchaîne", { nom: nom });
+  return t("simulation.equipeRelais", "Passage de relais : {nom} part", { nom: nom });
+}
+
+// Un passage de relais : la carte s'illumine et le téléphone vibre
+function signalRelais() {
+  if ("vibrate" in navigator) navigator.vibrate([250, 120, 250]);
+  carte.classList.remove("flash");
+  void carte.offsetWidth;
+  carte.classList.add("flash");
+  setTimeout(function () {
+    carte.classList.remove("flash");
+  }, 800);
 }
 
 let indexEtape = -1;      // -1 : le chrono n'est pas lancé
@@ -105,7 +142,12 @@ function actualiser() {
 function afficherEtape() {
   zoneNumero.textContent = t("simulation.etape", "Étape {n} sur {total}", { n: indexEtape + 1, total: etapes.length });
   zoneNom.textContent = etapes[indexEtape];
-  if (zoneDuo !== null) zoneDuo.textContent = texteDuo(indexEtape);
+  if (zoneDuo !== null) zoneDuo.textContent = modeEquipe ? texteEquipe(indexEtape) : texteDuo(indexEtape);
+  // Chrono d'équipe : un signal à chaque changement de coéquipier
+  const partie = Math.floor(indexEtape / 2);
+  if (modeEquipe && indexEtape % 2 === 0 && partie > 0 && planRelais.repartition[partie] !== planRelais.repartition[partie - 1]) {
+    signalRelais();
+  }
 
   // Une couleur pour la course, une autre pour les stations
   carte.classList.toggle("etape-course", indexEtape % 2 === 0);
@@ -118,7 +160,9 @@ function afficherEtape() {
   }
 
   if (indexEtape + 1 < etapes.length) {
-    zoneSuivante.textContent = t("simulation.ensuite", "Ensuite : {etape}", { etape: etapes[indexEtape + 1] });
+    let suivante = etapes[indexEtape + 1];
+    if (modeEquipe) suivante += " · " + coureurDe(Math.floor((indexEtape + 1) / 2));
+    zoneSuivante.textContent = t("simulation.ensuite", "Ensuite : {etape}", { etape: suivante });
     bouton.textContent = t("simulation.suivante", "Étape suivante");
   } else {
     zoneSuivante.textContent = t("simulation.derniere", "Dernière ligne droite !");
@@ -137,6 +181,8 @@ bouton.addEventListener("click", function () {
     intervalle = setInterval(actualiser, 30);
     boutonPause.hidden = false;
     document.body.classList.add("en-course");   // le menu disparaît pendant la simulation
+    const lienEquipe = document.getElementById("lien-equipe");
+    if (lienEquipe !== null) lienEquipe.remove();
     garderEcranAllume();
     afficherEtape();
     return;
@@ -212,7 +258,8 @@ function terminer() {
 
   // Comparer avec la simulation précédente, s'il y en a une
   // (en relais, les simulations de mes parties sont rangées à part, et comparées seulement avec les mêmes parties)
-  const cleSimulations = partiesRelais !== null ? "simulationsRelais" : "simulations";
+  let cleSimulations = partiesRelais !== null ? "simulationsRelais" : "simulations";
+  if (modeEquipe) cleSimulations = "simulationsEquipe";
   const simulations = JSON.parse(localStorage.getItem(cleSimulations)) || [];
   const comparables = partiesRelais !== null
     ? simulations.filter(function (s) { return s.parties.join() === partiesRelais.join(); })
@@ -232,17 +279,42 @@ function terminer() {
   zoneTotal.hidden = true;
   zoneSuivante.innerHTML = comparaison;
 
-  document.getElementById("chrono-resultat").innerHTML =
+  // Chrono d'équipe : le temps de chaque coéquipier sur ses parties
+  let blocEquipe = "";
+  if (modeEquipe) {
+    const parCoureur = [0, 0, 0, 0];
+    for (let i = 0; i < temps.length; i++) {
+      parCoureur[planRelais.repartition[Math.floor(i / 2)]] += temps[i];
+    }
+    let lignesEquipe = "";
+    for (let p = 0; p < 4; p++) {
+      const sesParties = [];
+      planRelais.repartition.forEach(function (numero, partie) {
+        if (numero === p) sesParties.push(partie + 1);
+      });
+      if (sesParties.length === 0) continue;
+      const nom = (planRelais.noms[p] || t("relaisPage.coequipier", "Coéquipier {n}", { n: p + 1 })).replace(/</g, "&lt;");
+      lignesEquipe += "<li><span>" + nom + "<br><small>" + t("simulation.equipeParties", "parties {liste}", { liste: sesParties.join(", ") }) + "</small></span><strong>" + formaterChrono(parCoureur[p]) + "</strong></li>";
+    }
+    blocEquipe = '<div class="station"><h2>' + t("simulation.equipeChacun", "Le temps de chacun") + '</h2><ul class="chiffres">' + lignesEquipe + "</ul></div>";
+  }
+
+  document.getElementById("chrono-resultat").innerHTML = blocEquipe +
     '<div class="station"><ul class="chiffres">' +
     "<li><span>" + t("commun.course", "Course à pied") + "</span><strong>" + formaterChrono(totalCourse) + "</strong></li>" +
     "<li><span>" + t("commun.stations", "Stations") + "</span><strong>" + formaterChrono(totalStations) + "</strong></li></ul>" +
     '<details class="detail"><summary>' + t("simulation.detailEtapes", "Détail des étapes") + '</summary><ul class="etapes">' + lignes + "</ul></details></div>" +
-    '<a href="suivi.html" class="bouton">' + t("simulation.voirSuivi", "Voir mon suivi") + "</a>" +
+    (modeEquipe ? '<a href="relais.html" class="bouton">' + t("simulation.equipeRetour", "Retour au répartiteur relais") + "</a>"
+      : '<a href="suivi.html" class="bouton">' + t("simulation.voirSuivi", "Voir mon suivi") + "</a>") +
     '<button class="secondaire" onclick="location.reload()">' + t("simulation.nouvelle", "Nouvelle simulation") + "</button>";
 
   // Enregistrer la simulation pour le suivi
   const nouvelle = { id: Date.now(), date: new Date().toISOString().slice(0, 10), total: total, temps: temps };
   if (partiesRelais !== null) nouvelle.parties = partiesRelais;
+  if (modeEquipe) {
+    nouvelle.noms = planRelais.noms;
+    nouvelle.repartition = planRelais.repartition;
+  }
   simulations.push(nouvelle);
   localStorage.setItem(cleSimulations, JSON.stringify(simulations));
 }
@@ -250,4 +322,12 @@ function terminer() {
 // Relais : on annonce le programme avant le départ
 if (partiesRelais !== null) {
   zoneNumero.textContent = t("simulation.relaisIntro", "Tes 2 parties de relais : 2 × (1 km + 1 station)");
+}
+if (modeEquipe) {
+  zoneNumero.textContent = t("simulation.equipeIntro", "Toute l'équipe : 8 parties, un seul chrono");
+  zoneDuo.textContent = texteEquipe(0);
+}
+// En relais, avec une répartition d'équipe : un lien pour chronométrer toute l'équipe
+if (!modeEquipe && localStorage.getItem("format") === "relais" && planRelais !== null && Array.isArray(planRelais.repartition)) {
+  bouton.insertAdjacentHTML("afterend", '<a href="simulation.html?equipe=1" class="bouton secondaire" id="lien-equipe">' + t("simulation.lienEquipe", "Chronométrer toute l'équipe") + "</a>");
 }

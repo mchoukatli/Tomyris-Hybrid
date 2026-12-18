@@ -12,14 +12,15 @@
     --carte: #fbf8f2;
     --texte: #1d2a2f;
     --texte-moyen: #3b4a50;
-    --texte-doux: #6b7478;
-    --accent: #e4572e;
+    --texte-doux: #5d666a;
+    --accent: #b8401b;          /* orange foncé : lisible en texte sur le crème (4,8:1) et sous du texte blanc (5,5:1) ; le logo garde #e4572e */
     --accent-pale: #f8e6dc;
     --sur-accent: #ffffff;
     --encre: #1d2a2f;
     --sur-encre: #f3eee5;
     --titres: "Fraunces", Georgia, serif;
     --vert: #2e7d32;
+    --sur-vert: #ffffff;
     --rouge: #c62828;
     --ligne: #e7e1d5;
     --gris-clair: #e2dccf;
@@ -38,12 +39,15 @@
         --texte-doux: #93a0a4;
         --accent-pale: #3a2620;
         --vert: #66bb6a;
+        --sur-vert: #121a1e;
         --rouge: #ef5350;
         --ligne: #26333a;
         --gris-clair: #2c393f;
         --bordure: #3d4b52;
         --encre: #ece6da;
         --sur-encre: #121a1e;
+        --accent: #f08a64;      /* en sombre : un orange clair, avec du texte foncé dessus */
+        --sur-accent: #121a1e;
         color-scheme: dark;
     }
 }
@@ -56,12 +60,15 @@
     --texte-doux: #93a0a4;
     --accent-pale: #3a2620;
     --vert: #66bb6a;
+    --sur-vert: #121a1e;
     --rouge: #ef5350;
     --ligne: #26333a;
     --gris-clair: #2c393f;
     --bordure: #3d4b52;
     --encre: #ece6da;
     --sur-encre: #121a1e;
+    --accent: #f08a64;      /* en sombre : un orange clair, avec du texte foncé dessus */
+    --sur-accent: #121a1e;
     color-scheme: dark;
 }
 * {
@@ -174,6 +181,7 @@ legend {
     margin-bottom: 8px;
 }
 summary {
+    padding: 6px 0;
     font-weight: bold;
     cursor: pointer;
 }
@@ -226,10 +234,13 @@ a {
 }
 input[type="checkbox"] {
     accent-color: var(--accent);
+    width: 22px;    /* assez grand pour le doigt */
+    height: 22px;
 }
 .modifier {
     display: block;
     margin-top: 12px;
+    padding: 6px 0;   /* une cible tactile assez grande pour le doigt */
     font-size: 0.9rem;
     font-weight: normal;
     color: var(--texte-doux);
@@ -395,6 +406,75 @@ input[type="text"], input[type="date"] {
     padding: 0;
     font-variant-numeric: tabular-nums;
 }
+/* Ma semaine de course : les jours, de J-7 à J-1 */
+.programme {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.programme li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ligne);
+}
+.programme strong {
+    display: block;
+    color: var(--accent);
+}
+
+/* Ma semaine de course : le sac à cocher */
+.sac {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.sac li {
+    border-bottom: 1px solid var(--ligne);
+}
+.sac label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 0;
+}
+.sac input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+.sac label.coche span {
+    text-decoration: line-through;
+    color: var(--texte-doux);
+}
+.sac-ajout {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+}
+.sac-ajout input {
+    flex: 1;
+    padding: 12px;
+    font-size: 1rem;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background-color: var(--carte);
+    color: var(--texte);
+    font-family: inherit;
+}
+.sac-ajout button {
+    width: auto;
+    margin-top: 0;
+    padding: 12px 18px;
+}
+
+/* Accessibilité : un contour bien visible sur l'élément choisi au clavier */
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
 /* La saisie d'un temps : minutes et secondes côte à côte */
 .saisie-temps {
     display: flex;
@@ -438,11 +518,12 @@ body.en-course {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-.frise-base { background-color: #9e9e9e; }
-.frise-construction { background-color: #f0a37f; }
-.frise-intensite { background-color: var(--accent); }
-.frise-affutage { background-color: var(--vert); }
-.frise-libre { background-color: #7a7a7a; }
+/* Chaque couleur a sa couleur de texte, pour rester lisible (contraste 4,5:1 minimum) */
+.frise-base { background-color: #9e9e9e; color: #121a1e; }
+.frise-construction { background-color: #f0a37f; color: #121a1e; }
+.frise-intensite { background-color: var(--accent); color: var(--sur-accent); }
+.frise-affutage { background-color: var(--vert); color: var(--sur-vert); }
+.frise-libre { background-color: #686868; color: #ffffff; }
 button:disabled {
     opacity: 0.4;
 }
@@ -792,10 +873,12 @@ button:disabled {
     font-weight: normal;
 }
 .detail summary {
+    padding: 6px 0;
     margin-top: 12px;
     color: var(--accent);
 }
 details.station summary {
+    padding: 6px 0;
     margin-top: 0;
     color: var(--texte);
 }
@@ -960,6 +1043,11 @@ details.station summary {
 @media (prefers-reduced-motion: reduce) {
     #demarrage img {
         animation: none;
+    }
+    /* Pas de clignotement pour qui l'a demandé dans son téléphone : un cadre épais à la place */
+    .chrono.flash {
+        animation: none;
+        outline: 6px solid var(--accent);
     }
 }
 

@@ -37,8 +37,8 @@
                     </select>
                 </label>
                 <div class="saisie-temps">
-                    <input type="number" id="test-m" min="0" placeholder="min" inputmode="numeric">
-                    <input type="number" id="test-s" min="0" max="59" placeholder="s" inputmode="numeric">
+                    <input type="number" id="test-m" aria-label="Minutes" data-aria="aria.minutes" min="0" placeholder="min" inputmode="numeric">
+                    <input type="number" id="test-s" aria-label="Secondes" data-aria="aria.secondes" min="0" max="59" placeholder="s" inputmode="numeric">
                 </div>
                 <button id="test-enregistrer" data-t="allures.enregistrerTest">Enregistrer mon test</button>
                 <p class="erreur" id="test-erreur" hidden></p>

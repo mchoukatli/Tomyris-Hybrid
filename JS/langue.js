@@ -83,6 +83,11 @@ if (langue !== "fr") {
   }
 }
 
+// Les étiquettes lues par les lecteurs d'écran (VoiceOver, TalkBack) : data-aria="cle" + aria-label en français
+for (const element of document.querySelectorAll("[data-aria]")) {
+  element.setAttribute("aria-label", t(element.dataset.aria, element.getAttribute("aria-label")));
+}
+
 // Le petit choix FR / EN en haut de l'écran, tant que le profil n'est pas rempli
 // (sur la vitrine et pendant le parcours de départ). Ensuite, il est dans « Plus ».
 if (localStorage.getItem("parcoursTermine") !== "oui") {

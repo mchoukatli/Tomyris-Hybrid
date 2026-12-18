@@ -1,6 +1,6 @@
 const parcoursTermine = localStorage.getItem("parcoursTermine") === "oui";
 const pageActuelle = location.pathname.split("/").pop();
-const pagesReservees = ["mon-parcours.html", "planning.html", "minuteur.html", "allures.html", "mes-temps.html", "simulation.html", "suivi.html", "repartiteur.html", "plan.html", "plus.html"];
+const pagesReservees = ["semaine-course.html", "mon-parcours.html", "planning.html", "minuteur.html", "allures.html", "mes-temps.html", "simulation.html", "suivi.html", "repartiteur.html", "plan.html", "plus.html"];
 const pagesDuo = ["repartiteur.html", "plan.html"];
 
 // ===== Le thème : clair, sombre, ou automatique (comme le téléphone) =====
@@ -348,7 +348,7 @@ const icones = {
 
 // Chaque onglet : [adresse, texte, icône, pages où il est allumé]
 const onglets = [
-  ["mon-parcours.html", t("menu.accueil", "Accueil"), "accueil", ["mon-parcours.html"]],
+  ["mon-parcours.html", t("menu.accueil", "Accueil"), "accueil", ["mon-parcours.html", "semaine-course.html"]],
   ["planning.html", t("menu.planning", "Planning"), "planning", ["planning.html", "minuteur.html"]],
   ["simulation.html", t("menu.simulation", "Simulation"), "simulation", ["simulation.html"]],
   ["suivi.html", t("menu.suivi", "Suivi"), "suivi", ["suivi.html", "mes-temps.html", "allures.html"]],
@@ -359,12 +359,14 @@ if (!parcoursTermine) {
   menu.hidden = true;
 } else {
   document.body.classList.add("avec-menu");
+  menu.setAttribute("aria-label", t("menu.aria", "Menu principal"));
   for (const [adresse, texte, icone, pages] of onglets) {
     const lien = document.createElement("a");
     lien.href = adresse;
     lien.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icones[icone] + "</svg><span>" + texte + "</span>";
     if (pages.includes(pageActuelle)) {
       lien.className = "actif";
+      lien.setAttribute("aria-current", "page");   // annoncé « page actuelle » par les lecteurs d'écran
     }
     menu.appendChild(lien);
   }
@@ -404,7 +406,7 @@ if (!parcoursTermine && titre !== null && etapesParcours[pageActuelle] !== undef
 const pagesAvecRetour = {
   "toutes-charges.html": "plus.html", "regles.html": "plus.html", "plan.html": "plus.html",
   "categorie.html": "plus.html", "poids.html": "plus.html", "materiels.html": "plus.html",
-  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html", "a-propos.html": "plus.html", "minuteur.html": "planning.html"
+  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html", "a-propos.html": "plus.html", "minuteur.html": "planning.html", "semaine-course.html": "mon-parcours.html"
 };
 if (titre !== null && pagesAvecRetour[pageActuelle] !== undefined) {
   if (parcoursTermine) {
