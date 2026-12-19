@@ -448,7 +448,7 @@ const onglets = [
   ["planning.html", t("menu.planning", "Planning"), "planning", ["planning.html", "minuteur.html"]],
   ["simulation.html", t("menu.simulation", "Simulation"), "simulation", ["simulation.html"]],
   ["suivi.html", t("menu.suivi", "Suivi"), "suivi", ["suivi.html", "mes-temps.html", "allures.html"]],
-  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html", "parties.html", "relais.html", "a-propos.html"]]
+  ["plus.html", t("menu.plus", "Plus"), "plus", ["plus.html", "toutes-charges.html", "regles.html", "plan.html", "repartiteur.html", "materiels.html", "questionnaire.html", "resultat.html", "categorie.html", "poids.html", "parties.html", "relais.html", "a-propos.html", "mentions-legales.html", "confidentialite.html"]]
 ];
 
 if (!parcoursTermine) {
@@ -502,12 +502,12 @@ if (!parcoursTermine && titre !== null && etapesParcours[pageActuelle] !== undef
 const pagesAvecRetour = {
   "toutes-charges.html": "plus.html", "regles.html": "plus.html", "plan.html": "plus.html",
   "categorie.html": "plus.html", "poids.html": "plus.html", "materiels.html": "plus.html",
-  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html", "a-propos.html": "plus.html", "minuteur.html": "planning.html", "semaine-course.html": "mon-parcours.html"
+  "questionnaire.html": "plus.html", "resultat.html": "plus.html", "repartiteur.html": "plan.html", "parties.html": "plus.html", "relais.html": "plus.html", "a-propos.html": "plus.html", "mentions-legales.html": "plus.html", "confidentialite.html": "plus.html", "minuteur.html": "planning.html", "semaine-course.html": "mon-parcours.html"
 };
 if (titre !== null && pagesAvecRetour[pageActuelle] !== undefined) {
   if (parcoursTermine) {
     titre.insertAdjacentHTML("beforebegin", '<a href="' + pagesAvecRetour[pageActuelle] + '" class="retour">' + t("commun.retour", "‹ Retour") + '</a>');
-  } else if (pageActuelle === "toutes-charges.html" || pageActuelle === "regles.html" || pageActuelle === "a-propos.html") {
+  } else if (["toutes-charges.html", "regles.html", "a-propos.html", "mentions-legales.html", "confidentialite.html"].includes(pageActuelle)) {
     // Pendant le parcours de départ, on revient simplement à la page précédente
     titre.insertAdjacentHTML("beforebegin", '<a href="#" class="retour" onclick="history.back(); return false;">' + t("commun.retour", "‹ Retour") + '</a>');
   }
@@ -619,6 +619,13 @@ if (localStorage.getItem("format") !== "relais") {
 // 8. Le nom de l'application dans l'onglet du navigateur : « Planning · Tomyris »
 if (!document.title.includes("Tomyris")) {
   document.title = document.title + " · Tomyris";
+}
+
+// ===== Les mentions légales et la confidentialité, en bas de chaque page =====
+const piedDePage = document.querySelector("footer");
+if (piedDePage !== null) {
+  piedDePage.insertAdjacentHTML("beforeend", '<p class="liens-legaux"><a href="mentions-legales.html">' + t("legal.titre", "Mentions légales") +
+    '</a> · <a href="confidentialite.html">' + t("confid.titreCourt", "Confidentialité") + "</a></p>");
 }
 
 // ===== OUTIL DE TEST : À SUPPRIMER AVANT LA MISE EN LIGNE =====

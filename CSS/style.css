@@ -40,7 +40,7 @@
         --accent-pale: #3a2620;
         --vert: #66bb6a;
         --sur-vert: #121a1e;
-        --rouge: #ef5350;
+        --rouge: #f26b68;
         --ligne: #26333a;
         --gris-clair: #2c393f;
         --bordure: #3d4b52;
@@ -61,7 +61,7 @@
     --accent-pale: #3a2620;
     --vert: #66bb6a;
     --sur-vert: #121a1e;
-    --rouge: #ef5350;
+    --rouge: #f26b68;
     --ligne: #26333a;
     --gris-clair: #2c393f;
     --bordure: #3d4b52;
@@ -495,6 +495,16 @@ input[type="text"], input[type="date"] {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+}
+
+/* Les liens légaux du pied de page, et le bouton pour tout effacer */
+.liens-legaux a {
+    color: var(--texte-doux);
+    font-weight: normal;
+}
+.danger {
+    color: var(--rouge);
+    border-color: var(--rouge);
 }
 
 /* Le bilan du minuteur : l'allure tenue */

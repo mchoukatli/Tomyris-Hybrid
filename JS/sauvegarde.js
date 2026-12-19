@@ -92,6 +92,15 @@ document.getElementById("sauvegarde-remplacer").addEventListener("click", functi
   location.href = localStorage.getItem("parcoursTermine") === "oui" ? "mon-parcours.html" : "../index.html";
 });
 
+// Effacer toutes mes données (le droit à l'effacement, directement dans l'application)
+document.getElementById("donnees-effacer").addEventListener("click", function () {
+  if (confirm(t("donnees.effacerConfirmer", "Effacer toutes tes données de ce téléphone ? Cette action est définitive."))) {
+    localStorage.clear();
+    sessionStorage.clear();
+    location.href = "../index.html";
+  }
+});
+
 document.getElementById("sauvegarde-annuler").addEventListener("click", function () {
   sauvegardeLue = null;
   zoneConfirmation.hidden = true;

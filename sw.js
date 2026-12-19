@@ -34,6 +34,8 @@ const FICHIERS = [
   "./HTML/simulation.html",
   "./HTML/suivi.html",
   "./HTML/toutes-charges.html",
+  "./HTML/mentions-legales.html",
+  "./HTML/confidentialite.html",
   "./CSS/style.css",
   "./FONTS/fraunces-600.woff2",
   "./JS/calcul-planning.js",
