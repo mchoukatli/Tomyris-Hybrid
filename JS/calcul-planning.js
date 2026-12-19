@@ -142,9 +142,9 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
   }
 
   // Un test d'allure toutes les 5 semaines (semaines 2, 7, 12…), et dès la 1re semaine si aucun temps n'est connu,
-  // à la place d'un fractionné ou d'un footing. Pas en affûtage, ni en reprise, ni en fauteuil.
+  // à la place d'un fractionné ou d'un footing. Pas en affûtage, ni en reprise. En fauteuil : un test de propulsion sur 1 km.
   const semaineTest = numero % 5 === 1 || (numero === 0 && referenceAllure(profil) === null);
-  if (semaineTest && phase !== "affutage" && profil.reprise !== "course" && familleAdaptive() !== "assis") {
+  if (semaineTest && phase !== "affutage" && profil.reprise !== "course") {
     let position = liste.indexOf("Course fractionnée");
     if (position === -1) position = liste.indexOf("Course d'endurance");
     if (position !== -1) liste[position] = "Test d'allure";

@@ -98,7 +98,10 @@ function calculerAllures(profil, phase) {
     enduranceMax: allures.enduranceMax,
     vite: allures.vite,
     seuil: allures.seuil,
-    hyrox: hyrox
+    hyrox: hyrox * ajustementAllure("hyrox"),
+    viteBase: allures.viteBase,
+    seuilBase: allures.seuilBase,
+    hyroxBase: hyrox
   };
 }
 
@@ -121,7 +124,8 @@ function preparerSeance(type, options) {
   const valeursDivision = valeursAdaptive();
   const segment = valeursDivision !== null ? valeursDivision.course.distance.replace("8 × ", "") : "1 km";
   // En fauteuil, les allures de course ne s'appliquent pas
-  const allures = assis ? null : calculerAllures(profil, options.phase);
+  // En fauteuil, les allures sont des allures de propulsion (d'après un test sur 1 km)
+  const allures = calculerAllures(profil, options.phase);
   let echauffement = assis ? t("adaptive.echauffementAssis", "10 minutes de propulsion facile en fauteuil, puis mobilité des épaules et des poignets.")
     : t("seances.26", "10 minutes de footing très lent, puis quelques gammes (montées de genoux, talons-fesses).");
   let corps = [];
@@ -151,7 +155,10 @@ function preparerSeance(type, options) {
         resume = t("adaptive.propulsionResume", "{n} min de propulsion tranquille", { n: duree });
         corps = [t("adaptive.propulsionDetail", "{n} minutes de propulsion en fauteuil, en aisance respiratoire : tu dois pouvoir parler en poussant.", { n: duree })];
       }
-      if (allures !== null) {
+      if (allures !== null && assis) {
+        resume = t("adaptive.propulsionAllure", "{n} min de propulsion à {min}–{max}/km", { n: duree, min: formaterAllure(allures.enduranceMin), max: formaterAllure(allures.enduranceMax) });
+        corps.push(t("adaptive.allureEndurance", "Ton allure de propulsion : entre {min} et {max} par km. Si tu ne peux plus parler, ralentis.", { min: formaterAllure(allures.enduranceMin), max: formaterAllure(allures.enduranceMax) }));
+      } else if (allures !== null) {
         resume = t("seances.footingAllure", "{n} min de footing à {min}–{max}/km", { n: duree, min: formaterAllure(allures.enduranceMin), max: formaterAllure(allures.enduranceMax) });
         corps.push(t("seances.allureEndurance", "Ton allure : entre {min} et {max} par km. Si tu ne peux plus parler, ralentis.", { min: formaterAllure(allures.enduranceMin), max: formaterAllure(allures.enduranceMax) }));
       }
@@ -189,19 +196,33 @@ function preparerSeance(type, options) {
       const allureCible = { base: allures.vite, construction: allures.seuil, intensite: allures.hyrox, affutage: allures.vite }[phase];
       resume += t("seances.aAllure", " à {allure}/km", { allure: formaterAllure(allureCible) });
       intervalles.allure = formaterAllure(allureCible);   // affichée dans le minuteur
+      // Pour noter l'allure tenue à la fin : la zone et l'allure de base (avant ajustement par les séances)
+      intervalles.zone = { base: "vite", construction: "seuil", intensite: "hyrox", affutage: "vite" }[phase];
+      intervalles.base = Math.round({ base: allures.viteBase, construction: allures.seuilBase, intensite: allures.hyroxBase, affutage: allures.viteBase }[phase]);
       corps.push(t("seances.allureRapide", "Ton allure sur les parties rapides : {allure} par km.", { allure: formaterAllure(allureCible) }));
     } else if (phase !== "intensite" && assis) {
       corps.push(t("adaptive.rapide", "« Rapide » veut dire un effort difficile, mais que tu tiens jusqu'à la dernière répétition."));
     } else if (phase !== "intensite") {
       corps.push(t("seances.39", "« Vite » veut dire un effort difficile, mais que tu tiens jusqu'à la dernière répétition."));
     }
-    if (allures === null && !assis) {
+    if (allures === null && assis) {
+      corps.push(t("adaptive.sansReference", 'Pour voir tes allures de propulsion en chiffres, fais un test sur 1 km et note-le dans <a href="allures.html">Mes allures</a>.'));
+    } else if (allures === null) {
       corps.push(t("allures.sansReference", 'Pour voir tes allures en chiffres, indique ton temps sur 5 km ou fais un test dans <a href="allures.html">Mes allures</a>.'));
     }
     conseilDuo = t("seances.41", "Partez ensemble sur chaque répétition, et récupérez ensemble.");
   }
 
-  if (type === "Test d'allure") {
+  if (type === "Test d'allure" && assis) {
+    // En fauteuil : 1 km de propulsion chronométré, la distance d'un segment de la course
+    echauffement = t("adaptive.testEchauffement", "15 minutes de propulsion lente, mobilité des épaules et des poignets, puis 3 accélérations progressives d'environ 50 m.");
+    resume = t("adaptive.testResume", "1 km de propulsion chronométré");
+    minutesEstimees = 35;
+    corps.push(t("adaptive.testDetail", "1 km de propulsion le plus vite possible, à une allure régulière : pars un peu moins vite que tu ne le penses, puis accélère sur les 200 derniers mètres."));
+    corps.push(t("adaptive.testOu", "Sur une piste ou un parcours plat et lisse que tu connais, toujours le même, avec ton fauteuil de course Hyrox."));
+    corps.push(t("allures.testEnregistrer", 'Note ensuite ton temps dans <a href="allures.html">Mes allures</a> : toutes tes allures d\'entraînement se mettront à jour.'));
+    conseilDuo = t("allures.testDuo", "Faites le test ensemble, mais chacun à son rythme, et notez chacun votre temps.");
+  } else if (type === "Test d'allure") {
     // Un 5 km chronométré (un 3 km si les séances sont courtes) : il met à jour toutes les allures
     const distanceTest = profil.duree < 50 ? 3 : 5;
     echauffement = t("allures.testEchauffement", "15 minutes de footing lent, puis 3 accélérations progressives d'environ 100 m.");
@@ -280,7 +301,9 @@ function preparerSeance(type, options) {
     } else {
       corps.push(t("seances.enchainementDetail", "{n} tours sans pause : 1 km de course, puis une station.", { n: tours }));
     }
-    if (allures !== null && profil.reprise !== "course") {
+    if (allures !== null && assis) {
+      corps.push(t("adaptive.allureHyrox", "Vise ton allure de propulsion Hyrox : {allure} par km, même avec les bras fatigués par les stations.", { allure: formaterAllure(allures.hyrox) }));
+    } else if (allures !== null && profil.reprise !== "course") {
       corps.push(t("seances.allureHyrox", "Vise ton allure de course Hyrox : {allure} par km, même avec les jambes lourdes.", { allure: formaterAllure(allures.hyrox) }));
     }
     // Les stations faibles d'abord, puis les autres, qui changent chaque semaine
@@ -339,7 +362,9 @@ function preparerSeance(type, options) {
       corps.push(t("seances.64", 'Quand tu auras 2 heures devant toi, fais la course complète avec le chrono de la page <a href="simulation.html">Simulation</a>.'));
     }
     corps.push(t("seances.65", "Garde un rythme que tu peux tenir jusqu'au bout : le but est de bien gérer ton effort."));
-    if (allures !== null && profil.reprise !== "course") {
+    if (allures !== null && assis) {
+      corps.push(t("adaptive.repere", "Repère : environ {allure} par km sur les segments de propulsion.", { allure: formaterAllure(allures.hyrox) }));
+    } else if (allures !== null && profil.reprise !== "course") {
       corps.push(t("seances.repere", "Repère : environ {allure} par km sur les parties de course.", { allure: formaterAllure(allures.hyrox) }));
     }
     if (options.sansMateriel) {
@@ -437,7 +462,7 @@ function contenuSeance(type, options) {
     const i = seance.intervalles;
     let adresse = "minuteur.html?rep=" + i.repetitions + "&effort=" + (i.effort === null ? 0 : i.effort) + "&recup=" + i.recup;
     if (i.effort === null) adresse += "&distance=" + encodeURIComponent(i.distance);
-    if (i.allure !== undefined) adresse += "&allure=" + encodeURIComponent(i.allure);
+    if (i.allure !== undefined) adresse += "&allure=" + encodeURIComponent(i.allure) + "&zone=" + i.zone + "&base=" + i.base;
     html += '<a class="bouton secondaire" href="' + adresse + '">' + t("minuteur.lancer", "Lancer le minuteur") + "</a>";
   }
   html += "<p><strong>" + t("seances.retour", "Retour au calme :") + "</strong> " + seance.retour + "</p>";

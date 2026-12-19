@@ -103,7 +103,16 @@ document.getElementById("relais-calculer").addEventListener("click", function ()
   html += '<p class="modifier">' + t("relaisPage.discutez", "Une proposition, pas une obligation : discutez-en en équipe. Tes parties sont en vert.") + "</p></div>";
   html += '<button id="relais-garder">' + t("relaisPage.garder", "Garder mes parties") + "</button>";
   html += '<a href="simulation.html?equipe=1" class="bouton secondaire">' + t("relaisPage.chronoEquipe", "Lancer le chrono d'équipe") + "</a>";
+  html += '<button type="button" id="relais-envoyer" class="secondaire">' + t("relaisPage.envoyer", "Envoyer la répartition à l'équipe") + "</button>";
+  html += '<p class="modifier">' + t("relaisPage.envoyerAide", "Chacun reçoit un lien, choisit son prénom et garde ses parties sur son téléphone, sans compte.") + "</p>";
+  html += '<p id="relais-message" role="status"></p>';
   document.getElementById("relais-resultat").innerHTML = html;
+
+  document.getElementById("relais-envoyer").addEventListener("click", function () {
+    const code = objetVersCode({ v: 1, n: nomsLus, o: notesLues, r: repartition });
+    partagerLien(location.href.split("#")[0] + "#r=" + code, t("relaisPage.titre", "Répartiteur relais"),
+      t("relaisPage.messagePartage", "Notre répartition pour le relais Hyrox :"), document.getElementById("relais-message"));
+  });
 
   // On retient l'équipe, les notes et la répartition, pour la prochaine fois
   localStorage.setItem("planRelais", JSON.stringify({ noms: nomsLus, notes: notesLues, moi: moi, repartition: repartition }));
@@ -116,6 +125,70 @@ document.getElementById("relais-calculer").addEventListener("click", function ()
     localStorage.setItem("mesParties", JSON.stringify(mesParties));
     window.location.href = "mon-parcours.html";
   });
+});
+
+// ===== Une répartition reçue par lien (relais.html#r=...) =====
+
+// Vérifie tout ce qui arrive par l'adresse : 4 prénoms courts, 8 × 4 notes de 1 à 3, 2 parties par personne
+function lienVersRelais(code) {
+  const objet = codeVersObjet(code);
+  if (objet === null || objet.v !== 1 || !Array.isArray(objet.n) || !Array.isArray(objet.o) || !Array.isArray(objet.r)) return null;
+  if (objet.n.length !== 4 || objet.o.length !== 8 || objet.r.length !== 8) return null;
+  for (const nom of objet.n) {
+    if (typeof nom !== "string" || nom.length === 0 || nom.length > 30) return null;
+  }
+  for (const ligne of objet.o) {
+    if (!Array.isArray(ligne) || ligne.length !== 4 || !ligne.every(function (note) { return note === 1 || note === 2 || note === 3; })) return null;
+  }
+  const compte = [0, 0, 0, 0];
+  for (const p of objet.r) {
+    if (!Number.isInteger(p) || p < 0 || p > 3) return null;
+    compte[p]++;
+  }
+  if (!compte.every(function (c) { return c === 2; })) return null;
+  return { noms: objet.n, notes: objet.o, repartition: objet.r };
+}
+
+if (location.hash.startsWith("#r=")) {
+  const zoneRecu = document.getElementById("relais-recu");
+  const recu = lienVersRelais(location.hash.slice(3));
+  if (recu === null) {
+    zoneRecu.innerHTML = '<p class="station">' + t("relaisPage.lienAbime", "Ce lien de répartition est incomplet ou abîmé. Demande à ton équipe de te le renvoyer.") + "</p>";
+  } else {
+    let html = '<div class="station"><h2>' + t("relaisPage.recu", "La répartition de ton équipe") + '</h2><ul class="chiffres">';
+    for (let partie = 0; partie < 8; partie++) {
+      html += "<li><span>" + nomPartie(partie) + "</span><strong>" + texteSur(recu.noms[recu.repartition[partie]]) + "</strong></li>";
+    }
+    html += "</ul><label>" + t("relaisPage.moi", "Moi, je suis") + '<select id="recu-moi">';
+    recu.noms.forEach(function (nom, p) {
+      html += '<option value="' + p + '">' + texteSur(nom) + "</option>";
+    });
+    html += "</select></label>";
+    html += '<button type="button" id="recu-garder">' + t("relaisPage.garder", "Garder mes parties") + "</button>";
+    if (!parcoursTermine) {
+      html += "<p>" + t("relaisPage.pasEncore", "Tu ne prépares pas encore ta course avec Tomyris Hybrid ? Réponds à quelques questions, en relais, et tes parties t'attendront.") + "</p>" +
+        '<a href="../index.html" class="bouton secondaire">' + t("plan.commencer", "Commencer") + "</a>";
+    }
+    html += "</div>";
+    zoneRecu.innerHTML = html;
+
+    document.getElementById("recu-garder").addEventListener("click", function () {
+      const moi = Number(document.getElementById("recu-moi").value);
+      localStorage.setItem("planRelais", JSON.stringify({ noms: recu.noms, notes: recu.notes, moi: moi, repartition: recu.repartition }));
+      localStorage.setItem("mesParties", JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7].filter(function (partie) { return recu.repartition[partie] === moi; })));
+      if (parcoursTermine && localStorage.getItem("format") === "relais") {
+        window.location.href = "mon-parcours.html";
+      } else {
+        history.replaceState(null, "", location.href.split("#")[0]);
+        zoneRecu.innerHTML = '<p class="station" role="status">' + t("plan.garde", "C'est enregistré : ce plan est maintenant le tien.") + "</p>";
+      }
+    });
+  }
+}
+
+// Un nouveau lien ouvert alors que la page est déjà affichée : on recharge pour le lire
+window.addEventListener("hashchange", function () {
+  location.reload();
 });
 
 // ===== Les chronos d'équipe déjà faits (simulation.html?equipe=1), du plus récent au plus ancien =====

@@ -10,6 +10,8 @@ const dureeRecup = Number(parametres.get("recup")) || 90;
 const distanceEffort = parametres.get("distance") || "1 km";
 const allureCible = parametres.get("allure");   // par exemple "4:52" (par km), ou null
 const tempsReps = [];                              // efforts à la distance : le temps de chaque répétition
+const zoneAllure = parametres.get("zone");          // "vite", "seuil" ou "hyrox" : pour noter l'allure tenue à la fin
+const allureBase = Number(parametres.get("base")) || null;
 
 // 1. La liste des phases : 5 secondes pour se préparer, puis effort et récupération
 // (pas de récupération après la dernière répétition)
@@ -232,5 +234,93 @@ function terminer(arrete) {
       zoneSuivante.innerHTML = "<ul class=\"temps-reps\">" + lignes + "</ul>";
     }
     signal();
+    afficherBilan();
   }
+}
+
+// 9. Le bilan : l'allure tenue et le ressenti, pour ajuster les prochaines séances
+// "4:52" -> 292 secondes
+function lireAllure(texte) {
+  const morceaux = /^(\d{1,2}):(\d{2})$/.exec(texte || "");
+  return morceaux === null ? null : Number(morceaux[1]) * 60 + Number(morceaux[2]);
+}
+
+// "1 km" -> 1 ; "800 m" -> 0.8 ; sinon null
+function distanceEnKm(texte) {
+  const morceaux = /^([\d.,]+)\s*(km|m)$/.exec(texte.trim());
+  if (morceaux === null) return null;
+  const nombre = Number(morceaux[1].replace(",", "."));
+  return morceaux[2] === "km" ? nombre : nombre / 1000;
+}
+
+function afficherBilan() {
+  const cible = lireAllure(allureCible);
+  if (cible === null || allureBase === null || !["vite", "seuil", "hyrox"].includes(zoneAllure)) return;
+
+  // Effort à la distance : l'allure se calcule toute seule avec le temps de chaque répétition
+  const km = distanceEnKm(distanceEffort);
+  let allureCalculee = null;
+  if (dureeEffort === 0 && km !== null && tempsReps.length > 0) {
+    const moyenne = tempsReps.reduce(function (a, b) { return a + b; }, 0) / tempsReps.length;
+    allureCalculee = moyenne / km;
+  }
+
+  const bilan = document.getElementById("minuteur-bilan");
+  let html = "<h2>" + t("bilan.titre", "Comment ça s'est passé ?") + "</h2>";
+  if (allureCalculee !== null) {
+    html += '<p class="bilan-allure">' + t("bilan.calculee", "Ton allure moyenne : {allure} par km (cible {cible})", { allure: formaterMinuteur(allureCalculee), cible: allureCible }) + "</p>";
+  } else {
+    html += "<p>" + t("bilan.montre", "Ton allure moyenne sur les efforts rapides, d'après ta montre (facultatif) :") + "</p>" +
+      '<div class="date-choix">' +
+        '<input type="number" id="bilan-m" min="2" max="15" placeholder="min" inputmode="numeric" aria-label="' + t("aria.minutes", "Minutes") + '">' +
+        '<input type="number" id="bilan-s" min="0" max="59" placeholder="s" inputmode="numeric" aria-label="' + t("aria.secondes", "Secondes") + '">' +
+      "</div>";
+  }
+  html += "<p>" + t("bilan.ressenti", "Et à l'allure cible ({cible} par km), c'était :", { cible: allureCible }) + "</p>" +
+    '<div class="choix-moi">' +
+      '<button type="button" data-ressenti="-1" aria-pressed="false">' + t("bilan.facile", "Trop facile") + "</button>" +
+      '<button type="button" data-ressenti="0" aria-pressed="false">' + t("bilan.juste", "Juste bien") + "</button>" +
+      '<button type="button" data-ressenti="1" aria-pressed="false">' + t("bilan.dur", "Trop dur") + "</button>" +
+    "</div>" +
+    '<button type="button" id="bilan-enregistrer" disabled>' + t("bilan.enregistrer", "Enregistrer") + "</button>" +
+    '<p id="bilan-message" role="status"></p>';
+  bilan.innerHTML = html;
+  bilan.hidden = false;
+
+  let ressenti = null;
+  const boutonEnregistrer = document.getElementById("bilan-enregistrer");
+  for (const bouton of bilan.querySelectorAll("[data-ressenti]")) {
+    bouton.addEventListener("click", function () {
+      ressenti = Number(bouton.dataset.ressenti);
+      for (const autre of bilan.querySelectorAll("[data-ressenti]")) autre.setAttribute("aria-pressed", String(autre === bouton));
+      boutonEnregistrer.disabled = false;
+    });
+  }
+
+  boutonEnregistrer.addEventListener("click", function () {
+    let tenue = allureCalculee;
+    if (tenue === null) {
+      const minutes = document.getElementById("bilan-m").value;
+      const secondes = document.getElementById("bilan-s").value;
+      if (minutes !== "") {
+        tenue = Number(minutes) * 60 + Number(secondes || 0);
+        // Une allure réaliste : entre 2:30 et 15:00 par km
+        if (!Number.isFinite(tenue) || tenue < 150 || tenue > 900 || Number(secondes) > 59) {
+          document.getElementById("bilan-message").textContent = t("bilan.invalide", "Indique une allure valide, en minutes et en secondes par km, ou laisse vide.");
+          return;
+        }
+      }
+    }
+    const seances = lireSeancesAllure();
+    seances.push({ date: new Date().toISOString().slice(0, 10), zone: zoneAllure, base: allureBase, cible: cible, tenue: tenue === null ? null : Math.round(tenue), ressenti: ressenti });
+    localStorage.setItem("seancesAllure", JSON.stringify(seances));
+
+    // La prochaine séance de cette zone
+    const prochaine = allureBase * ajustementAllure(zoneAllure);
+    let message = t("bilan.prochaine", "C'est noté. Ta prochaine séance de ce type visera {allure} par km.", { allure: formaterMinuteur(prochaine) });
+    if (zoneAllure === "hyrox") {
+      message = t("bilan.prochaineHyrox", "C'est noté. Tes prochains enchaînements viseront environ {allure} par km.", { allure: formaterMinuteur(prochaine) });
+    }
+    bilan.innerHTML = "<h2>" + t("bilan.titre", "Comment ça s'est passé ?") + '</h2><p role="status">' + message + "</p>";
+  });
 }

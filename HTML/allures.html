@@ -29,7 +29,7 @@
             <!-- 2. Enregistrer un test -->
             <h2 data-t="allures.nouveauTest">Enregistrer un test</h2>
             <div class="station">
-                <p class="modifier" data-t="allures.testAide">Un test toutes les 5 semaines est prévu dans ton planning. Tu peux aussi noter ici le temps d'une course de 5 km ou de 3 km faite à fond.</p>
+                <p class="modifier" id="test-aide" data-t="allures.testAide">Un test toutes les 5 semaines est prévu dans ton planning. Tu peux aussi noter ici le temps d'une course de 5 km ou de 3 km faite à fond.</p>
                 <label><span data-t="allures.distance">Distance</span>
                     <select id="test-distance">
                         <option value="5">5 km</option>
@@ -56,7 +56,7 @@
             <div class="station" id="allures-objectif"></div>
 
             <!-- 6. Comment c'est calculé -->
-            <details class="question">
+            <details class="question" id="allures-calcul">
                 <summary data-t="allures.calculTitre">Comment c'est calculé</summary>
                 <p data-t="allures.calcul1">Tout part de ton allure sur 5 km : ton dernier test, sinon le temps indiqué dans ton profil. Un test sur 3 km est converti en temps sur 5 km avec la formule de Riegel, utilisée par les coureurs pour comparer des distances.</p>
                 <p data-t="allures.calcul2">Le footing se fait 25 à 35 % plus lentement que ton 5 km, le fractionné court un peu plus vite (97 %), le fractionné long un peu plus lentement (105 %).</p>

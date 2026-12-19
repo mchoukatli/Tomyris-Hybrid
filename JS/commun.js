@@ -142,8 +142,17 @@ function valeursAdaptive() {
 // Toutes les allures sont en secondes par kilomètre (300 = 5:00 par km)
 
 // Les tests d'allure enregistrés dans « Mes allures » : [{ date: "2026-12-17", distance: 5 ou 3, secondes }]
+// En fauteuil (divisions Adaptive « assis ») : la propulsion remplace la course, avec ses propres tests et allures
+function enFauteuil() {
+  return familleAdaptive() === "assis";
+}
+
+// Les tests d'allure de mon mode : tests de course à pied, ou tests de propulsion sur 1 km (mode: "fauteuil")
 function lireTestsAllure() {
-  return JSON.parse(localStorage.getItem("testsAllure")) || [];
+  const fauteuil = enFauteuil();
+  return (JSON.parse(localStorage.getItem("testsAllure")) || []).filter(function (test) {
+    return (test.mode === "fauteuil") === fauteuil;
+  });
 }
 
 // Un test converti en temps sur 5 km. Pour un 3 km, formule de Riegel : T5 = T3 × (5 / 3) puissance 1,06
@@ -151,16 +160,21 @@ function equivalent5k(test) {
   return test.distance === 5 ? test.secondes : test.secondes * Math.pow(5 / test.distance, 1.06);
 }
 
-// La référence de toutes les allures : le dernier test, sinon le temps sur 5 km du profil
-// { temps5k, source: "test" ou "profil", test } ou null
+// La référence de toutes les allures, en secondes par km (allureKm) : le dernier test, sinon le temps sur 5 km du profil
+// En fauteuil : le dernier test de propulsion sur 1 km (le temps sur 5 km du profil est un temps de course, il ne compte pas)
+// { allureKm, temps5k, source: "test" ou "profil", test } ou null
 function referenceAllure(profil) {
   const tests = lireTestsAllure();
   if (tests.length > 0) {
     const dernier = tests[tests.length - 1];
-    return { temps5k: equivalent5k(dernier), source: "test", test: dernier };
+    if (dernier.mode === "fauteuil") {
+      return { allureKm: dernier.secondes / dernier.distance, temps5k: null, source: "test", test: dernier };
+    }
+    return { allureKm: equivalent5k(dernier) / 5, temps5k: equivalent5k(dernier), source: "test", test: dernier };
   }
+  if (enFauteuil()) return null;
   const temps5k = (profil || lireProfil()).temps5k;
-  return temps5k ? { temps5k: temps5k, source: "profil", test: null } : null;
+  return temps5k ? { allureKm: temps5k / 5, temps5k: temps5k, source: "profil", test: null } : null;
 }
 
 // Les simulations complètes (16 étapes), en solo ou en duo
@@ -214,20 +228,57 @@ function allureObjectif() {
 // Toutes mes allures, ou null sans référence
 // hyroxActuelle : mesurée en simulation, sinon estimée à 1,15 × l'allure du 5 km
 // hyroxObjectif : l'allure de l'objectif, jamais plus rapide que l'allure du 5 km (irréaliste avec les stations)
+// ===== L'allure tenue en séance : chaque séance de fractionné ajuste les suivantes =====
+// localStorage "seancesAllure" = [{ date, zone: "vite" | "seuil" | "hyrox", base, cible, tenue, ressenti }]
+//   base : l'allure de la zone calculée d'après le test (s/km) ; cible : l'allure demandée ce jour-là ;
+//   tenue : l'allure réellement tenue (s/km), ou null si on ne la connaît pas ; ressenti : -1 trop facile, 0 juste bien, 1 trop dur
+function lireSeancesAllure() {
+  return JSON.parse(localStorage.getItem("seancesAllure")) || [];
+}
+
+// L'allure qui aurait été juste pour cette séance, rapportée à l'allure de base (1 = l'allure de base convenait)
+function rapportSeance(seance) {
+  let allureJuste = seance.tenue || seance.cible;
+  // Le ressenti corrige : tenue mais « trop dur » -> un peu moins vite ; « trop facile » -> un peu plus vite
+  if (seance.ressenti === 1) allureJuste = Math.max(allureJuste, seance.cible) * 1.02;
+  if (seance.ressenti === -1) allureJuste = Math.min(allureJuste, seance.cible) * 0.985;
+  return allureJuste / seance.base;
+}
+
+// Le coefficient à appliquer à une zone : moyenne des 3 dernières séances depuis le dernier test d'allure
+// (un nouveau test remet tout à zéro). Par prudence, une seule séance ne compte qu'à moitié (2 séances : 2/3, 3 : 3/4),
+// et l'allure ne bouge jamais de plus de 5 %
+function ajustementAllure(zone) {
+  const tests = lireTestsAllure();
+  const depuis = tests.length > 0 ? tests[tests.length - 1].date : "";
+  const seances = lireSeancesAllure().filter(function (s) { return s.zone === zone && s.date >= depuis; }).slice(-3);
+  if (seances.length === 0) return 1;
+  const moyenne = seances.reduce(function (somme, s) { return somme + rapportSeance(s); }, 0) / seances.length;
+  const confiance = seances.length / (seances.length + 1);
+  return Math.min(1.05, Math.max(0.95, 1 + (moyenne - 1) * confiance));
+}
+
 function mesAllures(profil) {
   const reference = referenceAllure(profil);
   if (reference === null) return null;
-  const a5k = reference.temps5k / 5;
+  const a5k = reference.allureKm;   // en course : l'allure du 5 km ; en fauteuil : l'allure du test de 1 km
+  // Les écarts entre les zones. En fauteuil (estimations à faire valider par des coachs Adaptive) :
+  // le test de 1 km est plus court qu'un 5 km, donc les zones sont un peu plus lentes par rapport à lui
+  const k = enFauteuil()
+    ? { enduranceMin: 1.25, enduranceMax: 1.40, vite: 0.97, seuil: 1.05, hyrox: 1.12 }
+    : { enduranceMin: 1.25, enduranceMax: 1.35, vite: 0.97, seuil: 1.05, hyrox: 1.15 };
   const mesuree = allureHyroxMesuree();
   const objectif = allureObjectif();
   return {
     reference: reference,
     a5k: a5k,
-    enduranceMin: a5k * 1.25,   // footing : 25 à 35 % plus lent que le 5 km
-    enduranceMax: a5k * 1.35,
-    vite: a5k * 0.97,           // fractionné court : un peu plus vite que le 5 km
-    seuil: a5k * 1.05,          // fractionné long : un peu plus lent que le 5 km
-    hyroxActuelle: mesuree !== null ? mesuree.allure : a5k * 1.15,
+    enduranceMin: a5k * k.enduranceMin,   // footing : 25 à 35 % plus lent que le 5 km
+    enduranceMax: a5k * k.enduranceMax,
+    vite: a5k * k.vite * ajustementAllure("vite"),    // fractionné court : un peu plus vite que le 5 km, ajusté par les séances
+    seuil: a5k * k.seuil * ajustementAllure("seuil"),  // fractionné long : un peu plus lent que le 5 km, ajusté par les séances
+    viteBase: a5k * k.vite,
+    seuilBase: a5k * k.seuil,
+    hyroxActuelle: mesuree !== null ? mesuree.allure : a5k * k.hyrox,
     hyroxMesuree: mesuree !== null,
     hyroxObjectif: objectif !== null ? Math.max(objectif.allure, a5k) : null,
     objectifTropRapide: objectif !== null && objectif.allure < a5k,
@@ -297,6 +348,49 @@ function nomPartie(numero) {
   return t("relais.partie", "Partie {n} : 1 km + {station}", { n: numero + 1, station: stationsRepere[numero].nom });
 }
 
+// ===== Partager par lien, sans compte ni serveur : les données sont rangées dans l'adresse =====
+
+// Objet -> texte court pour une adresse (JSON, puis base64 sans les caractères gênants)
+function objetVersCode(objet) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(objet)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+// Texte d'une adresse -> objet, ou null si le lien est abîmé (à vérifier ensuite : on ne fait jamais confiance à une adresse)
+function codeVersObjet(code) {
+  try {
+    return JSON.parse(decodeURIComponent(escape(atob(code.replace(/-/g, "+").replace(/_/g, "/")))));
+  } catch (erreur) {
+    return null;
+  }
+}
+
+// Envoyer un lien : la fenêtre de partage du téléphone, sinon le lien copié, sinon le lien affiché
+function partagerLien(lien, titre, texte, zoneMessage) {
+  if (navigator.share) {
+    navigator.share({ title: titre, text: texte, url: lien }).catch(function () {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(texte + " " + lien).then(function () {
+      zoneMessage.textContent = t("partage.copie", "Lien copié : colle-le dans un message.");
+    }, function () {
+      montrerLien(lien, zoneMessage);
+    });
+  } else {
+    montrerLien(lien, zoneMessage);
+  }
+}
+function montrerLien(lien, zoneMessage) {
+  zoneMessage.innerHTML = t("partage.copierMain", "Copie ce lien et envoie-le :") +
+    '<input type="text" class="lien-partage" readonly aria-label="' + t("partage.lienAria", "Lien à partager") + '">';
+  const champ = zoneMessage.querySelector("input");
+  champ.value = lien;
+  champ.select();
+}
+
+// Un prénom venu d'ailleurs, affiché sans risque
+function texteSur(texte) {
+  return String(texte).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 // La prédiction du temps le jour de la course : { temps, explication }
 function calculerPrediction(simulations, course) {
   const derniere = simulations[simulations.length - 1];
@@ -324,13 +418,15 @@ function calculerPrediction(simulations, course) {
 }
 
 // 1. Les redirections
-if (!parcoursTermine && pagesReservees.includes(pageActuelle)) {
+// Exception : un plan duo reçu par lien (plan.html#p=...) s'ouvre chez tout le monde
+const planRecuParLien = pageActuelle === "plan.html" && location.hash.startsWith("#p=");
+if (!parcoursTermine && pagesReservees.includes(pageActuelle) && !planRecuParLien) {
   location.href = "../index.html";
 }
 if (parcoursTermine && pageActuelle === "accueil.html") {
   location.href = "mon-parcours.html";
 }
-if (parcoursTermine && localStorage.getItem("format") !== "duo" && pagesDuo.includes(pageActuelle)) {
+if (parcoursTermine && localStorage.getItem("format") !== "duo" && pagesDuo.includes(pageActuelle) && !planRecuParLien) {
   location.href = "mon-parcours.html";
 }
 
