@@ -36,6 +36,20 @@
                     <button id="vague-enregistrer" class="secondaire" data-t="commun.enregistrer">Enregistrer</button>
                 </div>
 
+                <!-- 2 bis. Mon billet : ce qu'on peut encore changer, et jusqu'à quand -->
+                <h2 data-t="semaine.billetTitre">Mon billet</h2>
+                <div class="station">
+                    <label><span data-t="semaine.billetLabel">Mon type de billet</span>
+                        <select id="type-billet">
+                            <option value="" data-t="semaine.billetInconnu">Je ne sais pas</option>
+                            <option value="standard" data-t="semaine.billetStandard">Standard</option>
+                            <option value="flex">Flex</option>
+                            <option value="lite">Lite Flex</option>
+                        </select>
+                    </label>
+                    <div id="semaine-billet"></div>
+                </div>
+
                 <!-- 3. Le programme, de J-7 au jour J -->
                 <h2 data-t="semaine.programmeTitre">Le programme</h2>
                 <div class="station" id="semaine-programme"></div>

@@ -40,6 +40,19 @@ if (format === null) {
       ligne.innerHTML = "<span>" + t("chargesAdaptive." + cle, nom) + "<br><small>" + valeur.charge + "</small></span><strong>" + valeur.distance + "</strong>";
       tableau.appendChild(ligne);
     }
+  } else if (format === "relais" && division === "Mixte") {
+    // Relais Mixte : chacun prend les charges de son sexe (règlement officiel Relais 2026-2027)
+    for (const station of stations) {
+      const ligne = document.createElement("li");
+      const valeur = station.leger === station.moyen ? station.leger
+        : t("charges.femmesHommes", "Femmes : {f} · Hommes : {h}", { f: station.leger, h: station.moyen });
+      ligne.innerHTML = "<span>" + t("charges." + station.nom, station.nom) + "</span><strong>" + valeur + "</strong>";
+      tableau.appendChild(ligne);
+    }
+    const note = document.createElement("p");
+    note.className = "modifier";
+    note.textContent = t("charges.mixteNote", "En relais mixte, chacun prend les charges de son sexe pour ses parties.");
+    tableau.after(note);
   } else if (colonne === undefined) {
     zoneCategorie.textContent += t("poids.reglement", " : consulte le règlement officiel pour cette catégorie.");
   } else {

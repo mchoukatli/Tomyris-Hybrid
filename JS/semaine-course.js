@@ -1,5 +1,5 @@
 // ===== Ma semaine de course : tout ce qu'il faut pour les derniers jours et le jour J =====
-// La course est dans localStorage "course" : { nom, date, objectif?, heureVague? ("09:40") }
+// La course est dans localStorage "course" : { nom, date, objectif?, heureVague? ("09:40"), billet? ("standard", "flex" ou "lite") }
 // Le sac est dans localStorage "sacCourse" : { coches: [identifiants], ajouts: [textes] }
 
 const course = JSON.parse(localStorage.getItem("course"));
@@ -36,6 +36,7 @@ if (course === null) {
 
 function afficherTout() {
   afficherVague();
+  afficherBillet();
   afficherProgramme();
   afficherSac();
   afficherEchauffement();
@@ -57,12 +58,70 @@ document.getElementById("vague-enregistrer").addEventListener("click", function 
   afficherProgramme();
 });
 
+// ===== 2 bis. Mon billet : d'après les conditions générales HYROX France 2026-2027 (version du 13 mars 2026) =====
+// Flex : remboursé à 100 % jusqu'à J-31 à 7 h 59, à 50 % jusqu'à J-7 à 7 h 59 ; Flex et Lite Flex : un changement de nom
+// jusqu'à la veille à 7 h 59. Standard : ni remboursement ni changement. Jamais de changement de division ni d'événement.
+
+// La date limite « J-n à 7 h 59 », et si elle est déjà passée
+function dateLimite(joursAvant) {
+  const limite = new Date(course.date + "T07:59:00");
+  limite.setDate(limite.getDate() - joursAvant);
+  const texte = t("semaine.billetDate", "{jour}, 7 h 59", { jour: limite.toLocaleDateString(localeDates, { weekday: "long", day: "numeric", month: "long" }) });
+  return { texte: texte, passee: new Date() > limite };
+}
+
+function ligneLimite(nom, joursAvant) {
+  const limite = dateLimite(joursAvant);
+  return "<li><span>" + nom + "</span><strong" + (limite.passee ? ' class="perte"' : "") + ">" +
+    (limite.passee ? t("semaine.billetPasse", "c'est passé") : limite.texte) + "</strong></li>";
+}
+
+function afficherBillet() {
+  const menu = document.getElementById("type-billet");
+  menu.value = course.billet || "";
+  const type = menu.value;
+  const enEquipe = formatCourse === "duo" || formatCourse === "relais";
+  let html = "";
+
+  if (type === "flex") {
+    html += '<ul class="chiffres">' +
+      ligneLimite(t("semaine.billetRembourse100", "Remboursé à 100 %, jusqu'au"), 31) +
+      ligneLimite(t("semaine.billetRembourse50", "Remboursé à 50 %, jusqu'au"), 7) +
+      ligneLimite(t("semaine.billetNom", "Changer de nom, jusqu'au"), 1) + "</ul>";
+    html += "<p>" + t("semaine.billetFlexDetail", "Les frais de service et l'option Flex ne sont jamais remboursés. Un seul changement de nom par athlète, pour une personne du même genre.") + "</p>";
+    if (enEquipe) html += "<p>" + t("semaine.billetEquipe", "En équipe, un remboursement porte sur tout le billet : toute l'équipe est désinscrite.") + "</p>";
+  } else if (type === "lite") {
+    html += '<ul class="chiffres">' + ligneLimite(t("semaine.billetNom", "Changer de nom, jusqu'au"), 1) + "</ul>";
+    html += "<p>" + t("semaine.billetLiteDetail", "Pas de remboursement. Un seul changement de nom par athlète, pour une personne du même genre.") + "</p>";
+  } else if (type === "standard") {
+    html += "<p>" + t("semaine.billetStandardDetail", "Ni remboursement, ni changement de nom : si tu ne peux pas courir, le billet est perdu.") + "</p>";
+  } else {
+    html += "<p>" + t("semaine.billetAide", "Ton type de billet est dans ton mail de confirmation. Choisis-le pour voir jusqu'à quand tu peux encore te faire rembourser ou changer de nom.") + "</p>";
+  }
+  html += "<p>" + t("semaine.billetToujours", "Dans tous les cas : la division et l'événement ne changent jamais, et les changements de nom se font en ligne, dans ton compte HYROX.") + "</p>";
+  html += '<p class="modifier">' + t("semaine.billetSource", "D'après les conditions générales HYROX France 2026-2027. En cas de doute, ce sont les conditions de ton billet qui comptent.") + "</p>";
+  document.getElementById("semaine-billet").innerHTML = html;
+}
+
+document.getElementById("type-billet").addEventListener("change", function () {
+  const type = document.getElementById("type-billet").value;
+  if (type === "") {
+    delete course.billet;
+  } else {
+    course.billet = type;
+  }
+  localStorage.setItem("course", JSON.stringify(course));
+  afficherBillet();
+});
+
 // ===== 3. Le programme, de J-7 au jour J =====
 function afficherProgramme() {
   const enEquipe = formatCourse === "duo" || formatCourse === "relais";
   const assis = famille === "assis";
   const jours = [
-    [t("semaine.j7", "J-7 à J-4"), t("semaine.j7Texte", "Tes dernières séances : moins de volume, mais un peu d'intensité pour garder le rythme. Suis ton planning, il est déjà en affûtage.")],
+    [t("semaine.j7", "J-7 à J-4"), t("semaine.j7Texte", "Tes dernières séances : moins de volume, mais un peu d'intensité pour garder le rythme. Suis ton planning, il est déjà en affûtage.") + " " +
+      (enEquipe ? t("semaine.j7BilletEquipe", "Vérifiez que votre billet est bien personnalisé avec le nom de chacun : sans ça, on peut vous refuser le départ.")
+        : t("semaine.j7Billet", "Vérifie que ton billet est bien personnalisé à ton nom : sans ça, on peut te refuser le départ."))],
     [t("semaine.j3", "J-3"), t("semaine.j3Texte", "Une dernière séance courte, avec quelques efforts au rythme de la course.")],
     [t("semaine.j2", "J-2"), t("semaine.j2Texte", "Repos ou mobilité douce. Bois régulièrement et dors bien : c'est la nuit la plus importante.")],
     [t("semaine.j1", "J-1"), (assis ? t("semaine.j1TexteAssis", "15 à 20 minutes de propulsion très facile, avec 3 accélérations.")
@@ -96,6 +155,14 @@ function afficherProgramme() {
   }
   html += "</ul>";
   if (!v) html += '<p class="modifier">' + t("semaine.sansVague", "Indique l'heure de ta vague plus haut pour avoir les heures exactes.") + "</p>";
+  // Sur place : ce que disent les conditions générales HYROX France
+  html += "<h3>" + t("semaine.surPlace", "Sur place") + "</h3><ul>" +
+    "<li>" + t("semaine.surPlaceVague", "Ne rate pas ta vague : si tu la manques, tu ne pourras pas courir.") + "</li>" +
+    "<li>" + t("semaine.surPlaceBras", "Ton heure de départ doit être écrite bien visible sur ton bras.") + "</li>" +
+    "<li>" + t("semaine.surPlaceCheville", "Ta puce de chronométrage se porte à la cheville toute la course : sans elle, tu es classé·e « non partant ».") + "</li>" +
+    "<li>" + t("semaine.surPlaceInterdits", "Pendant la course : pas de téléphone ni d'écouteurs. Tes gels ou barres, tu les portes sur toi dès le départ, et tu n'acceptes rien de personne en dehors des ravitaillements.") + "</li>" +
+    "<li>" + t("semaine.surPlaceBracelet", "À l'entrée, on peut te donner un bracelet à puce (RFID) : il sert d'accès, et parfois de paiement sur place. Le crédit non utilisé est remboursé tout seul dans les 14 jours.") + "</li>" +
+    "<li>" + t("semaine.surPlacePuce", "Juste après la ligne d'arrivée, rends ta puce de chronométrage : perdue ou abîmée, elle peut t'être facturée jusqu'à l'équivalent de 100 dollars.") + "</li></ul>";
   document.getElementById("semaine-programme").innerHTML = html;
 }
 
@@ -105,9 +172,9 @@ function elementsDuSac() {
     ["tenue", t("sac.tenue", "Ta tenue de course (haut, bas, brassière si besoin)")],
     ["chaussures", t("sac.chaussures", "Tes chaussures de course, déjà portées à l'entraînement")],
     ["chaussettes", t("sac.chaussettes", "Des chaussettes, et une paire de rechange")],
-    ["gants", t("sac.gants", "Des gants pour les sleds et le farmers carry, si tu t'entraînes avec")],
+    ["gants", t("sac.gantsSansGrips", "Des gants pour les sleds et le farmers carry, si tu t'entraînes avec (les grips sont interdits)")],
     ["montre", t("sac.montre", "Ta montre chargée, et ton téléphone avec l'appli")],
-    ["identite", t("sac.identite", "Ta pièce d'identité et ta confirmation d'inscription")],
+    ["identite", t("sac.identitePhoto", "Ta pièce d'identité avec photo et ta confirmation d'inscription, demandées au retrait du dossard, et ton billet personnalisé avec son QR code")],
     ["gourde", t("sac.gourde", "Une gourde d'eau")],
     ["encas", t("sac.encas", "Un encas déjà testé (banane, barre)")],
     ["chaud", t("sac.chaud", "Un sweat chaud pour l'échauffement et l'après-course")],
@@ -201,6 +268,10 @@ function afficherReperes() {
   }
   if (course.objectif !== undefined) {
     html += "<li>" + t("semaine.objectif", "Ton objectif : <strong>{temps}</strong>.", { temps: formaterDuree(course.objectif) }) + "</li>";
+  }
+  // Fast Lane : obligatoire à 4:00 par km ou plus vite (règlements officiels 2026-2027)
+  if (famille !== "assis" && allures !== null && (allures.hyroxObjectif !== null ? allures.hyroxObjectif : allures.hyroxActuelle) <= 240) {
+    html += "<li>" + t("semaine.fastLane", "À ton allure, tu dois courir dans la Fast Lane, le couloir intérieur réservé à 4:00 par km ou plus vite.") + "</li>";
   }
   html += "<li>" + t("semaine.roxzone", "Dans la Roxzone, marche vite plutôt que de t'arrêter : chaque seconde de transition compte dans le temps total.") + "</li>";
   html += "<li>" + t("semaine.sleds", "Sur les sleds, des pas courts et réguliers, sans t'arrêter : mieux vaut lent et continu que rapide avec des pauses.") + "</li>";

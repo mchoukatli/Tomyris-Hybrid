@@ -39,7 +39,7 @@ function formaterChrono(secondes) {
 }
 
 // ===== Les charges : léger, moyen ou lourd selon la catégorie =====
-// (Relais Mixte et Adaptive : pas de colonne, voir le règlement officiel)
+// (Relais Mixte : chacun prend la colonne de son sexe, léger ou moyen. Adaptive : les valeurs de sa division)
 const colonneParCategorie = {
   "solo-Femmes Open": "leger",
   "solo-Hommes Open": "moyen",
@@ -589,6 +589,13 @@ if (reglesEquipe !== null && monFormat !== null) {
 // Toutes les charges : la colonne de ma catégorie en couleur
 const tableCharges = document.getElementById("toutes-charges");
 const maColonne = colonneParCategorie[monFormat + "-" + localStorage.getItem("division")];
+// Relais Mixte : les deux colonnes, femmes (léger) et hommes (moyen)
+if (tableCharges !== null && monFormat === "relais" && localStorage.getItem("division") === "Mixte") {
+  for (const numeroColonne of [1, 2]) {
+    for (const ligne of tableCharges.rows) ligne.cells[numeroColonne].classList.add("ma-colonne");
+    tableCharges.rows[0].cells[numeroColonne].insertAdjacentHTML("beforeend", "<br><small>" + (numeroColonne === 1 ? t("charges.pourFemmes", "pour les femmes") : t("charges.pourHommes", "pour les hommes")) + "</small>");
+  }
+}
 if (tableCharges !== null && maColonne !== undefined) {
   const numeroColonne = { leger: 1, moyen: 2, lourd: 3 }[maColonne];
   for (const ligne of tableCharges.rows) {
