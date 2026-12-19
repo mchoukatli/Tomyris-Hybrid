@@ -1248,5 +1248,10 @@ traductions.en = {
   "confid.titreCourt": "Privacy",
   "donnees.effacer": "Delete all my data",
   "donnees.effacerAide": "Everything the app has saved on this phone will be deleted. Make a backup first if you want to get it back.",
-  "donnees.effacerConfirmer": "Delete all your data from this phone? This cannot be undone."
+  "donnees.effacerConfirmer": "Delete all your data from this phone? This cannot be undone.",
+
+  // --- Hébergement sur GitHub Pages ---
+  "legal.hebergeur2": "GitHub, Inc. (GitHub Pages service), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States. Website: github.com",
+  "legal.domaine": "The tomyris.fr domain name and the contact@tomyris.fr address are managed by OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.",
+  "confid.hebergement2": "When you open the app, your browser downloads its files from GitHub Pages, a service of GitHub, Inc., a US company. Like any host, GitHub may keep technical connection data (IP address, date, page requested) to run and secure the service, under its own privacy statement. This data may therefore be processed in the United States. It is never used to track you, and I have no access to it."
 };
