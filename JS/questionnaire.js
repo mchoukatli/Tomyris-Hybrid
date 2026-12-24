@@ -12,6 +12,10 @@ if (profilEnregistre !== null) {
     if (objectifEnregistre !== null) objectifEnregistre.checked = true;
     const coursesEnregistrees = document.querySelector('input[name="courses"][value="' + (profilEnregistre.courses || "auto") + '"]');
     if (coursesEnregistrees !== null) coursesEnregistrees.checked = true;
+    for (const zone of profilEnregistre.zones || []) {
+        const caseZone = document.querySelector('input[name="zones"][value="' + zone + '"]');
+        if (caseZone !== null) caseZone.checked = true;
+    }
     if (profilEnregistre.finisher === false) document.querySelector('input[name="finisher"][value="non"]').checked = true;
     if (profilEnregistre.temps5k !== null) {
         document.getElementById("cinq-m").value = Math.floor(profilEnregistre.temps5k / 60);
@@ -32,6 +36,27 @@ for (const caseObjectif of document.querySelectorAll('input[name="objectif"]')) 
         }
     });
 }
+
+// Le finisher ne concerne que les séances de muscu : caché pour l'objectif « performer »
+function afficherFinisher() {
+    const objectifCoche = document.querySelector('input[name="objectif"]:checked');
+    document.getElementById("bloc-finisher").hidden = objectifCoche === null || objectifCoche.value === "performance";
+}
+for (const caseObjectif of document.querySelectorAll('input[name="objectif"]')) {
+    caseObjectif.addEventListener("change", afficherFinisher);
+}
+afficherFinisher();
+
+// Le temps exact sur 5 km coche tout seul la bonne tranche
+function cocherTranche5k() {
+    const minutes = Number(document.getElementById("cinq-m").value);
+    if (minutes < 12 || minutes > 60) return;
+    const total = minutes * 60 + Number(document.getElementById("cinq-s").value || 0);
+    const tranche = total < 25 * 60 ? "2" : (total <= 30 * 60 ? "1" : "0");
+    document.querySelector('input[name="q2"][value="' + tranche + '"]').checked = true;
+}
+document.getElementById("cinq-m").addEventListener("input", cocherTranche5k);
+document.getElementById("cinq-s").addEventListener("input", cocherTranche5k);
 
 bouton.addEventListener("click", function() {
     let score = 0;
@@ -75,6 +100,7 @@ bouton.addEventListener("click", function() {
     profil.objectif = objectif.value;
     profil.courses = courses.value === "auto" ? null : Number(courses.value);
     profil.finisher = document.querySelector('input[name="finisher"]:checked').value === "oui";
+    profil.zones = Array.from(document.querySelectorAll('input[name="zones"]:checked')).map(function (caseZone) { return caseZone.value; });
 
     // Le temps sur 5 km, s'il est indiqué
     const minutes5k = Number(document.getElementById("cinq-m").value);

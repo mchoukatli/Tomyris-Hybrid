@@ -53,67 +53,67 @@ const exercicesAdaptive = {
 const programmeMuscu = {
   jambes: {
     avec: [
-      [t("muscu.1", "Squat ou presse à cuisses"), 4, "8-10"],
-      [t("muscu.3", "Fentes marchées avec haltères"), 3, t("muscu.2", "10 par jambe")],
-      [t("muscu.4", "Leg extension"), 3, "12-15"],
-      [t("muscu.5", "Mollets debout ou à la presse"), 3, "12-15"]
+      [t("muscu.1", "Squat ou presse à cuisses"), 4, "8-10", "squat"],
+      [t("muscu.3", "Fentes marchées avec haltères"), 3, t("muscu.2", "10 par jambe"), "fentes"],
+      [t("muscu.4", "Leg extension"), 3, "12-15", "legext"],
+      [t("muscu.5", "Mollets debout ou à la presse"), 3, "12-15", "mollets"]
     ],
     sans: [
-      [t("muscu.7", "Squat bulgare (pied arrière sur une chaise)"), 4, t("muscu.6", "12 par jambe")],
-      [t("muscu.9", "Fentes marchées"), 3, t("muscu.8", "15 par jambe")],
-      [t("muscu.10", "Squat lent (3 secondes à la descente)"), 3, "15"],
-      [t("muscu.11", "Mollets sur une marche"), 3, "20"]
+      [t("muscu.7", "Squat bulgare (pied arrière sur une chaise)"), 4, t("muscu.6", "12 par jambe"), "bulgare"],
+      [t("muscu.9", "Fentes marchées"), 3, t("muscu.8", "15 par jambe"), "fentes"],
+      [t("muscu.10", "Squat lent (3 secondes à la descente)"), 3, "15", "squatlent"],
+      [t("muscu.11", "Mollets sur une marche"), 3, "20", "mollets"]
     ],
     finisher: t("muscu.121", "3 × 15 wall balls (ou thrusters avec haltères, ou squats sautés)")
   },
   post: {
     avec: [
-      [t("muscu.12", "Soulevé de terre roumain"), 4, "8-10"],
+      [t("muscu.12", "Soulevé de terre roumain"), 4, "8-10", "rdl"],
       [t("muscu.13", "Hip thrust"), 4, "10"],
       [t("muscu.14", "Leg curl"), 3, "12"],
-      [t("muscu.15", "Extensions lombaires"), 3, "12"],
+      [t("muscu.15", "Extensions lombaires"), 3, "12", "lombaires"],
       [t("muscu.16", "Abducteurs (machine ou élastique)"), 3, "15"]
     ],
     sans: [
       [t("muscu.18", "Pont fessier sur une jambe"), 4, t("muscu.17", "12 par jambe")],
-      [t("muscu.19", "Good morning avec un sac à dos lesté"), 3, "15"],
+      [t("muscu.19", "Good morning avec un sac à dos lesté"), 3, "15", "goodmorning"],
       [t("muscu.20", "Hip thrust avec un sac à dos lesté"), 3, "15"],
-      [t("muscu.22", "Kickback fessier à quatre pattes"), 3, t("muscu.21", "15 par jambe")],
-      [t("muscu.23", "Superman"), 3, "15"]
+      [t("muscu.22", "Kickback fessier à quatre pattes"), 3, t("muscu.21", "15 par jambe"), "kickback"],
+      [t("muscu.23", "Superman"), 3, "15", "superman"]
     ],
     finisher: t("muscu.122", "4 × 50 m de farmers carry (kettlebells, haltères ou sacs lestés)")
   },
   push: {
     avec: [
-      [t("muscu.24", "Développé couché"), 4, "8-10"],
-      [t("muscu.25", "Développé militaire"), 3, "8-10"],
-      [t("muscu.26", "Développé incliné avec haltères"), 3, "10-12"],
-      [t("muscu.27", "Élévations latérales"), 3, "12-15"],
+      [t("muscu.24", "Développé couché"), 4, "8-10", "devcouche"],
+      [t("muscu.25", "Développé militaire"), 3, "8-10", "militaire"],
+      [t("muscu.26", "Développé incliné avec haltères"), 3, "10-12", "incline"],
+      [t("muscu.27", "Élévations latérales"), 3, "12-15", "lateral"],
       [t("muscu.28", "Extensions des triceps à la poulie"), 3, "12-15"]
     ],
     sans: [
-      [t("muscu.30", "Pompes"), 4, t("muscu.29", "au maximum, moins 2")],
-      [t("muscu.31", "Pompes pieds surélevés"), 3, "10"],
-      [t("muscu.32", "Pike push-ups"), 3, "10"],
-      [t("muscu.33", "Dips sur une chaise"), 3, "12"],
-      [t("muscu.34", "Élévations latérales avec des bouteilles"), 3, "15"]
+      [t("muscu.30", "Pompes"), 4, t("muscu.29", "au maximum, moins 2"), "pompes"],
+      [t("muscu.31", "Pompes pieds surélevés"), 3, "10", "pompes"],
+      [t("muscu.32", "Pike push-ups"), 3, "10", "pike"],
+      [t("muscu.33", "Dips sur une chaise"), 3, "12", "dips"],
+      [t("muscu.34", "Élévations latérales avec des bouteilles"), 3, "15", "lateral"]
     ],
     finisher: t("muscu.123", "4 × 12,5 m de sled push (sans sled : 3 × 10 burpees)")
   },
   pull: {
     avec: [
-      [t("muscu.35", "Tractions ou tirage vertical"), 4, "8-10"],
-      [t("muscu.37", "Rowing haltère"), 3, t("muscu.36", "10 par bras")],
+      [t("muscu.35", "Tractions ou tirage vertical"), 4, "8-10", "tractions"],
+      [t("muscu.37", "Rowing haltère"), 3, t("muscu.36", "10 par bras"), "rowing"],
       [t("muscu.38", "Tirage horizontal"), 3, "12"],
       [t("muscu.39", "Face pull"), 3, "15"],
       [t("muscu.40", "Curl biceps"), 3, "12"]
     ],
     sans: [
       [t("muscu.41", "Rowing inversé sous une table solide"), 4, "10"],
-      [t("muscu.42", "Rowing avec un sac à dos lesté"), 3, "12"],
-      [t("muscu.43", "Superman en Y puis en T"), 3, "12"],
+      [t("muscu.42", "Rowing avec un sac à dos lesté"), 3, "12", "rowing"],
+      [t("muscu.43", "Superman en Y puis en T"), 3, "12", "superman"],
       [t("muscu.44", "Curl avec un sac à dos lesté"), 3, "15"],
-      [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes")]
+      [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]
     ],
     finisher: t("muscu.124", "3 × 250 m de rameur (sans rameur : 3 × 1 min de montées de genoux)")
   },
@@ -122,51 +122,51 @@ const programmeMuscu = {
       [t("muscu.47", "Développé avec haltères"), 3, "10"],
       [t("muscu.48", "Tirage vertical"), 3, "10"],
       [t("muscu.49", "Rowing à la poulie"), 3, "12"],
-      [t("muscu.50", "Élévations latérales"), 3, "15"],
+      [t("muscu.50", "Élévations latérales"), 3, "15", "lateral"],
       [t("muscu.51", "Curl biceps puis triceps à la poulie"), 2, "12"]
     ],
     sans: [
-      [t("muscu.53", "Pompes"), 3, t("muscu.52", "au maximum, moins 2")],
+      [t("muscu.53", "Pompes"), 3, t("muscu.52", "au maximum, moins 2"), "pompes"],
       [t("muscu.54", "Rowing inversé sous une table solide"), 3, "10"],
-      [t("muscu.55", "Pike push-ups"), 3, "10"],
-      [t("muscu.56", "Superman en Y puis en T"), 3, "12"],
-      [t("muscu.57", "Dips sur une chaise"), 2, "12"]
+      [t("muscu.55", "Pike push-ups"), 3, "10", "pike"],
+      [t("muscu.56", "Superman en Y puis en T"), 3, "12", "superman"],
+      [t("muscu.57", "Dips sur une chaise"), 2, "12", "dips"]
     ],
     finisher: t("muscu.125", "3 × 250 m de SkiErg (sans SkiErg : 3 × 15 burpees)")
   },
   bas: {
     avec: [
-      [t("muscu.58", "Squat ou presse à cuisses"), 4, "8-10"],
-      [t("muscu.59", "Soulevé de terre roumain"), 4, "8-10"],
-      [t("muscu.61", "Fentes marchées avec haltères"), 3, t("muscu.60", "10 par jambe")],
+      [t("muscu.58", "Squat ou presse à cuisses"), 4, "8-10", "squat"],
+      [t("muscu.59", "Soulevé de terre roumain"), 4, "8-10", "rdl"],
+      [t("muscu.61", "Fentes marchées avec haltères"), 3, t("muscu.60", "10 par jambe"), "fentes"],
       [t("muscu.62", "Leg curl"), 3, "12"],
-      [t("muscu.63", "Mollets debout ou à la presse"), 3, "12-15"]
+      [t("muscu.63", "Mollets debout ou à la presse"), 3, "12-15", "mollets"]
     ],
     sans: [
-      [t("muscu.65", "Squat bulgare (pied arrière sur une chaise)"), 4, t("muscu.64", "12 par jambe")],
+      [t("muscu.65", "Squat bulgare (pied arrière sur une chaise)"), 4, t("muscu.64", "12 par jambe"), "bulgare"],
       [t("muscu.67", "Pont fessier sur une jambe"), 4, t("muscu.66", "12 par jambe")],
-      [t("muscu.69", "Fentes marchées"), 3, t("muscu.68", "15 par jambe")],
-      [t("muscu.70", "Good morning avec un sac à dos lesté"), 3, "15"],
-      [t("muscu.71", "Mollets sur une marche"), 3, "20"]
+      [t("muscu.69", "Fentes marchées"), 3, t("muscu.68", "15 par jambe"), "fentes"],
+      [t("muscu.70", "Good morning avec un sac à dos lesté"), 3, "15", "goodmorning"],
+      [t("muscu.71", "Mollets sur une marche"), 3, "20", "mollets"]
     ],
     finisher: t("muscu.126", "3 × 15 wall balls (ou thrusters avec haltères, ou squats sautés)")
   },
   corps: {
     avec: [
-      [t("muscu.72", "Squat"), 3, "10"],
-      [t("muscu.73", "Développé couché"), 3, "10"],
-      [t("muscu.74", "Soulevé de terre roumain"), 3, "10"],
-      [t("muscu.76", "Rowing haltère"), 3, t("muscu.75", "10 par bras")],
-      [t("muscu.77", "Développé militaire"), 3, "10"],
-      [t("muscu.79", "Gainage planche"), 3, t("muscu.78", "45 secondes")]
+      [t("muscu.72", "Squat"), 3, "10", "squat"],
+      [t("muscu.73", "Développé couché"), 3, "10", "devcouche"],
+      [t("muscu.74", "Soulevé de terre roumain"), 3, "10", "rdl"],
+      [t("muscu.76", "Rowing haltère"), 3, t("muscu.75", "10 par bras"), "rowing"],
+      [t("muscu.77", "Développé militaire"), 3, "10", "militaire"],
+      [t("muscu.79", "Gainage planche"), 3, t("muscu.78", "45 secondes"), "gainage"]
     ],
     sans: [
-      [t("muscu.81", "Squat bulgare (pied arrière sur une chaise)"), 3, t("muscu.80", "12 par jambe")],
-      [t("muscu.83", "Pompes"), 3, t("muscu.82", "au maximum, moins 2")],
+      [t("muscu.81", "Squat bulgare (pied arrière sur une chaise)"), 3, t("muscu.80", "12 par jambe"), "bulgare"],
+      [t("muscu.83", "Pompes"), 3, t("muscu.82", "au maximum, moins 2"), "pompes"],
       [t("muscu.85", "Pont fessier sur une jambe"), 3, t("muscu.84", "12 par jambe")],
       [t("muscu.86", "Rowing inversé sous une table solide"), 3, "10"],
-      [t("muscu.87", "Pike push-ups"), 3, "10"],
-      [t("muscu.89", "Gainage planche"), 3, t("muscu.88", "45 secondes")]
+      [t("muscu.87", "Pike push-ups"), 3, "10", "pike"],
+      [t("muscu.89", "Gainage planche"), 3, t("muscu.88", "45 secondes"), "gainage"]
     ],
     finisher: t("muscu.127", "2 tours : 15 wall balls puis 50 m de farmers carry")
   }
@@ -176,16 +176,16 @@ const programmeMuscuAssis = {
   push: {
     avec: [
       [t("muscu.90", "Développé assis avec haltères"), 4, "8-10"],
-      [t("muscu.91", "Développé couché (si tu peux te transférer)"), 3, "8-10"],
-      [t("muscu.92", "Dips au fauteuil"), 3, "8-10"],
-      [t("muscu.93", "Élévations latérales assis"), 3, "12-15"],
+      [t("muscu.91", "Développé couché (si tu peux te transférer)"), 3, "8-10", "devcouche"],
+      [t("muscu.92", "Dips au fauteuil"), 3, "8-10", "dips"],
+      [t("muscu.93", "Élévations latérales assis"), 3, "12-15", "lateral"],
       [t("muscu.94", "Triceps à la poulie"), 3, "12-15"]
     ],
     sans: [
-      [t("muscu.95", "Dips au fauteuil"), 4, "8-10"],
-      [t("muscu.96", "Développé au-dessus de la tête avec un sac lesté"), 3, "12"],
+      [t("muscu.95", "Dips au fauteuil"), 4, "8-10", "dips"],
+      [t("muscu.96", "Développé au-dessus de la tête avec un sac lesté"), 3, "12", "militaire"],
       [t("muscu.97", "Poussées contre un élastique"), 3, "15"],
-      [t("muscu.98", "Élévations latérales avec des bouteilles"), 3, "15"],
+      [t("muscu.98", "Élévations latérales avec des bouteilles"), 3, "15", "lateral"],
       [t("muscu.99", "Triceps avec un élastique"), 3, "15"]
     ],
     finisher: t("muscu.128", "3 × 250 m de SkiErg assis (sans SkiErg : 3 × 1 min de propulsion rapide)")
@@ -211,12 +211,12 @@ const programmeMuscuAssis = {
     avec: [
       [t("muscu.111", "Développé assis avec haltères"), 3, "10"],
       [t("muscu.112", "Tirage vertical assis"), 3, "10"],
-      [t("muscu.113", "Dips au fauteuil"), 3, "8-10"],
+      [t("muscu.113", "Dips au fauteuil"), 3, "8-10", "dips"],
       [t("muscu.114", "Rowing à la poulie"), 3, "12"],
       [t("muscu.115", "Rotations du buste avec un médecine-ball"), 2, t("muscu.parCote", "10 par côté")]
     ],
     sans: [
-      [t("muscu.116", "Dips au fauteuil"), 3, "8-10"],
+      [t("muscu.116", "Dips au fauteuil"), 3, "8-10", "dips"],
       [t("muscu.117", "Tirage avec un élastique"), 3, "15"],
       [t("muscu.118", "Développé avec un sac lesté"), 3, "12"],
       [t("muscu.119", "Face pull avec un élastique"), 3, "15"],
@@ -226,6 +226,48 @@ const programmeMuscuAssis = {
   }
 };
 // Le type de séance -> sa partie du programme
+// Zone à ménager : les exercices qui la sollicitent sont remplacés (même séries, mêmes répétitions)
+const remplacementsZones = {
+  genoux: {
+    squat: t("zonesEx.1", "Presse à cuisses, amplitude confortable"),
+    fentes: [t("zonesEx.2", "Pont fessier sur une jambe"), t("zonesEx.28", "Kickback fessier à quatre pattes")],
+    legext: t("zonesEx.3", "Leg curl"),
+    bulgare: t("zonesEx.4", "Pont fessier sur une jambe"),
+    squatlent: t("zonesEx.5", "Squat sur une boîte : s'asseoir puis se relever")
+  },
+  dos: {
+    squat: t("zonesEx.6", "Presse à cuisses"),
+    rdl: t("zonesEx.7", "Pont fessier lesté"),
+    goodmorning: [t("zonesEx.8", "Pont fessier sur une jambe"), t("zonesEx.29", "Kickback fessier à quatre pattes"), t("zonesEx.30", "Bird dog : à quatre pattes, bras et jambe opposés tendus")],
+    lombaires: t("zonesEx.9", "Gainage planche, bassin neutre"),
+    superman: t("zonesEx.10", "Gainage sur le côté"),
+    militaire: t("zonesEx.11", "Développé militaire assis, dos calé"),
+    rowing: t("zonesEx.12", "Rowing poitrine appuyée sur un banc incliné")
+  },
+  epaules: {
+    militaire: t("zonesEx.13", "Développé avec haltères en prise neutre, amplitude confortable"),
+    devcouche: t("zonesEx.14", "Développé couché aux haltères, prise neutre"),
+    incline: [t("zonesEx.15", "Développé couché aux haltères, prise neutre"), t("zonesEx.31", "Écarté à la machine, amplitude confortable")],
+    dips: t("zonesEx.16", "Extensions des triceps à la poulie ou à l'élastique"),
+    pike: t("zonesEx.17", "Pompes sur les genoux"),
+    tractions: t("zonesEx.18", "Tirage vertical, prise neutre"),
+    lateral: t("zonesEx.19", "Élévations latérales légères, sous la hauteur des épaules")
+  },
+  poignets: {
+    pompes: [t("zonesEx.20", "Pompes sur des poignées ou sur les poings"), t("zonesEx.32", "Pompes pieds surélevés, sur des poignées ou sur les poings")],
+    pike: t("zonesEx.21", "Pike push-ups sur des poignées"),
+    devcouche: t("zonesEx.22", "Développé couché aux haltères, prise neutre"),
+    dips: t("zonesEx.23", "Extensions des triceps à la poulie ou à l'élastique"),
+    gainage: t("zonesEx.24", "Gainage sur les avant-bras"),
+    kickback: t("zonesEx.25", "Élévations de jambe couché sur le côté")
+  },
+  chevilles: {
+    mollets: t("zonesEx.26", "Mollets assis, amplitude confortable"),
+    fentes: t("zonesEx.27", "Fentes arrière sur place")
+  }
+};
+const nomsZones = { genoux: t("zones.genoux", "Genoux"), dos: t("zones.dos", "Bas du dos"), epaules: t("zones.epaules", "Épaules"), poignets: t("zones.poignets", "Poignets"), chevilles: t("zones.chevilles", "Chevilles") };
+
 const partiesMuscu = {"Muscu – Jambes": "jambes", "Muscu – Face postérieure": "post", "Muscu – Push": "push", "Muscu – Pull": "pull", "Muscu – Haut du corps": "haut", "Muscu – Bas du corps": "bas", "Muscu – Corps entier": "corps"};
 
 // La version adaptée d'une station pour ma division, ou null s'il n'y en a pas
@@ -474,6 +516,17 @@ function preparerSeance(type, options) {
     const programme = (assis && programmeMuscuAssis[partie]) ? programmeMuscuAssis[partie] : programmeMuscu[partie];
     // Copie des exercices, pour pouvoir ajuster les séries sans toucher au programme
     let exercicesDuJour = (options.sansMateriel ? programme.sans : programme.avec).map(function (e) { return e.slice(); });
+    // Zone à ménager : on remplace les exercices qui la sollicitent
+    for (const zone of profil.zones || []) {
+      const remplacements = remplacementsZones[zone] || {};
+      exercicesDuJour.forEach(function (e) {
+        if (e[3] === undefined || remplacements[e[3]] === undefined) return;
+        // Plusieurs remplaçants possibles : le premier qui n'est pas déjà dans la séance
+        const candidats = [].concat(remplacements[e[3]]);
+        const dejaLa = exercicesDuJour.map(function (autre) { return autre[0]; });
+        e[0] = candidats.find(function (nom) { return !dejaLa.includes(nom); }) || candidats[0];
+      });
+    }
     // Moins de séries pour les débutants et pendant l'affûtage
     let enMoins = (niveauChoisi === "Débutant" ? 1 : 0) + (phase === "affutage" ? 1 : 0);
     exercicesDuJour.forEach(function (e) { e[1] = Math.max(2, e[1] - enMoins); });
@@ -617,6 +670,25 @@ function preparerSeance(type, options) {
     corps.push(t("seances.74", "Tu reprends la course : remplace chaque 1 km par 500 m de footing très facile ou de la marche rapide, selon l'avis de ton kiné ou de ton médecin."));
   }
 
+  // Zone à ménager : un conseil adapté au type de séance
+  const zones = profil.zones || [];
+  if (zones.length > 0) {
+    const listeZones = zones.map(function (zone) { return nomsZones[zone].toLowerCase(); }).join(", ");
+    const courseOuStations = ["Course d'endurance", "Course fractionnée", "Test d'allure"].includes(type);
+    const stations = ["Technique des stations", "Enchaînement Hyrox", "Simulation"].includes(type);
+    let conseil;
+    if (partiesMuscu[type] !== undefined) {
+      conseil = t("zones.conseilMuscu", "Zone à ménager ({zones}) : les exercices qui la sollicitent ont été remplacés. Si un mouvement fait mal, arrête-le, et choisis la version sans saut du finisher.", { zones: listeZones });
+    } else if (courseOuStations && zones.some(function (zone) { return ["genoux", "chevilles", "dos"].includes(zone); })) {
+      conseil = t("zones.conseilCourse", "Zone à ménager ({zones}) : cours sur un sol souple, avec une foulée courte, et remplace une partie de la course par du vélo ou du rameur si ça tire.", { zones: listeZones });
+    } else if (stations) {
+      conseil = t("zones.conseilStations", "Zone à ménager ({zones}) : sur les stations qui la sollicitent, réduis la charge ou l'amplitude, ou passe à la suivante.", { zones: listeZones });
+    } else {
+      conseil = t("zones.conseilAutre", "Zone à ménager ({zones}) : adapte ou saute les mouvements qui la sollicitent.", { zones: listeZones });
+    }
+    corps.push('<p class="adaptation">' + conseil + " " + t("zones.douleur", "Une douleur qui dure demande l'avis d'un médecin ou d'un kiné.") + "</p>");
+  }
+
   // Adaptive : la séance s'adapte à la famille de ma division (assis, membre inférieur…)
   let conseilAdaptive = "";
   if (famille !== null) {
@@ -670,7 +742,7 @@ function contenuSeance(type, options) {
   html += "<p><strong>" + t("seances.seance", "Séance :") + "</strong></p>";
   for (const ligne of seance.corps) {
     // Une ligne est soit une phrase, soit déjà une liste d'exercices
-    html += ligne.startsWith("<ul>") ? ligne : "<p>" + ligne + "</p>";
+    html += (ligne.startsWith("<ul>") || ligne.startsWith("<p")) ? ligne : "<p>" + ligne + "</p>";
   }
   // Le fractionné : un bouton pour lancer le minuteur avec les durées de la séance
   if (seance.intervalles !== null) {

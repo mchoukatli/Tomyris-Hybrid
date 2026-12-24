@@ -507,6 +507,13 @@ input[type="text"], input[type="date"] {
     border-color: var(--rouge);
 }
 
+/* Les séances « Bonus » du planning : les moins importantes de la semaine */
+.badge-bonus {
+    background-color: transparent;
+    color: var(--texte-doux);
+    border: 1px solid var(--texte-doux);
+}
+
 /* Le bilan du minuteur : l'allure tenue */
 .bilan-allure {
     font-size: 1.1rem;

@@ -20,7 +20,28 @@
     <body>
         <nav></nav>
         <main>
-            <h1 data-t="questionnaire.titre">Quel est ton niveau sportif actuel ?</h1>
+            <h1 data-t="questionnaire.titre2">Ton objectif et ton niveau</h1>
+            <fieldset class="question">
+                <legend data-t="objectif.question">Ton objectif principal ?</legend>
+                <label><input type="radio" name="objectif" value="performance"> <span data-t="objectif.performance">Performer à l'Hyrox : je vise un chrono</span></label>
+                <label><input type="radio" name="objectif" value="mixte"> <span data-t="objectif.mixte">Les deux : progresser à l'Hyrox et me construire un physique</span></label>
+                <label><input type="radio" name="objectif" value="physique"> <span data-t="objectif.physique">Mon physique d'abord : finir l'Hyrox sereinement, la priorité c'est la muscu</span></label>
+            </fieldset>
+            <fieldset class="question" id="bloc-courses">
+                <legend data-t="objectif.courses">Combien de séances de course par semaine ?</legend>
+                <p class="modifier" data-t="objectif.coursesAide">Les enchaînements course + station comptent comme de la course. Le reste de la semaine va à la muscu et aux stations. Tu pourras changer ce choix quand tu veux.</p>
+                <label><input type="radio" name="courses" value="auto"> <span data-t="objectif.auto">Laisse l'appli choisir</span></label>
+                <label><input type="radio" name="courses" value="1"> 1</label>
+                <label><input type="radio" name="courses" value="2"> 2</label>
+                <label><input type="radio" name="courses" value="3"> 3</label>
+                <label><input type="radio" name="courses" value="4"> <span data-t="objectif.quatre">4 ou plus</span></label>
+            </fieldset>
+            <fieldset class="question" id="bloc-finisher">
+                <legend data-t="objectif.finisher">Un finisher Hyrox à la fin des séances de muscu ?</legend>
+                <p class="modifier" data-t="objectif.finisherAide">6 à 8 minutes sur une station (wall balls, farmers carry, rameur…), pour garder le contact avec l'Hyrox sans ajouter de course.</p>
+                <label><input type="radio" name="finisher" value="oui" checked> <span data-t="commun.oui">Oui</span></label>
+                <label><input type="radio" name="finisher" value="non"> <span data-t="commun.non">Non</span></label>
+            </fieldset>
             <fieldset class="question">
                 <legend data-t="questionnaire.q1">As-tu déjà fait un Hyrox ?</legend>
                 <label><input type="radio" name="q1" value="0"> <span data-t="questionnaire.jamais">Jamais</span></label>
@@ -34,7 +55,15 @@
                 <label><input type="radio" name="q2" value="2"> <span data-t="questionnaire.moins25">Moins de 25 min</span></label>
             </fieldset>
             <fieldset class="question">
-                <legend data-t="questionnaire.q3">Combien de séances par semaine ?</legend>
+                <legend data-t="questionnaire.temps5k">Ton temps exact sur 5 km (facultatif)</legend>
+                <p class="modifier" data-t="questionnaire.temps5kAide">Il servira à calculer tes allures de course. Laisse vide si tu ne le connais pas.</p>
+                <div class="date-choix">
+                    <input type="number" id="cinq-m" aria-label="Minutes" data-aria="aria.minutes" min="10" max="60" placeholder="min" inputmode="numeric">
+                    <input type="number" id="cinq-s" aria-label="Secondes" data-aria="aria.secondes" min="0" max="59" placeholder="s" inputmode="numeric">
+                </div>
+            </fieldset>
+            <fieldset class="question">
+                <legend data-t="questionnaire.q3b">Aujourd'hui, combien de séances de sport fais-tu par semaine ?</legend>
                 <label><input type="radio" name="q3" value="0"> <span data-t="questionnaire.s02">0 à 2</span></label>
                 <label><input type="radio" name="q3" value="1"> <span data-t="questionnaire.s34">3 ou 4</span></label>
                 <label><input type="radio" name="q3" value="2"> <span data-t="questionnaire.s5">5 ou plus</span></label>
@@ -52,14 +81,6 @@
                 <label><input type="radio" name="q5" value="2"> <span data-t="questionnaire.tous">Tous</span></label>
             </fieldset>
             <fieldset class="question">
-                <legend data-t="questionnaire.temps5k">Ton temps exact sur 5 km (facultatif)</legend>
-                <p class="modifier" data-t="questionnaire.temps5kAide">Il servira à calculer tes allures de course. Laisse vide si tu ne le connais pas.</p>
-                <div class="date-choix">
-                    <input type="number" id="cinq-m" aria-label="Minutes" data-aria="aria.minutes" min="10" max="60" placeholder="min" inputmode="numeric">
-                    <input type="number" id="cinq-s" aria-label="Secondes" data-aria="aria.secondes" min="0" max="59" placeholder="s" inputmode="numeric">
-                </div>
-            </fieldset>
-            <fieldset class="question">
                 <legend data-t="questionnaire.duree">Combien de temps as-tu pour une séance ?</legend>
                 <label><input type="radio" name="duree" value="45"> <span data-t="questionnaire.d45">45 minutes</span></label>
                 <label><input type="radio" name="duree" value="60"> <span data-t="questionnaire.d60">1 heure</span></label>
@@ -73,30 +94,18 @@
                 <label><input type="radio" name="type" value="salle"> <span data-t="questionnaire.salle">Salle et renforcement</span></label>
             </fieldset>
             <fieldset class="question">
-                <legend data-t="objectif.question">Ton objectif principal ?</legend>
-                <label><input type="radio" name="objectif" value="performance"> <span data-t="objectif.performance">Performer à l'Hyrox : je vise un chrono</span></label>
-                <label><input type="radio" name="objectif" value="mixte"> <span data-t="objectif.mixte">Les deux : progresser à l'Hyrox et me construire un physique</span></label>
-                <label><input type="radio" name="objectif" value="physique"> <span data-t="objectif.physique">Mon physique d'abord : finir l'Hyrox sereinement, la priorité c'est la muscu</span></label>
-            </fieldset>
-            <fieldset class="question">
-                <legend data-t="objectif.courses">Combien de séances de course par semaine ?</legend>
-                <p class="modifier" data-t="objectif.coursesAide">Les enchaînements course + station comptent comme de la course. Le reste de la semaine va à la muscu et aux stations. Tu pourras changer ce choix quand tu veux.</p>
-                <label><input type="radio" name="courses" value="auto"> <span data-t="objectif.auto">Laisse l'appli choisir</span></label>
-                <label><input type="radio" name="courses" value="1"> 1</label>
-                <label><input type="radio" name="courses" value="2"> 2</label>
-                <label><input type="radio" name="courses" value="3"> 3</label>
-                <label><input type="radio" name="courses" value="4"> <span data-t="objectif.quatre">4 ou plus</span></label>
-            </fieldset>
-            <fieldset class="question">
-                <legend data-t="objectif.finisher">Un finisher Hyrox à la fin des séances de muscu ?</legend>
-                <p class="modifier" data-t="objectif.finisherAide">6 à 8 minutes sur une station (wall balls, farmers carry, rameur…), pour garder le contact avec l'Hyrox sans ajouter de course.</p>
-                <label><input type="radio" name="finisher" value="oui" checked> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="finisher" value="non"> <span data-t="commun.non">Non</span></label>
-            </fieldset>
-            <fieldset class="question">
                 <legend data-t="questionnaire.reprise">Reprends-tu la course après une blessure ?</legend>
                 <label><input type="radio" name="reprise" value="non"> <span data-t="commun.non">Non</span></label>
                 <label><input type="radio" name="reprise" value="course"> <span data-t="questionnaire.reprend">Oui, je reprends la course</span></label>
+            </fieldset>
+            <fieldset class="question">
+                <legend data-t="zones.question">As-tu une zone à ménager ? (facultatif)</legend>
+                <p class="modifier" data-t="zones.aide">Les exercices qui la sollicitent seront remplacés. Ça ne remplace pas l'avis d'un médecin ou d'un kiné : en cas de douleur, consulte.</p>
+                <label><input type="checkbox" name="zones" value="genoux"> <span data-t="zones.genoux">Genoux</span></label>
+                <label><input type="checkbox" name="zones" value="dos"> <span data-t="zones.dos">Bas du dos</span></label>
+                <label><input type="checkbox" name="zones" value="epaules"> <span data-t="zones.epaules">Épaules</span></label>
+                <label><input type="checkbox" name="zones" value="poignets"> <span data-t="zones.poignets">Poignets</span></label>
+                <label><input type="checkbox" name="zones" value="chevilles"> <span data-t="zones.chevilles">Chevilles</span></label>
             </fieldset>
             <button id="valider" data-t="commun.valider">Valider</button>
             <div id="niveau"></div>

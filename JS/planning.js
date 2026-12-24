@@ -240,12 +240,14 @@ function afficherPlanning() {
     html += '<p class="adaptation">' + t("planning.doublon", "Deux séances intenses le {jour} : pense à bien récupérer avant la prochaine.", { jour: jourEnLettres(doublon) }) + "</p>";
   }
 
-  // 4. Les séances
+  // 4. Les séances, de la plus importante à la moins importante
+  const bonus = nombreBonus(seances.length);
   html += '<ul class="seances">';
   for (let i = 0; i < seances.length; i++) {
     const type = seances[i];
     const entree = notes.seances[i];
     let classes = intenses.includes(type) ? " intense" : "";
+    const estBonus = i >= seances.length - bonus;
     let sousTitre = resumeSeance(type, optionsSeance);
     let corps = contenuSeance(type, optionsSeance);
     if (intenses.includes(type)) corps += pointNutrition;
@@ -262,7 +264,7 @@ function afficherPlanning() {
     } else {
       corps += '<p class="modifier">' + t("planning.aPartirDu", "Tu pourras la noter à partir du {jour}.", { jour: jourEnLettres(enTexte(lundi)) }) + "</p>";
     }
-    html += ligneSeance("s" + i, nomSeance(type), sousTitre, classes, corps);
+    html += ligneSeance("s" + i, nomSeance(type) + (estBonus ? ' <span class="badge badge-bonus">' + t("planning.bonus", "Bonus") + "</span>" : ""), sousTitre, classes, corps);
   }
   for (let e = 0; e < notes.extras.length; e++) {
     const extra = notes.extras[e];
@@ -277,6 +279,9 @@ function afficherPlanning() {
       '<span class="seance-titre"><strong>' + t("planning.jourCourse", "Jour de course : {nom}", { nom: course.nom }) + "</strong><span>" + jourEnLettres(course.date) + "</span></span></div></li>";
   }
   html += "</ul>";
+  if (bonus > 0) {
+    html += '<p class="modifier">' + t("planning.bonusTexte", "Les séances sont rangées de la plus importante à la moins importante. Les séances « Bonus » sont un plus : si tu manques de temps ou d'envie cette semaine, ce sont elles que tu peux laisser de côté.") + "</p>";
+  }
 
   if (semaineCommencee) {
     html += '<button id="extra-ouvrir" class="ajouter">' + t("planning.ajouter", "+ Ajouter une séance") + "</button>";
@@ -326,9 +331,13 @@ function afficherPlanning() {
   const nomsObjectifs = { performance: t("planning.objPerf", "objectif performance"), mixte: t("planning.objMixte", "objectif Hyrox et physique"), physique: t("planning.objPhysique", "objectif physique d'abord") };
   texteProfil += " · " + nomsObjectifs[profil.objectif];
   if (profil.courses !== null) texteProfil += " · " + t("planning.nbCourses", "{n} course(s) par semaine", { n: profil.courses });
+  if (profil.zones.length > 0) {
+    const zonesLues = { genoux: t("zones.genoux", "Genoux"), dos: t("zones.dos", "Bas du dos"), epaules: t("zones.epaules", "Épaules"), poignets: t("zones.poignets", "Poignets"), chevilles: t("zones.chevilles", "Chevilles") };
+    texteProfil += " · " + t("planning.zones", "à ménager : {zones}", { zones: profil.zones.map(function (z) { return zonesLues[z].toLowerCase(); }).join(", ") });
+  }
   if (profil.reprise === "course") texteProfil += " · " + t("planning.reprise", "reprise de la course");
   html += '<p class="modifier">' + t("planning.monProfil", "Mon profil : {profil}", { profil: texteProfil }) + ' · <a href="questionnaire.html">' + t("commun.modifier", "Modifier") + "</a></p>";
-  html += '<p class="modifier">' + t("planning.ordreLibre", "Fais tes séances dans l'ordre et les jours que tu veux, en évitant d'enchaîner deux séances intenses.") + "</p>";
+  html += '<p class="modifier">' + t("planning.ordreImportance", "Fais tes séances quand tu veux, de préférence dans l'ordre de la liste, en évitant d'enchaîner deux séances intenses le même jour.") + "</p>";
   html += '<a href="#" id="planning-modifier" class="modifier">' + t("planning.recommencer", "Recommencer mon planning") + "</a>";
   html += "</details>";
 
@@ -366,7 +375,7 @@ function afficherPlanning() {
       corps.insertAdjacentHTML("beforeend", formulaire);
 
       corps.querySelector(".journal-enregistrer").addEventListener("click", function () {
-        const entree = { faite: faite, note: corps.querySelector(".journal-note").value.trim() };
+        const entree = { faite: faite, note: corps.querySelector(".journal-note").value.trim(), type: seances[index] };
         if (faite) {
           entree.date = corps.querySelector(".journal-date").value;
           entree.ressenti = Number(corps.querySelector(".journal-ressenti").value);

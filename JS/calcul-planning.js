@@ -79,13 +79,25 @@ function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
       : repartitionMuscu[nbMuscu].slice();
   }
 
-  // 3. On alterne muscu et autres séances, pour espacer les courses
-  const resultat = [];
-  while (muscu.length > 0 || autres.length > 0) {
-    if (muscu.length > 0) resultat.push(muscu.shift());
-    if (autres.length > 0) resultat.push(autres.shift());
+  // 3. De la plus importante à la moins importante
+  const technique = autres.filter(function (type) { return type === "Technique des stations"; });
+  const recup = autres.filter(function (type) { return type === "Récupération active"; });
+  let ordre;
+  if (physique) {
+    // Le physique d'abord : la muscu en priorité, une course, puis les stations
+    ordre = [muscu[0], courses[0]].concat(muscu.slice(1), technique, courses.slice(1), recup);
+  } else {
+    // Les deux : course et muscu à égalité, en alternance
+    ordre = [];
+    for (let i = 0; i < Math.max(courses.length, muscu.length); i++) {
+      if (courses[i] !== undefined) ordre.push(courses[i]);
+      if (muscu[i] !== undefined) ordre.push(muscu[i]);
+      if (i === 1) ordre = ordre.concat(technique);
+    }
+    if (!ordre.includes("Technique des stations")) ordre = ordre.concat(technique);
+    ordre = ordre.concat(recup);
   }
-  return resultat;
+  return ordonnerParImportance(ordre.filter(function (type) { return type !== undefined; }));
 }
 
 // Part de la base et de la construction selon le niveau (l'intensité prend le reste)
@@ -177,6 +189,31 @@ function calculerPhases(nbSemaines, niveauChoisi) {
 }
 
 // Alterner séances intenses et séances douces
+// La liste arrive de la plus importante à la moins importante.
+// On garde cet ordre, en évitant seulement deux séances intenses à la suite :
+// si ça arrive, la prochaine séance douce passe devant.
+function ordonnerParImportance(liste) {
+  const reste = liste.slice();
+  const resultat = [];
+  while (reste.length > 0) {
+    let index = 0;
+    const precedente = resultat[resultat.length - 1];
+    if (precedente !== undefined && intenses.includes(precedente) && intenses.includes(reste[0])) {
+      const douce = reste.findIndex(function (type) { return !intenses.includes(type); });
+      if (douce !== -1) index = douce;
+    }
+    resultat.push(reste.splice(index, 1)[0]);
+  }
+  return resultat;
+}
+
+// Les dernières séances de la liste sont des « bonus » : les moins importantes, pas grave si on les saute
+function nombreBonus(nombre) {
+  if (nombre >= 6) return 2;
+  if (nombre >= 4) return 1;
+  return 0;
+}
+
 function ordonner(liste) {
   const dures = liste.filter(function (type) { return intenses.includes(type); });
   const douces = liste.filter(function (type) { return !intenses.includes(type); });
@@ -259,7 +296,7 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
       }
     }
   }
-  return ordonner(liste);
+  return ordonnerParImportance(liste);
 }
 
 // Toutes les séances notées (prévues et en plus), avec leur date

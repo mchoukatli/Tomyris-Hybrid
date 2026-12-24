@@ -34,7 +34,9 @@ function lireProfil() {
     // Le nombre de séances de course par semaine choisi, ou null pour laisser l'appli choisir
     courses: profil.courses || null,
     // Un finisher Hyrox à la fin des séances de muscu (oui par défaut)
-    finisher: profil.finisher !== false
+    finisher: profil.finisher !== false,
+    // Les zones à ménager : "genoux", "dos", "epaules", "poignets", "chevilles"
+    zones: Array.isArray(profil.zones) ? profil.zones : []
   };
 }
 
