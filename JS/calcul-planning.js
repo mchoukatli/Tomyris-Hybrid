@@ -2,6 +2,92 @@
 
 const intenses = ["Course fractionnée", "Enchaînement Hyrox", "Simulation", "Test d'allure"];
 
+// Les séances où l'on court (un enchaînement compte comme de la course)
+const seancesDeCourse = ["Course d'endurance", "Course fractionnée", "Enchaînement Hyrox", "Simulation", "Test d'allure"];
+
+// ===== Objectif « les deux » ou « mon physique d'abord » : la muscu au centre de la semaine =====
+
+// Les séances de course à garder, de la plus utile à la moins utile, selon la phase
+const coursesParPhase = {
+  base: ["Course d'endurance", "Course fractionnée", "Enchaînement Hyrox", "Course d'endurance"],
+  libre: ["Course d'endurance", "Course fractionnée", "Enchaînement Hyrox", "Course d'endurance"],
+  construction: ["Course d'endurance", "Enchaînement Hyrox", "Course fractionnée", "Course d'endurance"],
+  // Près de la course : d'abord un enchaînement, pour ne pas découvrir l'Hyrox le jour J
+  intensite: ["Enchaînement Hyrox", "Course fractionnée", "Course d'endurance", "Simulation"],
+  affutage: ["Enchaînement Hyrox", "Course d'endurance", "Course d'endurance", "Course d'endurance"]
+};
+
+// La répartition de la muscu selon le nombre de séances (dans l'ordre où les faire)
+const repartitionMuscu = {
+  1: ["Muscu – Corps entier"],
+  2: ["Muscu – Haut du corps", "Muscu – Bas du corps"],
+  3: ["Muscu – Push", "Muscu – Jambes", "Muscu – Pull"],
+  4: ["Muscu – Push", "Muscu – Jambes", "Muscu – Pull", "Muscu – Face postérieure"],
+  5: ["Muscu – Push", "Muscu – Jambes", "Muscu – Pull", "Muscu – Face postérieure", "Muscu – Haut du corps"]
+};
+// En fauteuil : tout le travail passe par le haut du corps
+const repartitionMuscuAssis = ["Muscu – Push", "Muscu – Pull", "Muscu – Haut du corps"];
+
+function nombreDeCourses(profil) {
+  if (profil.courses !== null) return profil.courses;
+  return profil.objectif === "physique" ? 1 : 2;
+}
+
+function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
+  const physique = profil.objectif === "physique";
+  const nbCourses = Math.min(nombreDeCourses(profil), nombre);
+
+  // 1. Les courses
+  let courses = [];
+  for (let i = 0; i < nbCourses; i++) {
+    courses.push(coursesParPhase[phase][i] || "Course d'endurance");
+  }
+  // Une simulation une semaine sur deux seulement en intensité
+  if (phase === "intensite" && rangDansPhase % 2 === 1) {
+    courses = courses.map(function (type) { return type === "Simulation" ? "Course d'endurance" : type; });
+  }
+  // Reprise après blessure : pas de course rapide
+  if (profil.reprise === "course") {
+    courses = courses.map(function (type) { return type === "Course fractionnée" ? "Course d'endurance" : type; });
+  }
+  // Un test d'allure : toutes les 8 semaines en « physique d'abord », toutes les 5 sinon
+  const periode = physique ? 8 : 5;
+  const semaineTest = numero % periode === 1 || (numero === 0 && referenceAllure(profil) === null);
+  if (semaineTest && phase !== "affutage" && profil.reprise !== "course") {
+    let position = courses.indexOf("Course fractionnée");
+    if (position === -1) position = courses.indexOf("Course d'endurance");
+    if (position !== -1) courses[position] = "Test d'allure";
+  }
+
+  // 2. Le reste : une séance de technique des stations, puis la muscu
+  const reste = nombre - nbCourses;
+  const autres = courses.slice();
+  let nbMuscu = reste;
+  if (reste >= (physique ? 3 : 2)) {
+    autres.push("Technique des stations");
+    nbMuscu--;
+  }
+  // Au-delà de 5 séances de muscu : de la récupération active
+  while (nbMuscu > 5) {
+    autres.push("Récupération active");
+    nbMuscu--;
+  }
+  let muscu = [];
+  if (nbMuscu > 0) {
+    muscu = familleAdaptive() === "assis"
+      ? Array.from({ length: nbMuscu }, function (_, i) { return repartitionMuscuAssis[i % 3]; })
+      : repartitionMuscu[nbMuscu].slice();
+  }
+
+  // 3. On alterne muscu et autres séances, pour espacer les courses
+  const resultat = [];
+  while (muscu.length > 0 || autres.length > 0) {
+    if (muscu.length > 0) resultat.push(muscu.shift());
+    if (autres.length > 0) resultat.push(autres.shift());
+  }
+  return resultat;
+}
+
 // Part de la base et de la construction selon le niveau (l'intensité prend le reste)
 const repartition = {
   "Débutant": [0.40, 0.35],
@@ -108,13 +194,18 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
   if (phase === "affutage") {
     nombre = Math.max(2, Math.round(nombre * 0.6));
   }
-  let liste = priorites[phase].slice(0, nombre);
-
   // En intensité, une simulation une semaine sur deux seulement
   let rangDansPhase = 0;
   for (let i = 0; i < numero; i++) {
     if (phases[i] === phase) rangDansPhase++;
   }
+
+  // Objectif « les deux » ou « mon physique d'abord » : une semaine construite autour de la muscu
+  if (profil.objectif === "mixte" || profil.objectif === "physique") {
+    return semaineMuscu(phase, numero, nombre, profil, rangDansPhase);
+  }
+
+  let liste = priorites[phase].slice(0, nombre);
   if (phase === "intensite" && rangDansPhase % 2 === 1) {
     liste = liste.map(function (type) { return type === "Simulation" ? "Technique des stations" : type; });
   }
@@ -148,6 +239,25 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
     let position = liste.indexOf("Course fractionnée");
     if (position === -1) position = liste.indexOf("Course d'endurance");
     if (position !== -1) liste[position] = "Test d'allure";
+  }
+
+  // Objectif « performer » avec un nombre de courses choisi : on ajuste la semaine à ce nombre
+  if (profil.courses !== null) {
+    let nbCourses = liste.filter(function (type) { return seancesDeCourse.includes(type); }).length;
+    // Trop de courses : les dernières deviennent du renforcement
+    for (let i = liste.length - 1; i >= 0 && nbCourses > profil.courses; i--) {
+      if (seancesDeCourse.includes(liste[i]) && liste[i] !== "Test d'allure") {
+        liste[i] = "Renforcement";
+        nbCourses--;
+      }
+    }
+    // Pas assez : des séances plus douces deviennent des footings
+    for (let i = liste.length - 1; i >= 0 && nbCourses < profil.courses; i--) {
+      if (liste[i] === "Récupération active" || liste[i] === "Renforcement") {
+        liste[i] = "Course d'endurance";
+        nbCourses++;
+      }
+    }
   }
   return ordonner(liste);
 }

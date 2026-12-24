@@ -1,5 +1,6 @@
 // ===== Les données du planning =====
 const typesSeances = ["Course d'endurance", "Course fractionnée", "Technique des stations", "Renforcement",
+  "Muscu – Push", "Muscu – Pull", "Muscu – Jambes", "Muscu – Face postérieure", "Muscu – Haut du corps",
   "Enchaînement Hyrox", "Simulation", "Récupération active", "Test d'allure"];
 const ressentis = [t("ressenti.1", "Épuisant"), t("ressenti.2", "Dur"), t("ressenti.3", "Correct"), t("ressenti.4", "Bien"), t("ressenti.5", "Facile")];
 
@@ -321,6 +322,10 @@ function afficherPlanning() {
   const nomsTypes = { course: t("planning.plutotCourse", "plutôt course"), equilibre: t("planning.courseSalle", "course et salle"), salle: t("planning.plutotSalle", "plutôt salle") };
   const nomsDurees = { 45: "45 min", 60: "1 h", 90: "1 h 30", 120: "2 h" };
   let texteProfil = t("planning.parSeance", "{duree} par séance", { duree: nomsDurees[profil.duree] || profil.duree + " min" }) + " · " + nomsTypes[profil.type];
+  // L'objectif et le nombre de courses choisis
+  const nomsObjectifs = { performance: t("planning.objPerf", "objectif performance"), mixte: t("planning.objMixte", "objectif Hyrox et physique"), physique: t("planning.objPhysique", "objectif physique d'abord") };
+  texteProfil += " · " + nomsObjectifs[profil.objectif];
+  if (profil.courses !== null) texteProfil += " · " + t("planning.nbCourses", "{n} course(s) par semaine", { n: profil.courses });
   if (profil.reprise === "course") texteProfil += " · " + t("planning.reprise", "reprise de la course");
   html += '<p class="modifier">' + t("planning.monProfil", "Mon profil : {profil}", { profil: texteProfil }) + ' · <a href="questionnaire.html">' + t("commun.modifier", "Modifier") + "</a></p>";
   html += '<p class="modifier">' + t("planning.ordreLibre", "Fais tes séances dans l'ordre et les jours que tu veux, en évitant d'enchaîner deux séances intenses.") + "</p>";

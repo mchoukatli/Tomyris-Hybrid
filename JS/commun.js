@@ -28,7 +28,13 @@ function lireProfil() {
     temps5k: profil.temps5k || null,
     duree: profil.duree || 60,
     type: profil.type || "equilibre",
-    reprise: profil.reprise || "non"
+    reprise: profil.reprise || "non",
+    // L'objectif : "performance" (le meilleur chrono), "mixte" (Hyrox et physique) ou "physique" (le physique d'abord)
+    objectif: profil.objectif || "performance",
+    // Le nombre de séances de course par semaine choisi, ou null pour laisser l'appli choisir
+    courses: profil.courses || null,
+    // Un finisher Hyrox à la fin des séances de muscu (oui par défaut)
+    finisher: profil.finisher !== false
   };
 }
 

@@ -73,6 +73,27 @@
                 <label><input type="radio" name="type" value="salle"> <span data-t="questionnaire.salle">Salle et renforcement</span></label>
             </fieldset>
             <fieldset class="question">
+                <legend data-t="objectif.question">Ton objectif principal ?</legend>
+                <label><input type="radio" name="objectif" value="performance"> <span data-t="objectif.performance">Performer à l'Hyrox : je vise un chrono</span></label>
+                <label><input type="radio" name="objectif" value="mixte"> <span data-t="objectif.mixte">Les deux : progresser à l'Hyrox et me construire un physique</span></label>
+                <label><input type="radio" name="objectif" value="physique"> <span data-t="objectif.physique">Mon physique d'abord : finir l'Hyrox sereinement, la priorité c'est la muscu</span></label>
+            </fieldset>
+            <fieldset class="question">
+                <legend data-t="objectif.courses">Combien de séances de course par semaine ?</legend>
+                <p class="modifier" data-t="objectif.coursesAide">Les enchaînements course + station comptent comme de la course. Le reste de la semaine va à la muscu et aux stations. Tu pourras changer ce choix quand tu veux.</p>
+                <label><input type="radio" name="courses" value="auto"> <span data-t="objectif.auto">Laisse l'appli choisir</span></label>
+                <label><input type="radio" name="courses" value="1"> 1</label>
+                <label><input type="radio" name="courses" value="2"> 2</label>
+                <label><input type="radio" name="courses" value="3"> 3</label>
+                <label><input type="radio" name="courses" value="4"> <span data-t="objectif.quatre">4 ou plus</span></label>
+            </fieldset>
+            <fieldset class="question">
+                <legend data-t="objectif.finisher">Un finisher Hyrox à la fin des séances de muscu ?</legend>
+                <p class="modifier" data-t="objectif.finisherAide">6 à 8 minutes sur une station (wall balls, farmers carry, rameur…), pour garder le contact avec l'Hyrox sans ajouter de course.</p>
+                <label><input type="radio" name="finisher" value="oui" checked> <span data-t="commun.oui">Oui</span></label>
+                <label><input type="radio" name="finisher" value="non"> <span data-t="commun.non">Non</span></label>
+            </fieldset>
+            <fieldset class="question">
                 <legend data-t="questionnaire.reprise">Reprends-tu la course après une blessure ?</legend>
                 <label><input type="radio" name="reprise" value="non"> <span data-t="commun.non">Non</span></label>
                 <label><input type="radio" name="reprise" value="course"> <span data-t="questionnaire.reprend">Oui, je reprends la course</span></label>

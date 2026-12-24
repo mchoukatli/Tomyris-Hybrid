@@ -7,10 +7,30 @@ if (profilEnregistre !== null) {
         const caseACocher = document.querySelector('input[name="' + nom + '"][value="' + profilEnregistre[nom] + '"]');
         if (caseACocher !== null) caseACocher.checked = true;
     }
+    // Objectif, nombre de courses et finisher
+    const objectifEnregistre = document.querySelector('input[name="objectif"][value="' + (profilEnregistre.objectif || "performance") + '"]');
+    if (objectifEnregistre !== null) objectifEnregistre.checked = true;
+    const coursesEnregistrees = document.querySelector('input[name="courses"][value="' + (profilEnregistre.courses || "auto") + '"]');
+    if (coursesEnregistrees !== null) coursesEnregistrees.checked = true;
+    if (profilEnregistre.finisher === false) document.querySelector('input[name="finisher"][value="non"]').checked = true;
     if (profilEnregistre.temps5k !== null) {
         document.getElementById("cinq-m").value = Math.floor(profilEnregistre.temps5k / 60);
         document.getElementById("cinq-s").value = profilEnregistre.temps5k % 60;
     }
+}
+
+// L'objectif propose un nombre de courses par défaut, tant que la personne ne l'a pas choisi elle-même
+const coursesParObjectif = { performance: "auto", mixte: "2", physique: "1" };
+let coursesChoisies = document.querySelector('input[name="courses"]:checked') !== null;
+for (const caseCourses of document.querySelectorAll('input[name="courses"]')) {
+    caseCourses.addEventListener("change", function () { coursesChoisies = true; });
+}
+for (const caseObjectif of document.querySelectorAll('input[name="objectif"]')) {
+    caseObjectif.addEventListener("change", function () {
+        if (!coursesChoisies) {
+            document.querySelector('input[name="courses"][value="' + coursesParObjectif[caseObjectif.value] + '"]').checked = true;
+        }
+    });
 }
 
 bouton.addEventListener("click", function() {
@@ -44,6 +64,17 @@ bouton.addEventListener("click", function() {
         }
         profil[nom] = nom === "duree" ? Number(reponse.value) : reponse.value;
     }
+
+    // L'objectif, le nombre de courses par semaine et le finisher
+    const objectif = document.querySelector('input[name="objectif"]:checked');
+    const courses = document.querySelector('input[name="courses"]:checked');
+    if (objectif === null || courses === null) {
+        document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
+        return;
+    }
+    profil.objectif = objectif.value;
+    profil.courses = courses.value === "auto" ? null : Number(courses.value);
+    profil.finisher = document.querySelector('input[name="finisher"]:checked').value === "oui";
 
     // Le temps sur 5 km, s'il est indiqué
     const minutes5k = Number(document.getElementById("cinq-m").value);
