@@ -2,20 +2,29 @@
 
 const intenses = ["Course fractionnée", "Enchaînement Hyrox", "Simulation", "Test d'allure"];
 
-// Les séances où l'on court (un enchaînement compte comme de la course)
-const seancesDeCourse = ["Course d'endurance", "Course fractionnée", "Enchaînement Hyrox", "Simulation", "Test d'allure"];
+// Les séances de course pure. Les enchaînements et les simulations n'en font pas partie :
+// ce sont des séances spécifiques Hyrox
+const seancesDeCourse = ["Course d'endurance", "Course fractionnée", "Test d'allure"];
 
 // ===== Objectif « les deux » ou « mon physique d'abord » : la muscu au centre de la semaine =====
 
 // Les séances de course à garder, de la plus utile à la moins utile, selon la phase
 const coursesParPhase = {
-  base: ["Course d'endurance", "Course fractionnée", "Enchaînement Hyrox", "Course d'endurance"],
-  libre: ["Course d'endurance", "Course fractionnée", "Enchaînement Hyrox", "Course d'endurance"],
-  construction: ["Course d'endurance", "Enchaînement Hyrox", "Course fractionnée", "Course d'endurance"],
-  // Près de la course : d'abord un enchaînement, pour ne pas découvrir l'Hyrox le jour J
-  intensite: ["Enchaînement Hyrox", "Course fractionnée", "Course d'endurance", "Simulation"],
-  affutage: ["Enchaînement Hyrox", "Course d'endurance", "Course d'endurance", "Course d'endurance"]
+  base: ["Course d'endurance", "Course fractionnée", "Course d'endurance", "Course d'endurance"],
+  libre: ["Course d'endurance", "Course fractionnée", "Course d'endurance", "Course d'endurance"],
+  construction: ["Course d'endurance", "Course fractionnée", "Course d'endurance", "Course d'endurance"],
+  intensite: ["Course fractionnée", "Course d'endurance", "Course d'endurance", "Course d'endurance"],
+  affutage: ["Course d'endurance", "Course d'endurance", "Course d'endurance", "Course d'endurance"]
 };
+
+// La séance spécifique Hyrox de la semaine, selon la phase
+function seanceSpecifique(phase, rangDansPhase) {
+  if (phase === "base") return "Technique des stations";
+  // Une simulation une semaine sur deux en intensité, toutes les 6 semaines en entraînement libre
+  if (phase === "intensite" && rangDansPhase % 2 === 0) return "Simulation";
+  if (phase === "libre") return rangDansPhase % 6 === 5 ? "Simulation" : "Technique des stations";
+  return "Enchaînement Hyrox";
+}
 
 // La répartition de la muscu selon le nombre de séances (dans l'ordre où les faire)
 const repartitionMuscu = {
@@ -42,10 +51,6 @@ function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
   for (let i = 0; i < nbCourses; i++) {
     courses.push(coursesParPhase[phase][i] || "Course d'endurance");
   }
-  // Une simulation une semaine sur deux seulement en intensité
-  if (phase === "intensite" && rangDansPhase % 2 === 1) {
-    courses = courses.map(function (type) { return type === "Simulation" ? "Course d'endurance" : type; });
-  }
   // Reprise après blessure : pas de course rapide
   if (profil.reprise === "course") {
     courses = courses.map(function (type) { return type === "Course fractionnée" ? "Course d'endurance" : type; });
@@ -59,12 +64,14 @@ function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
     if (position !== -1) courses[position] = "Test d'allure";
   }
 
-  // 2. Le reste : une séance de technique des stations, puis la muscu
+  // 2. Le reste : une séance spécifique Hyrox, puis la muscu.
+  // Près de la course, la séance spécifique passe dès 2 séances libres, pour ne pas découvrir l'Hyrox le jour J
   const reste = nombre - nbCourses;
   const autres = courses.slice();
   let nbMuscu = reste;
-  if (reste >= (physique ? 3 : 2)) {
-    autres.push("Technique des stations");
+  const presDeLaCourse = phase === "intensite" || phase === "affutage";
+  if (reste >= (physique && !presDeLaCourse ? 3 : 2)) {
+    autres.push(seanceSpecifique(phase, rangDansPhase));
     nbMuscu--;
   }
   // Au-delà de 5 séances de muscu : de la récupération active
@@ -80,21 +87,25 @@ function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
   }
 
   // 3. De la plus importante à la moins importante
-  const technique = autres.filter(function (type) { return type === "Technique des stations"; });
+  const technique = autres.filter(function (type) { return ["Technique des stations", "Enchaînement Hyrox", "Simulation"].includes(type); });
   const recup = autres.filter(function (type) { return type === "Récupération active"; });
   let ordre;
   if (physique) {
-    // Le physique d'abord : la muscu en priorité, une course, puis les stations
-    ordre = [muscu[0], courses[0]].concat(muscu.slice(1), technique, courses.slice(1), recup);
+    // Le physique d'abord : la muscu en priorité, une course, puis la séance spécifique Hyrox
+    // (qui passe avant le reste de la muscu près de la course)
+    ordre = presDeLaCourse
+      ? [muscu[0], courses[0]].concat(technique, muscu.slice(1), courses.slice(1), recup)
+      : [muscu[0], courses[0]].concat(muscu.slice(1), technique, courses.slice(1), recup);
   } else {
     // Les deux : course et muscu à égalité, en alternance
     ordre = [];
     for (let i = 0; i < Math.max(courses.length, muscu.length); i++) {
       if (courses[i] !== undefined) ordre.push(courses[i]);
       if (muscu[i] !== undefined) ordre.push(muscu[i]);
-      if (i === 1) ordre = ordre.concat(technique);
+      // La séance spécifique après la 2e paire (dès la 1re près de la course)
+      if (i === (presDeLaCourse ? 0 : 1)) ordre = ordre.concat(technique);
     }
-    if (!ordre.includes("Technique des stations")) ordre = ordre.concat(technique);
+    if (technique.length > 0 && !ordre.includes(technique[0])) ordre = ordre.concat(technique);
     ordre = ordre.concat(recup);
   }
   return ordonnerParImportance(ordre.filter(function (type) { return type !== undefined; }));
@@ -291,6 +302,13 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
     // Pas assez : des séances plus douces deviennent des footings
     for (let i = liste.length - 1; i >= 0 && nbCourses < profil.courses; i--) {
       if (liste[i] === "Récupération active" || liste[i] === "Renforcement") {
+        liste[i] = "Course d'endurance";
+        nbCourses++;
+      }
+    }
+    // Toujours pas assez : une technique des stations devient un footing (jamais l'enchaînement ni la simulation)
+    for (let i = liste.length - 1; i >= 0 && nbCourses < profil.courses; i--) {
+      if (liste[i] === "Technique des stations") {
         liste[i] = "Course d'endurance";
         nbCourses++;
       }

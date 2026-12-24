@@ -1261,7 +1261,7 @@ traductions.en = {
   "objectif.mixte": "Both: improve at Hyrox and build my physique",
   "objectif.physique": "My physique first: finish Hyrox comfortably, strength training is the priority",
   "objectif.courses": "How many running sessions per week?",
-  "objectif.coursesAide": "Run + station sessions count as running. The rest of the week goes to strength and stations. You can change this whenever you like.",
+  "objectif.coursesAide2": "Pure running only (easy runs, intervals). Run + station sessions and simulations are Hyrox-specific sessions, counted separately. The rest of the week goes to strength. You can change this whenever you like.",
   "objectif.auto": "Let the app choose",
   "objectif.quatre": "4 or more",
   "objectif.finisher": "A Hyrox finisher at the end of strength sessions?",
