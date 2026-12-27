@@ -36,10 +36,14 @@ function afficherEntrainement() {
       // Compter les séances faites et trouver la prochaine à faire
       let nbFaites = 0;
       let prochaine = null;
+      let occurrence = 0;
       for (let i = 0; i < semaine.seances.length; i++) {
         const entree = semaine.notes.seances[i];
         if (entree !== undefined && entree.faite) nbFaites++;
-        if (entree === undefined && prochaine === null) prochaine = semaine.seances[i];
+        if (entree === undefined && prochaine === null) {
+          prochaine = semaine.seances[i];
+          occurrence = semaine.seances.slice(0, i).filter(function (autre) { return autre === prochaine; }).length;
+        }
       }
 
       let contenu = "";
@@ -49,6 +53,8 @@ function afficherEntrainement() {
         const resume = resumeSeance(prochaine, {
           phase: semaine.phase,
           numeroSemaine: semaine.numero,
+          position: semaine.position,
+          occurrence: occurrence,
           niveau: niveau || "Confirmé",
           sansMateriel: false,
           aDeux: false,

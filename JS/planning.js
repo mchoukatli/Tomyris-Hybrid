@@ -168,6 +168,7 @@ function afficherPlanning() {
   const optionsSeance = {
     phase: phase,
     numeroSemaine: semaineAffichee,
+    position: positionDansPhase(phases, semaineAffichee),
     niveau: niveau,
     sansMateriel: choix.sansMateriel,
     aDeux: choix.aDeux,
@@ -245,6 +246,8 @@ function afficherPlanning() {
   html += '<ul class="seances">';
   for (let i = 0; i < seances.length; i++) {
     const type = seances[i];
+    // Deux séances du même type dans la semaine : la 2e a un contenu différent
+    optionsSeance.occurrence = seances.slice(0, i).filter(function (autre) { return autre === type; }).length;
     const entree = notes.seances[i];
     let classes = intenses.includes(type) ? " intense" : "";
     const estBonus = i >= seances.length - bonus;

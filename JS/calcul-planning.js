@@ -17,6 +17,43 @@ const coursesParPhase = {
   affutage: ["Course d'endurance", "Course d'endurance", "Course d'endurance", "Course d'endurance"]
 };
 
+// Avec une seule course par semaine : on alterne endurance et fractionné sur un cycle de 4 semaines
+// (la 4e semaine du cycle est allégée, voir semaineDuCycle)
+const courseUnique = {
+  base: ["Course d'endurance", "Course d'endurance", "Course fractionnée", "Course d'endurance"],
+  libre: ["Course d'endurance", "Course fractionnée", "Course fractionnée", "Course d'endurance"],
+  construction: ["Course fractionnée", "Course d'endurance", "Course fractionnée", "Course d'endurance"],
+  intensite: ["Course fractionnée", "Course fractionnée", "Course fractionnée", "Course d'endurance"],
+  affutage: ["Course fractionnée", "Course d'endurance", "Course d'endurance", "Course d'endurance"]
+};
+
+// ===== Les cycles de 4 semaines : 3 semaines qui montent, puis une semaine allégée =====
+// Renvoie 0, 1 ou 2 (de plus en plus de travail) ou 3 (semaine allégée)
+function semaineDuCycle(phase, rang, total) {
+  if (phase === "affutage") return Math.min(rang, 1);
+  // Juste avant l'affûtage, pas de semaine allégée : l'affûtage s'en charge
+  if (phase === "intensite" && rang % 4 === 3 && rang === total - 1) return 1;
+  return rang % 4;
+}
+
+// Où en est une semaine dans sa phase : { rang, total, semaine (0 à 3, dans le cycle), cycle (depuis le début du plan) }
+function positionDansPhase(phases, numero) {
+  const phase = phases[numero];
+  let rang = 0;
+  let cycle = -1;
+  let precedente = null;
+  let rangCourant = 0;
+  for (let i = 0; i <= numero; i++) {
+    rangCourant = phases[i] === precedente ? rangCourant + 1 : 0;
+    precedente = phases[i];
+    // Un nouveau cycle toutes les 4 semaines, et à chaque changement de phase
+    if (rangCourant % 4 === 0) cycle++;
+    rang = rangCourant;
+  }
+  const total = phases.filter(function (p) { return p === phase; }).length;
+  return { rang: rang, total: total, semaine: semaineDuCycle(phase, rang, total), cycle: cycle };
+}
+
 // La séance spécifique Hyrox de la semaine, selon la phase
 function seanceSpecifique(phase, rangDansPhase) {
   if (phase === "base") return "Technique des stations";
@@ -42,7 +79,7 @@ function nombreDeCourses(profil) {
   return profil.objectif === "physique" ? 1 : 2;
 }
 
-function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
+function semaineMuscu(phase, numero, nombre, profil, rangDansPhase, semaine) {
   const physique = profil.objectif === "physique";
   const nbCourses = Math.min(nombreDeCourses(profil), nombre);
 
@@ -51,6 +88,7 @@ function semaineMuscu(phase, numero, nombre, profil, rangDansPhase) {
   for (let i = 0; i < nbCourses; i++) {
     courses.push(coursesParPhase[phase][i] || "Course d'endurance");
   }
+  if (nbCourses === 1) courses = [courseUnique[phase][semaine]];
   // Reprise après blessure : pas de course rapide
   if (profil.reprise === "course") {
     courses = courses.map(function (type) { return type === "Course fractionnée" ? "Course d'endurance" : type; });
@@ -250,7 +288,7 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
 
   // Objectif « les deux » ou « mon physique d'abord » : une semaine construite autour de la muscu
   if (profil.objectif === "mixte" || profil.objectif === "physique") {
-    return semaineMuscu(phase, numero, nombre, profil, rangDansPhase);
+    return semaineMuscu(phase, numero, nombre, profil, rangDansPhase, positionDansPhase(phases, numero).semaine);
   }
 
   let liste = priorites[phase].slice(0, nombre);
@@ -415,5 +453,5 @@ function semaineEnCours(planningEnregistre, courseEnregistree, niveauChoisi, jou
     seances = alleger(seances);
   }
   const notes = journal[numero] || { seances: {}, extras: [] };
-  return { numero: numero, semaineCourse: plan.semaineCourse, phase: plan.phases[numero], seances: seances, notes: notes };
+  return { numero: numero, semaineCourse: plan.semaineCourse, phase: plan.phases[numero], position: positionDansPhase(plan.phases, numero), seances: seances, notes: notes };
 }
