@@ -8,8 +8,6 @@ traductions.en = {
   "commun.droits": "© 2026 Myriam Choukatli. All rights reserved.",
   "commun.nonAffiliee": "Independent app, not affiliated with HYROX.",
   "commun.retour": "‹ Back",
-  "commun.test": "Reset the app (test)",
-  "commun.testConfirmer": "Erase everything and go back to the start?",
 
   // --- Le menu du bas ---
   "menu.accueil": "Home",

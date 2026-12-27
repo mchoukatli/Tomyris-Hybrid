@@ -635,21 +635,3 @@ if (piedDePage !== null) {
   piedDePage.insertAdjacentHTML("beforeend", '<p class="liens-legaux"><a href="mentions-legales.html">' + t("legal.titre", "Mentions légales") +
     '</a> · <a href="confidentialite.html">' + t("confid.titreCourt", "Confidentialité") + "</a></p>");
 }
-
-// ===== OUTIL DE TEST : À SUPPRIMER AVANT LA MISE EN LIGNE =====
-const pied = document.querySelector("footer");
-if (pied !== null) {
-  const lienTest = document.createElement("a");
-  lienTest.href = "#";
-  lienTest.textContent = t("commun.test", "Réinitialiser l'application (test)");
-  lienTest.className = "modifier";
-  lienTest.addEventListener("click", function (evenement) {
-    evenement.preventDefault();
-    if (confirm(t("commun.testConfirmer", "Tout effacer et revenir à l'accueil ?"))) {
-      localStorage.clear();
-      location.href = "../index.html";
-    }
-  });
-  pied.appendChild(lienTest);
-}
-// ===== FIN DE L'OUTIL DE TEST =====
