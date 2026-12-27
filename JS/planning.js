@@ -222,6 +222,15 @@ function afficherPlanning() {
   if (semaineAffichee >= semaineActuelle && forme.etat !== "normal") {
     html += '<p class="adaptation">' + forme.texte + "</p>";
   }
+  if (profil.reprise === "course") {
+    const semaineReprise = semaineDeReprise(semaineAffichee, profil);
+    let etape = t("reprise.etape1", "tu alternes course et marche, avec de moins en moins de marche.");
+    if (semaineReprise >= REPRISE_CONTINU) etape = t("reprise.etape2", "tu cours en continu, un peu plus longtemps chaque semaine.");
+    if (semaineReprise >= REPRISE_RYTHME) etape = t("reprise.etape3", "le rythme revient, avec un premier fractionné souple.");
+    if (semaineReprise >= REPRISE_PHASE) etape = t("reprise.etape4", "tu suis les séances de la phase, sans VMA. Si ton kiné ou ton médecin est d'accord, réponds « Non » à la question sur la blessure pour passer aux séances complètes.");
+    html += '<p class="adaptation">' + t("reprise.semaine", "Reprise après blessure, semaine {n} : {etape}", { n: semaineReprise + 1, etape: etape }) +
+      " " + t("reprise.modifier", '<a href="questionnaire.html">Modifier mon profil</a>') + "</p>";
+  }
   const joursIntenses = {};
   let doublon = null;
   for (let i = 0; i < seances.length; i++) {

@@ -354,8 +354,16 @@ function consigneFinisher(travail, allegee) {
   }[travail];
 }
 
+// La reprise après blessure, semaine par semaine : [minutes de course, blocs] avec 1 minute de marche entre les blocs,
+// puis à partir de la 7e semaine [minutes en continu, accélérations]. Une semaine sur 4 est plus légère.
+const reprises = [
+  [2, 8], [3, 7], [5, 5], [4, 5],
+  [8, 3], [10, 3], [25, 0], [20, 0],
+  [30, 0], [35, 0], [40, 4], [30, 4]
+];
+
 // À quoi sert la séance, dans la phase en cours
-function objectifSeance(type, travail, allegee) {
+function objectifSeance(type, travail, allegee, exigeant) {
   if (type === "Test d'allure" || type === "Récupération active") return "";
   if (allegee) return t("cycle.allegee", "semaine allégée. Tu en fais un peu moins pour récupérer et repartir plus haut la semaine prochaine.");
   let famille = "hyrox";
@@ -363,8 +371,8 @@ function objectifSeance(type, travail, allegee) {
   if (type === "Renforcement" || partiesMuscu[type] !== undefined) famille = "muscu";
   return {
     course: {
-      base: t("cycle.courseBase", "construire ton endurance et une foulée solide, avant de chercher la vitesse."),
-      construction: t("cycle.courseConstruction", "tenir un effort soutenu de plus en plus longtemps."),
+      base: exigeant ? t("cycle.courseBaseVma", "faire monter ta VMA, et construire l'endurance qui va avec.") : t("cycle.courseBase", "construire ton endurance et une foulée solide, avant de chercher la vitesse."),
+      construction: exigeant ? t("cycle.courseConstructionSeuil", "relever ton seuil et continuer la VMA, pour courir vite plus longtemps.") : t("cycle.courseConstruction", "tenir un effort soutenu de plus en plus longtemps."),
       intensite: t("cycle.courseIntensite", "installer ton allure de course, celle que tu tiendras entre les stations."),
       affutage: t("cycle.courseAffutage", "garder du rythme sans te fatiguer avant le jour J.")
     },
@@ -429,6 +437,92 @@ const fractionnes = {
     { zone: "vite", fois: 4, effort: 120, recup: 120 },
     { zone: "vite", fois: 4, effort: 60, recup: 120 }
   ]
+};
+
+// Dès le niveau Confirmé : VMA en base, seuil et VMA longue en construction, allure Hyrox en intensité.
+// efforts : la plus longue durée qui tient dans le temps disponible · serie : répétitions par série · pause : entre les séries
+const fractionnesExigeants = {
+  base: [
+    { nom: "vmaCourte", zone: "vma", fois: 16, efforts: [30], recup: 30, serie: 8, pause: 180, minimum: 8 },
+    { nom: "cotes", zone: "vma", fois: 10, efforts: [45], recup: 75, cote: true },
+    { nom: "vmaCourte", zone: "vma", fois: 12, efforts: [60], recup: 60, minimum: 8 },
+    { nom: "vmaCourte", zone: "vma", fois: 10, efforts: [30], recup: 30, minimum: 8 }
+  ],
+  construction: [
+    { nom: "seuil", zone: "seuil", fois: 3, efforts: [480, 360, 300, 240], recup: 120, minimum: 3 },
+    { nom: "vmaLongue", zone: "vite", fois: 6, efforts: [180], recup: 120 },
+    { nom: "seuil", zone: "seuil", fois: 2, efforts: [900, 720, 480], recup: 120, minimum: 2 },
+    { nom: "vmaCourte", zone: "vma", fois: 8, efforts: [60], recup: 60, minimum: 6 }
+  ],
+  construction2: [
+    { nom: "seuil", zone: "seuil", fois: 4, efforts: [480, 300, 240], recup: 90, minimum: 3 },
+    { nom: "vmaLongue", zone: "vite", fois: 5, efforts: [240, 180], recup: 150, minimum: 3 },
+    { nom: "seuil", zone: "seuil", fois: 2, efforts: [1200, 900, 720, 480], recup: 90, minimum: 2 },
+    { nom: "vmaCourte", zone: "vma", fois: 12, efforts: [30], recup: 30, minimum: 8 }
+  ],
+  intensite: [
+    { nom: "hyrox", zone: "hyrox", fois: 6, distances: [1000, 800], recup: 90 },
+    { nom: "vmaCourte", zone: "vma", fois: 20, efforts: [30], recup: 30, serie: 10, pause: 180, minimum: 8 },
+    { nom: "hyrox", zone: "hyrox", fois: 3, distances: [2000, 1500, 1200, 1000], recup: 120, minimum: 2 },
+    { nom: "hyrox", zone: "hyrox", fois: 4, distances: [500, 400], recup: 60 }
+  ],
+  intensite2: [
+    { nom: "hyrox", zone: "hyrox", fois: 7, distances: [1000, 600], recup: 60 },
+    { nom: "vmaLongue", zone: "vite", fois: 5, efforts: [180], recup: 120 },
+    { nom: "hyrox", zone: "hyrox", fois: 8, distances: [1000, 800], recup: 45 },
+    { nom: "hyrox", zone: "hyrox", fois: 4, distances: [500, 400], recup: 60 }
+  ],
+  affutage: [
+    { nom: "vmaCourte", zone: "vma", fois: 6, efforts: [60], recup: 90 },
+    { nom: "vmaCourte", zone: "vma", fois: 6, efforts: [30], recup: 60 }
+  ]
+};
+const nomsFractionnes = {
+  vmaCourte: t("fractionne.vmaCourte", "VMA courte"),
+  vmaLongue: t("fractionne.vmaLongue", "VMA longue"),
+  cotes: t("fractionne.cotes", "Côtes"),
+  seuil: t("fractionne.nomSeuil", "Seuil"),
+  hyrox: t("fractionne.nomHyrox", "Allure Hyrox")
+};
+// À quoi doit ressembler l'effort
+const consignesFractionnes = {
+  vmaCourte: t("fractionne.consigneVmaCourte", "Cours à ta VMA : tu ne peux plus parler, et les dernières répétitions doivent être vraiment dures. Garde la même vitesse de la première à la dernière."),
+  vmaLongue: t("fractionne.consigneVmaLongue", "Un peu en dessous de ta VMA : très essoufflé dès la 2e minute. C'est la séance qui fait le plus monter ton moteur, ne pars pas trop vite."),
+  seuil: t("fractionne.consigneSeuil", "Le seuil, c'est l'allure que tu tiendrais environ une heure en course : c'est dur mais régulier, et tu ne peux dire que quelques mots."),
+  hyrox: t("fractionne.consigneHyrox", "C'est ton rythme du jour J : apprends à le tenir sans ralentir, même quand les jambes deviennent lourdes.")
+};
+
+// Dès le niveau Confirmé, des exercices en plus quand la séance dure 1 h 30 ou plus
+// (laissés de côté si l'exercice sollicite une zone à ménager)
+const supplementsMuscu = {
+  jambes: {
+    avec: [[t("supplement.1", "Presse à cuisses, pieds hauts"), 3, "12", "squat"], [t("supplement.2", "Adducteurs à la machine"), 3, "15"]],
+    sans: [[t("muscu.18", "Pont fessier sur une jambe"), 3, t("muscu.17", "12 par jambe")], [t("seances.16", "Chaise contre un mur"), 3, t("muscu.45", "45 secondes"), "squat"]]
+  },
+  post: {
+    avec: [[t("supplement.3", "Kettlebell swings"), 3, "15", "rdl"], [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]],
+    sans: [[t("supplement.4", "Gainage sur le côté"), 3, t("supplement.5", "30 secondes par côté")], [t("supplement.6", "Bird dog, à quatre pattes"), 3, t("supplement.7", "10 par côté")]]
+  },
+  push: {
+    avec: [[t("supplement.8", "Dips"), 3, "10", "dips"], [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]],
+    sans: [[t("supplement.9", "Pompes mains surélevées, lentes"), 3, "12", "pompes"], [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]]
+  },
+  pull: {
+    avec: [[t("supplement.10", "Pull-over à la poulie"), 3, "12", "lateral"], [t("supplement.4", "Gainage sur le côté"), 3, t("supplement.5", "30 secondes par côté")]],
+    sans: [[t("supplement.4", "Gainage sur le côté"), 3, t("supplement.5", "30 secondes par côté")], [t("supplement.6", "Bird dog, à quatre pattes"), 3, t("supplement.7", "10 par côté")]]
+  },
+  haut: {
+    avec: [[t("supplement.11", "Développé incliné avec haltères"), 3, "12", "incline"], [t("muscu.39", "Face pull"), 3, "15"]],
+    sans: [[t("muscu.42", "Rowing avec un sac à dos lesté"), 3, "12", "rowing"], [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]]
+  },
+  bas: {
+    avec: [[t("muscu.13", "Hip thrust"), 3, "10"], [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]],
+    sans: [[t("seances.16", "Chaise contre un mur"), 3, t("muscu.45", "45 secondes"), "squat"], [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]]
+  },
+  corps: {
+    avec: [[t("muscu.3", "Fentes marchées avec haltères"), 3, t("muscu.2", "10 par jambe"), "fentes"], [t("muscu.48", "Tirage vertical"), 3, "10"]],
+    sans: [[t("muscu.9", "Fentes marchées"), 3, t("muscu.8", "15 par jambe"), "fentes"], [t("muscu.23", "Superman"), 3, "15", "superman"]]
+  }
 };
 
 // L'endurance, semaine par semaine : la forme de la séance et la part du temps maximum de la phase
@@ -499,6 +593,8 @@ function calculerAllures(profil, phase) {
   return {
     enduranceMin: allures.enduranceMin,
     enduranceMax: allures.enduranceMax,
+    vma: allures.vma,
+    vmaBase: allures.vmaBase,
     vite: allures.vite,
     seuil: allures.seuil,
     hyrox: hyrox * ajustementAllure("hyrox"),
@@ -528,6 +624,13 @@ function preparerSeance(type, options) {
   const deuxiemeCycle = options.phase === "libre" ? Math.floor(position.rang / 8) % 2 === 1 : Math.floor(position.rang / 4) % 2 === 1;
   const niveauChoisi = options.niveau;
   const profil = options.profil;
+  // Dès le niveau Confirmé : VMA, seuil et endurance fondamentale, et des séances qui remplissent le temps choisi
+  const exigeant = profilExigeant(profil, niveauChoisi);
+  const seanceLongue = exigeant && profil.duree >= 90;
+  // En salle, la reprise de la course ne raccourcit pas les séances
+  const salleLongue = profilExperimente(niveauChoisi) && profil.duree >= 90;
+  // La reprise après blessure : le nombre de semaines déjà passées, ou null
+  const semaineReprise = semaineDeReprise(options.numeroSemaine, profil);
   const dureeMax = profil.duree;   // le temps disponible pour une séance, en minutes
   let minutesEstimees = 0;
   // Adaptive : la famille de ma division (assis, membre inférieur…) et la distance d'un segment de course
@@ -553,7 +656,11 @@ function preparerSeance(type, options) {
     // Le temps maximum de la phase, sans jamais dépasser le temps disponible (échauffement et retour au calme compris).
     // Chaque semaine en prend une part : la progression se voit même avec des séances courtes.
     const minutes = { base: 35, construction: 45, intensite: 50, affutage: 25 };
-    const plafond = Math.min(dose(minutes[phase], niveauChoisi, 20), dureeMax - 15);
+    let plafond = Math.min(dose(minutes[phase], niveauChoisi, 20), dureeMax - 15);
+    if (seanceLongue) {
+      // 1 h 30 ou plus : de vraies sorties d'endurance fondamentale
+      plafond = Math.min(dose({ base: 65, construction: 75, intensite: 70, affutage: 40 }[phase], niveauChoisi, 20), dureeMax - 15);
+    }
     // La 2e course d'endurance de la semaine prend la forme de la semaine suivante, en plus court
     const formes = endurances[travail];
     let forme = formes[(semaine + occurrence) % formes.length][0];
@@ -564,12 +671,31 @@ function preparerSeance(type, options) {
     minutesEstimees = duree + 15;
     // La course sur jambes fatiguées ajoute des fentes : pas en fauteuil, en Adaptive ou avec une zone à ménager
     if (forme === "fatigue" && (famille !== null || (profil.zones || []).length > 0)) forme = "blocs";
-    if (profil.reprise === "course") {
-      // Reprise : on alterne course et marche, avec des blocs de course un peu plus longs à chaque phase
-      const minutesCourse = { base: 2, construction: 3, intensite: 4, affutage: 3 }[travail];
-      const blocs = Math.max(3, Math.min(10, Math.floor(duree / (minutesCourse + 1))));
-      resume = t("seances.repriseResume2", "{n} × ({m} min course + 1 min marche)", { n: blocs, m: minutesCourse });
-      corps.push(t("seances.repriseDetail2", "{n} fois : {m} minutes de course très facile, puis 1 minute de marche.", { n: blocs, m: minutesCourse }));
+    // Le rythme revient doucement : pas encore de côtes, de blocs ni de jambes fatiguées
+    if (semaineReprise !== null && semaineReprise < REPRISE_PHASE && forme !== "simple") forme = "accelerations";
+    if (semaineReprise !== null && semaineReprise < REPRISE_RYTHME) {
+      const etape = reprises[semaineReprise];
+      // La 2e course de la semaine et l'affûtage : la même étape, en plus court
+      const reduction = Math.pow(0.8, occurrence) * (phase === "affutage" ? 0.7 : 1);
+      if (semaineReprise < REPRISE_CONTINU) {
+        const blocs = Math.max(2, Math.min(Math.round(etape[1] * reduction), Math.floor((dureeMax - 15) / (etape[0] + 1))));
+        minutesEstimees = 15 + blocs * (etape[0] + 1);
+        resume = t("seances.repriseResume2", "{n} × ({m} min course + 1 min marche)", { n: blocs, m: etape[0] });
+        corps.push(t("reprise.blocs", "{n} fois : {m} minutes de course en endurance fondamentale, puis 1 minute de marche.", { n: blocs, m: etape[0] }));
+      } else {
+        const minutesContinu = Math.min(Math.round(etape[0] * reduction), dureeMax - 15);
+        minutesEstimees = 15 + minutesContinu;
+        // Pas assez de temps pour courir plus longtemps : on progresse avec quelques accélérations de plus
+        const minutesManquantes = Math.max(0, etape[0] - (dureeMax - 15));
+        const accelerations = Math.min(6, etape[1] + Math.round(minutesManquantes / 2.5));
+        resume = t("reprise.continuResume", "EF · {n} min sans marcher", { n: minutesContinu });
+        corps.push(t("reprise.continu", "{n} minutes de course en continu, en endurance fondamentale : tu dois pouvoir parler en courant.", { n: minutesContinu }));
+        if (accelerations > 0) {
+          resume += t("reprise.accelerationsResume", " + {n} accélérations", { n: accelerations });
+          corps.push(t("reprise.accelerations", "À la fin : {n} accélérations de 15 secondes, souples et progressives, avec 1 minute de trot entre chaque.", { n: accelerations }));
+        }
+      }
+      corps.push(t("reprise.regle", "Passe à la semaine suivante seulement si tu n'as pas eu mal pendant la séance, ni le lendemain. Sinon, refais celle d'avant."));
       corps.push(t("seances.29", "Tu reprends après une blessure : suis l'avis de ton kiné ou de ton médecin, et arrête-toi si la douleur revient."));
     } else {
       const noms = {
@@ -582,6 +708,13 @@ function preparerSeance(type, options) {
         fatigue: t("endurance.fatigue", "{n} min sur jambes fatiguées", { n: duree })
       };
       resume = noms[forme];
+      if (exigeant) {
+        if (forme === "simple") noms.simple = t("endurance.continu", "{n} min en continu", { n: duree });
+        resume = t("endurance.ef", "EF · {nom}", { nom: noms[forme] });
+        echauffement = t("endurance.echauffementEF", "Les 10 premières minutes en trottinant, très lentement, puis monte à ton allure.");
+        retour = t("endurance.retourEF", "5 minutes de trot très lent, puis quelques étirements doux.");
+        corps.push(t("endurance.pourquoiEF", "C'est ton endurance fondamentale (EF) : elle développe le moteur sans te fatiguer, pour pouvoir tout donner sur la VMA et le seuil. Si tu vas trop vite ici, tu le paies là-bas."));
+      }
       corps.push(assis
         ? t("adaptive.propulsionDetail", "{n} minutes de propulsion en fauteuil, en aisance respiratoire : tu dois pouvoir parler en poussant.", { n: duree })
         : t("seances.footingDetail", "{n} minutes de footing en aisance respiratoire : tu dois pouvoir parler en courant.", { n: duree }));
@@ -604,8 +737,8 @@ function preparerSeance(type, options) {
         corps.push(t("endurance.progressifDetail", "Commence dans le bas de ton allure facile et accélère un peu tous les tiers. Tu finis plus vite, mais tu peux encore dire une phrase."));
       }
       if (forme === "blocs") {
-        const minutesBloc = (travail === "intensite" ? 5 : 4) + (deuxiemeCycle ? 1 : 0);
-        const nombreBlocs = Math.max(2, Math.min(4, Math.floor((duree - 8) / (minutesBloc + 3))));
+        const minutesBloc = (travail === "intensite" ? 5 : 4) + (deuxiemeCycle ? 1 : 0) + (seanceLongue ? 3 : 0);
+        const nombreBlocs = Math.max(2, Math.min(seanceLongue ? 5 : 4, Math.floor((duree - 8) / (minutesBloc + 3))));
         corps.push(t("endurance.blocsDetail", "Au milieu : {n} blocs de {m} minutes à ton allure de course Hyrox, avec 3 minutes faciles entre les blocs.", { n: nombreBlocs, m: minutesBloc }) +
           (allures !== null ? " " + t("endurance.blocsAllure", "Vise {allure} par km sur ces blocs.", { allure: formaterAllure(allures.hyrox) }) : ""));
       }
@@ -620,15 +753,25 @@ function preparerSeance(type, options) {
   }
 
   if (type === "Course fractionnée") {
-    const grille = fractionnes[deuxiemeCycle && fractionnes[travail + "2"] !== undefined ? travail + "2" : travail];
+    const tableau = exigeant ? fractionnesExigeants : fractionnes;
+    // Reprise : le rythme revient par le fractionné court de la base, avant les séances de la phase
+    const retourDuRythme = semaineReprise !== null && semaineReprise < REPRISE_PHASE;
+    const grille = retourDuRythme ? fractionnes.base : tableau[deuxiemeCycle && tableau[travail + "2"] !== undefined ? travail + "2" : travail];
     // Le 2e fractionné de la semaine prend le format de la semaine suivante
     let choix = Object.assign({}, grille[(semaine + occurrence) % grille.length]);
+    if (retourDuRythme) choix = { zone: "vite", fois: [5, 6, 8, 6][semaineReprise - REPRISE_RYTHME], effort: [30, 45, 60, 45][semaineReprise - REPRISE_RYTHME], recup: 90 };
     // Pas de côtes en fauteuil, en Adaptive, ou avec les genoux ou les chevilles à ménager : la même chose à plat
     if (choix.cote && (famille !== null || (profil.zones || []).some(function (zone) { return zone === "genoux" || zone === "chevilles"; }))) {
-      choix = { zone: "vite", fois: 6, effort: 90, recup: 90 };
+      choix = exigeant ? { nom: "vmaCourte", zone: "vma", fois: 14, efforts: [45], recup: 45, minimum: 8 } : { zone: "vite", fois: 6, effort: 90, recup: 90 };
     }
-    const allureCible = allures === null ? null : { vite: allures.vite, seuil: allures.seuil, hyrox: allures.hyrox }[choix.zone];
-    const tempsDisponible = dureeMax - 25;   // sans l'échauffement ni le retour au calme
+    // Les 4 premières semaines avec les séances de la phase : 60 %, puis 80 % des répétitions
+    if (semaineReprise !== null && semaineReprise >= REPRISE_PHASE && semaineReprise < REPRISE_PHASE + 4) {
+      choix.fois = Math.max(2, Math.round(choix.fois * (semaineReprise < REPRISE_PHASE + 2 ? 0.6 : 0.8)));
+    }
+    const allureCible = allures === null ? null : { vma: allures.vma, vite: allures.vite, seuil: allures.seuil, hyrox: allures.hyrox }[choix.zone];
+    // Sans l'échauffement ni le retour au calme (plus longs quand la séance dure 1 h 30 ou plus)
+    let minutesAutour = seanceLongue ? 40 : 25;
+    const tempsDisponible = dureeMax - minutesAutour;
     const minimum = choix.minimum || (choix.effort >= 240 ? 2 : 3);
     let distance = null;
     let minutesParRepetition;
@@ -644,20 +787,56 @@ function preparerSeance(type, options) {
       distance = metres % 1000 === 0 ? metres / 1000 + " km" : metres + " m";
       minutesParRepetition = minutesPour(metres);
     } else {
+      if (choix.efforts !== undefined) {
+        // Le plus long effort qui permet de faire assez de répétitions dans le temps disponible
+        choix.effort = choix.efforts.find(function (e) { return (e + choix.recup) / 60 * minimum <= tempsDisponible; }) || choix.efforts[choix.efforts.length - 1];
+      }
       minutesParRepetition = (choix.effort + choix.recup) / 60;
     }
-    const repetitionsMax = Math.floor(tempsDisponible / minutesParRepetition);
-    const repetitions = Math.max(minimum, Math.min(dose(choix.fois, niveauChoisi, minimum), repetitionsMax));
-    minutesEstimees = 25 + Math.round(repetitions * minutesParRepetition);
+    // Entre deux séries, la récupération est plus longue
+    const minutesPause = choix.serie !== undefined ? (choix.pause - choix.recup) / 60 : 0;
+    const repetitionsMax = Math.floor((tempsDisponible - minutesPause) / minutesParRepetition);
+    // Les très longs blocs au seuil n'augmentent pas avec le niveau : c'est déjà beaucoup
+    const foisVoulues = choix.effort >= 720 ? choix.fois : dose(choix.fois, niveauChoisi, minimum);
+    let repetitions = Math.max(minimum, Math.min(foisVoulues, repetitionsMax));
+    let parSerie = 0;
+    if (choix.serie !== undefined) {
+      // Toujours 2 séries égales
+      parSerie = Math.floor(repetitions / 2);
+      repetitions = parSerie * 2;
+    }
+    // Séance de 1 h 30 ou plus : un retour au calme plus long, en endurance fondamentale
+    const minutesCorps = Math.round(repetitions * minutesParRepetition + minutesPause);
+    let minutesRetour = 10;
+    if (seanceLongue && !allegee && travail !== "affutage") {
+      minutesRetour += Math.min(15, Math.max(0, dureeMax - 5 - minutesAutour - minutesCorps));
+      minutesAutour += minutesRetour - 10;
+    }
+    minutesEstimees = minutesAutour + minutesCorps;
+    if (exigeant) {
+      echauffement = seanceLongue
+        ? t("fractionne.echauffementLong", "20 minutes en endurance fondamentale, puis des gammes (montées de genoux, talons-fesses) et 4 accélérations de 80 m. Arrive avec des jambes prêtes à aller vite.")
+        : t("fractionne.echauffement", "10 minutes en endurance fondamentale, quelques gammes (montées de genoux, talons-fesses) et 3 accélérations de 80 m.");
+      retour = seanceLongue ? t("fractionne.retourLong", "{n} minutes en endurance fondamentale, puis quelques étirements doux.", { n: minutesRetour })
+        : t("fractionne.retour", "5 minutes de trot très lent, puis quelques étirements doux.");
+    }
 
     const effort = distance !== null ? distance : dureeCourte(choix.effort);
     const intensite = choix.cote ? t("fractionne.cote", "en côte")
-      : { vite: t("fractionne.vite", "vite"), seuil: t("fractionne.seuil", "à allure soutenue"), hyrox: t("fractionne.hyrox", "à allure course") }[choix.zone];
-    resume = repetitions + " × " + effort + " " + intensite;
+      : { vma: t("fractionne.vma", "à VMA"), vite: t("fractionne.vite", "vite"), seuil: t("fractionne.seuil", "à allure soutenue"), hyrox: t("fractionne.hyrox", "à allure course") }[choix.zone];
+    const combien = parSerie > 0 ? "2 × " + parSerie : repetitions;
+    resume = choix.nom !== undefined
+      ? t("fractionne.resume", "{nom} : {n} × {effort}", { nom: nomsFractionnes[choix.nom], n: combien, effort: effort })
+      : repetitions + " × " + effort + " " + intensite;
     // Le minuteur : la durée des efforts et des récupérations, en secondes (null = effort à la distance)
-    intervalles = { repetitions: repetitions, effort: distance !== null ? null : choix.effort, recup: choix.recup, distance: distance || segment };
+    intervalles = { repetitions: repetitions, effort: distance !== null ? null : choix.effort, recup: choix.recup, distance: distance || segment, serie: parSerie, pause: choix.pause };
     const valeurs = { n: repetitions, effort: effort, intensite: intensite, recup: dureeCourte(choix.recup) };
-    if (choix.cote) {
+    if (choix.cote && exigeant) {
+      corps.push(t("fractionne.coteDetailVma", "{n} fois : {effort} en côte, à fond mais en gardant une belle foulée, puis {recup} pour redescendre en trottinant.", valeurs));
+      corps.push(t("fractionne.coteConseilVma", "Une pente de 5 à 8 % (aussi sur tapis). C'est de la VMA et de la force en même temps : tes jambes en auront besoin pour les sleds et les fentes. Fie-toi à ton effort, pas à ton allure."));
+    } else if (parSerie > 0) {
+      corps.push(t("fractionne.detailSeries", "2 séries de {n} × ({effort} {intensite} + {recup} de trot lent), avec {pause} de trot entre les séries.", { n: parSerie, effort: effort, intensite: intensite, recup: dureeCourte(choix.recup), pause: dureeCourte(choix.pause) }));
+    } else if (choix.cote) {
       corps.push(t("fractionne.coteDetail", "{n} fois : {effort} en côte, d'un pas dynamique, puis {recup} pour redescendre en marchant ou en trottinant.", valeurs));
       corps.push(t("fractionne.coteConseil", "Une pente modérée suffit (4 à 6 %, aussi sur tapis). Fie-toi à ton effort, pas à ton allure : la côte renforce tes jambes pour les sleds et les fentes."));
     } else if (assis) {
@@ -665,13 +844,16 @@ function preparerSeance(type, options) {
     } else {
       corps.push(t("fractionne.detail", "{n} fois : {effort} {intensite}, puis {recup} de trot.", valeurs));
     }
+    if (consignesFractionnes[choix.nom] !== undefined) corps.push(consignesFractionnes[choix.nom]);
     if (allureCible !== null && !choix.cote) {
       resume += t("seances.aAllure", " à {allure}/km", { allure: formaterAllure(allureCible) });
       intervalles.allure = formaterAllure(allureCible);   // affichée dans le minuteur
       // Pour noter l'allure tenue à la fin : la zone et l'allure de base (avant ajustement par les séances)
       intervalles.zone = choix.zone;
-      intervalles.base = Math.round({ vite: allures.viteBase, seuil: allures.seuilBase, hyrox: allures.hyroxBase }[choix.zone]);
+      intervalles.base = Math.round({ vma: allures.vmaBase, vite: allures.viteBase, seuil: allures.seuilBase, hyrox: allures.hyroxBase }[choix.zone]);
       corps.push(t("seances.allureRapide", "Ton allure sur les parties rapides : {allure} par km.", { allure: formaterAllure(allureCible) }));
+    } else if (exigeant) {
+      // La consigne de la séance est déjà écrite au-dessus
     } else if (choix.zone === "seuil") {
       corps.push(t("fractionne.seuilConseil", "« Allure soutenue » veut dire un effort où tu ne peux dire que quelques mots, mais que tu pourrais tenir plus longtemps."));
     } else if (choix.zone === "vite" && !choix.cote) {
@@ -682,6 +864,9 @@ function preparerSeance(type, options) {
       corps.push(t("adaptive.sansReference", 'Pour voir tes allures de propulsion en chiffres, fais un test sur 1 km et note-le dans <a href="allures.html">Mes allures</a>.'));
     } else if (allures === null) {
       corps.push(t("allures.sansReference", 'Pour voir tes allures en chiffres, indique ton temps sur 5 km ou fais un test dans <a href="allures.html">Mes allures</a>.'));
+    }
+    if (semaineReprise !== null) {
+      corps.push(t("reprise.rythme", "Reste à l'aise : tu dois finir en pouvant faire 2 répétitions de plus. Si la douleur revient, arrête et refais une semaine en endurance."));
     }
     resume += t("fractionne.recup", ", récup {recup}", valeurs);
     conseilDuo = t("seances.41", "Partez ensemble sur chaque répétition, et récupérez ensemble.");
@@ -702,6 +887,14 @@ function preparerSeance(type, options) {
     echauffement = t("allures.testEchauffement", "15 minutes de footing lent, puis 3 accélérations progressives d'environ 100 m.");
     resume = t("allures.testResume", "{d} km chronométrés", { d: distanceTest });
     minutesEstimees = 25 + distanceTest * 6;
+    if (seanceLongue) {
+      // 1 h 30 ou plus : plus d'endurance fondamentale autour du test
+      minutesEstimees += 15;
+      echauffement = t("allures.testEchauffementLong", "20 minutes en endurance fondamentale, quelques gammes, puis 3 accélérations progressives d'environ 100 m.");
+      retour = t("fractionne.retourLong", "{n} minutes en endurance fondamentale, puis quelques étirements doux.", { n: 15 });
+    } else if (exigeant) {
+      retour = t("fractionne.retour", "5 minutes de trot très lent, puis quelques étirements doux.");
+    }
     corps.push(t("allures.testDetail", "{d} km le plus vite possible, à une allure régulière : pars un peu moins vite que tu ne le penses, puis accélère sur le dernier kilomètre.", { d: distanceTest }));
     corps.push(t("allures.testOu", "Sur une piste, sur un parcours plat que tu connais, ou sur un tapis incliné à 1 %."));
     corps.push(t("allures.testEnregistrer", 'Note ensuite ton temps dans <a href="allures.html">Mes allures</a> : toutes tes allures d\'entraînement se mettront à jour.'));
@@ -712,7 +905,7 @@ function preparerSeance(type, options) {
     echauffement = assis ? t("adaptive.echauffementTechnique", "10 minutes de propulsion légère, puis la mobilité des épaules et des poignets.")
       : t("seances.42", "10 minutes de footing léger (ou de rameur, ou de vélo), puis la mobilité des épaules et des hanches.");
     // Un tour des 8 stations prend environ 20 minutes
-    const tours = Math.max(1, Math.min(dose(2, niveauChoisi, 1), Math.floor((dureeMax - 20) / 20)));
+    const tours = Math.max(1, Math.min(dose(2, niveauChoisi, 1) + (salleLongue && !allegee && phase !== "affutage" ? 1 : 0), Math.floor((dureeMax - 20) / 20)));
     minutesEstimees = 20 + tours * 20;
     // Relais : seulement mes 2 stations, mais 3 fois plus de tours (un tour est beaucoup plus court)
     const toursRelais = tours * 3;
@@ -753,7 +946,7 @@ function preparerSeance(type, options) {
 
   if (type === "Renforcement") {
     // Une série des 5 exercices, repos compris, prend environ 12 minutes
-    const seriesVoulues = dose(3, niveauChoisi, 2) - (allegee || phase === "affutage" ? 1 : 0);
+    const seriesVoulues = dose(3, niveauChoisi, 2) + (salleLongue ? 1 : 0) - (allegee || phase === "affutage" ? 1 : 0);
     const seriesRenfo = Math.max(2, Math.min(seriesVoulues, Math.floor((dureeMax - 15) / 12)));
     minutesEstimees = 15 + seriesRenfo * 12;
     // Deux listes d'exercices : elles alternent d'un cycle à l'autre, et entre les 2 séances d'une même semaine
@@ -802,6 +995,13 @@ function preparerSeance(type, options) {
         e[0] = duMateriel[i][0];
         e[3] = duMateriel[i][1];
       });
+    }
+    // 1 h 30 ou plus : 2 exercices de plus, et une série de plus sur les gros
+    if (salleLongue) {
+      const sensibles = (profil.zones || []).map(function (zone) { return Object.keys(remplacementsZones[zone] || {}); }).flat();
+      const supplements = supplementsMuscu[partie][options.sansMateriel ? "sans" : "avec"];
+      exercicesDuJour.forEach(function (e, i) { if (i < 2) e[1]++; });
+      exercicesDuJour = exercicesDuJour.concat(supplements.filter(function (e) { return !sensibles.includes(e[3]); }).map(function (e) { return e.slice(); }));
     }
     // Les répétitions suivent la phase et la semaine
     exercicesDuJour.forEach(function (e, i) {
@@ -875,7 +1075,7 @@ function preparerSeance(type, options) {
     const distanceTour = valeursDivision !== null ? segment : toursCourts ? "500 m" : "1 km";
     // Un tour (1 km + 1 station) prend environ 10 minutes, 7 avec 500 m
     const minutesParTour = toursCourts ? 7 : 10;
-    const toursVoulus = dose(toursParPhase[phase], niveauChoisi, 2) + (toursCourts ? 2 : 0) + (semaine === 2 && deuxiemeCycle ? 1 : 0) - (allegee ? 1 : 0);
+    const toursVoulus = dose(toursParPhase[phase], niveauChoisi, 2) + (toursCourts ? 2 : 0) + (semaine === 2 && deuxiemeCycle ? 1 : 0) + (seanceLongue && !allegee && phase !== "affutage" ? 2 : 0) + (seanceLongue && allegee ? 1 : 0) - (allegee ? 1 : 0);
     const tours = Math.max(2, Math.min(toursVoulus, 8, Math.floor((dureeMax - 20) / minutesParTour)));
     minutesEstimees = 20 + tours * minutesParTour;
     resume = tours + " × (" + distanceTour + " + 1 station)";
@@ -887,7 +1087,7 @@ function preparerSeance(type, options) {
     }
     if (allures !== null && assis) {
       corps.push(t("adaptive.allureHyrox", "Vise ton allure de propulsion Hyrox : {allure} par km, même avec les bras fatigués par les stations.", { allure: formaterAllure(allures.hyrox) }));
-    } else if (allures !== null && profil.reprise !== "course") {
+    } else if (allures !== null && (semaineReprise === null || semaineReprise >= REPRISE_PHASE)) {
       corps.push(t("seances.allureHyrox", "Vise ton allure de course Hyrox : {allure} par km, même avec les jambes lourdes.", { allure: formaterAllure(allures.hyrox) }));
     }
     // Les stations faibles d'abord, puis les autres, qui changent chaque semaine
@@ -955,7 +1155,7 @@ function preparerSeance(type, options) {
     corps.push(t("seances.65", "Garde un rythme que tu peux tenir jusqu'au bout : le but est de bien gérer ton effort."));
     if (allures !== null && assis) {
       corps.push(t("adaptive.repere", "Repère : environ {allure} par km sur les segments de propulsion.", { allure: formaterAllure(allures.hyrox) }));
-    } else if (allures !== null && profil.reprise !== "course") {
+    } else if (allures !== null && (semaineReprise === null || semaineReprise >= REPRISE_PHASE)) {
       corps.push(t("seances.repere", "Repère : environ {allure} par km sur les parties de course.", { allure: formaterAllure(allures.hyrox) }));
     }
     if (options.sansMateriel) {
@@ -989,8 +1189,10 @@ function preparerSeance(type, options) {
   }
 
   // Reprise après blessure : la course des enchaînements et des simulations est allégée
-  if (profil.reprise === "course" && (type === "Enchaînement Hyrox" || type === "Simulation")) {
-    corps.push(t("seances.74", "Tu reprends la course : remplace chaque 1 km par 500 m de footing très facile ou de la marche rapide, selon l'avis de ton kiné ou de ton médecin."));
+  if (semaineReprise !== null && semaineReprise < REPRISE_PHASE && (type === "Enchaînement Hyrox" || type === "Simulation")) {
+    corps.push(semaineReprise < REPRISE_CONTINU
+      ? t("seances.74", "Tu reprends la course : remplace chaque 1 km par 500 m de footing très facile ou de la marche rapide, selon l'avis de ton kiné ou de ton médecin.")
+      : t("reprise.enchainement", "Tu reprends la course : fais les parties de course en endurance fondamentale, sans chercher ton allure Hyrox."));
   }
 
   // Zone à ménager : un conseil adapté au type de séance
@@ -1047,9 +1249,17 @@ function preparerSeance(type, options) {
     }
   }
 
+  // Pendant la reprise, le but des courses suit les étapes de la reprise, pas la phase
+  let objectif = objectifSeance(type, travail, allegee, exigeant);
+  if (semaineReprise !== null && semaineReprise < REPRISE_PHASE && (type === "Course d'endurance" || type === "Course fractionnée")) {
+    objectif = t("reprise.but1", "réhabituer ton corps aux impacts, avec un peu plus de course à chaque étape.");
+    if (semaineReprise >= REPRISE_CONTINU) objectif = t("reprise.but2", "courir en continu, de plus en plus longtemps.");
+    if (semaineReprise >= REPRISE_RYTHME) objectif = t("reprise.but3", "retrouver du rythme, sans aller à fond.");
+  }
+
   // La durée estimée, ajoutée au résumé
   resume += " · ≈ " + minutesEstimees + " min";
-  return { resume: resume, echauffement: echauffement, corps: corps, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive, intervalles: intervalles, objectif: objectifSeance(type, travail, allegee) };
+  return { resume: resume, echauffement: echauffement, corps: corps, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive, intervalles: intervalles, objectif: objectif };
 }
 
 // Une ligne courte pour la liste : "6 × 1 min vite"
@@ -1075,6 +1285,7 @@ function contenuSeance(type, options) {
     const i = seance.intervalles;
     let adresse = "minuteur.html?rep=" + i.repetitions + "&effort=" + (i.effort === null ? 0 : i.effort) + "&recup=" + i.recup;
     if (i.effort === null) adresse += "&distance=" + encodeURIComponent(i.distance);
+    if (i.serie > 0) adresse += "&serie=" + i.serie + "&pause=" + i.pause;
     if (i.allure !== undefined) adresse += "&allure=" + encodeURIComponent(i.allure) + "&zone=" + i.zone + "&base=" + i.base;
     html += '<a class="bouton secondaire" href="' + adresse + '">' + t("minuteur.lancer", "Lancer le minuteur") + "</a>";
   }

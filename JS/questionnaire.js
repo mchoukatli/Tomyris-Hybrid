@@ -90,6 +90,12 @@ bouton.addEventListener("click", function() {
         profil[nom] = nom === "duree" ? Number(reponse.value) : reponse.value;
     }
 
+    // La reprise après blessure avance semaine par semaine : on garde sa date de début si elle est déjà en cours
+    if (profil.reprise === "course") {
+        const dejaEnReprise = profilEnregistre !== null && profilEnregistre.reprise === "course";
+        profil.repriseDepuis = dejaEnReprise ? (profilEnregistre.repriseDepuis || null) : new Date().toLocaleDateString("sv-SE");
+    }
+
     // L'objectif, le nombre de courses par semaine et le finisher
     const objectif = document.querySelector('input[name="objectif"]:checked');
     const courses = document.querySelector('input[name="courses"]:checked');

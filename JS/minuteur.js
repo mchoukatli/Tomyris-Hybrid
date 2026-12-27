@@ -7,10 +7,13 @@ const parametres = new URLSearchParams(location.search);
 const repetitions = Number(parametres.get("rep")) || 5;
 const dureeEffort = Number(parametres.get("effort")) || 0;
 const dureeRecup = Number(parametres.get("recup")) || 90;
+// Les séries : par exemple 2 × 8 répétitions, avec une récupération plus longue entre les deux
+const parSerie = Number(parametres.get("serie")) || 0;
+const dureePause = Number(parametres.get("pause")) || dureeRecup;
 const distanceEffort = parametres.get("distance") || "1 km";
 const allureCible = parametres.get("allure");   // par exemple "4:52" (par km), ou null
 const tempsReps = [];                              // efforts à la distance : le temps de chaque répétition
-const zoneAllure = parametres.get("zone");          // "vite", "seuil" ou "hyrox" : pour noter l'allure tenue à la fin
+const zoneAllure = parametres.get("zone");          // "vma", "vite", "seuil" ou "hyrox" : pour noter l'allure tenue à la fin
 const allureBase = Number(parametres.get("base")) || null;
 
 // 1. La liste des phases : 5 secondes pour se préparer, puis effort et récupération
@@ -19,7 +22,7 @@ const phases = [{ type: "depart", duree: 5, numero: 0 }];
 for (let n = 1; n <= repetitions; n++) {
   phases.push({ type: "effort", duree: dureeEffort, numero: n });
   if (n < repetitions) {
-    phases.push({ type: "recup", duree: dureeRecup, numero: n });
+    phases.push({ type: "recup", duree: parSerie > 0 && n % parSerie === 0 ? dureePause : dureeRecup, numero: n });
   }
 }
 
@@ -59,6 +62,9 @@ function nomPhase(phase) {
 zoneRepetition.textContent = dureeEffort > 0
   ? t("minuteur.resume", "{n} × {effort} rapide · récupération {recup}", { n: repetitions, effort: formaterMinuteur(dureeEffort), recup: formaterMinuteur(dureeRecup) })
   : t("minuteur.resumeDistance", "{n} × {d} · récupération {recup}", { n: repetitions, d: distanceEffort, recup: formaterMinuteur(dureeRecup) });
+if (parSerie > 0) {
+  zoneRepetition.textContent += " · " + t("minuteur.series", "{pause} entre les séries de {n}", { n: parSerie, pause: formaterMinuteur(dureePause) });
+}
 zoneTemps.textContent = dureeEffort > 0 ? formaterMinuteur(dureeEffort) : "–";
 if (allureCible !== null) {
   zoneCible.textContent = t("minuteur.cible", "Allure cible : {allure} par km", { allure: allureCible });
@@ -255,7 +261,7 @@ function distanceEnKm(texte) {
 
 function afficherBilan() {
   const cible = lireAllure(allureCible);
-  if (cible === null || allureBase === null || !["vite", "seuil", "hyrox"].includes(zoneAllure)) return;
+  if (cible === null || allureBase === null || !["vma", "vite", "seuil", "hyrox"].includes(zoneAllure)) return;
 
   // Effort à la distance : l'allure se calcule toute seule avec le temps de chaque répétition
   const km = distanceEnKm(distanceEffort);

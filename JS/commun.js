@@ -29,6 +29,8 @@ function lireProfil() {
     duree: profil.duree || 60,
     type: profil.type || "equilibre",
     reprise: profil.reprise || "non",
+    // Le jour où « Oui, je reprends la course » a été choisi ("2026-12-27"), ou null (ancienne version) : la reprise compte alors depuis le début du planning
+    repriseDepuis: profil.repriseDepuis || null,
     // L'objectif : "performance" (le meilleur chrono), "mixte" (Hyrox et physique) ou "physique" (le physique d'abord)
     objectif: profil.objectif || "performance",
     // Le nombre de séances de course par semaine choisi, ou null pour laisser l'appli choisir
@@ -273,8 +275,8 @@ function mesAllures(profil) {
   // Les écarts entre les zones. En fauteuil (estimations à faire valider par des coachs Adaptive) :
   // le test de 1 km est plus court qu'un 5 km, donc les zones sont un peu plus lentes par rapport à lui
   const k = enFauteuil()
-    ? { enduranceMin: 1.25, enduranceMax: 1.40, vite: 0.97, seuil: 1.05, hyrox: 1.12 }
-    : { enduranceMin: 1.25, enduranceMax: 1.35, vite: 0.97, seuil: 1.05, hyrox: 1.15 };
+    ? { enduranceMin: 1.25, enduranceMax: 1.40, vma: 0.93, vite: 0.97, seuil: 1.05, hyrox: 1.12 }
+    : { enduranceMin: 1.25, enduranceMax: 1.35, vma: 0.93, vite: 0.97, seuil: 1.05, hyrox: 1.15 };
   const mesuree = allureHyroxMesuree();
   const objectif = allureObjectif();
   return {
@@ -282,6 +284,9 @@ function mesAllures(profil) {
     a5k: a5k,
     enduranceMin: a5k * k.enduranceMin,   // footing : 25 à 35 % plus lent que le 5 km
     enduranceMax: a5k * k.enduranceMax,
+    // La VMA (vitesse maximale aérobie), estimée d'après le 5 km, qui se court à environ 93 % de la VMA
+    vma: a5k * k.vma * ajustementAllure("vma"),
+    vmaBase: a5k * k.vma,
     vite: a5k * k.vite * ajustementAllure("vite"),    // fractionné court : un peu plus vite que le 5 km, ajusté par les séances
     seuil: a5k * k.seuil * ajustementAllure("seuil"),  // fractionné long : un peu plus lent que le 5 km, ajusté par les séances
     viteBase: a5k * k.vite,

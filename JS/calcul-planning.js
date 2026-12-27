@@ -27,6 +27,47 @@ const courseUnique = {
   affutage: ["Course fractionnée", "Course d'endurance", "Course d'endurance", "Course d'endurance"]
 };
 
+// Dès le niveau Confirmé, la course unique de la semaine est une vraie séance : VMA, seuil ou allure Hyrox.
+// Une semaine en base, et chaque semaine allégée : de l'endurance fondamentale
+const courseUniqueExigeante = {
+  base: ["Course fractionnée", "Course d'endurance", "Course fractionnée", "Course d'endurance"],
+  libre: ["Course fractionnée", "Course d'endurance", "Course fractionnée", "Course d'endurance"],
+  construction: ["Course fractionnée", "Course fractionnée", "Course fractionnée", "Course d'endurance"],
+  intensite: ["Course fractionnée", "Course fractionnée", "Course fractionnée", "Course d'endurance"],
+  affutage: ["Course fractionnée", "Course fractionnée", "Course fractionnée", "Course fractionnée"]
+};
+
+// Le profil supporte-t-il des séances exigeantes ? Pas en débutant, en Adaptive, ni en reprise après blessure
+function profilExperimente(niveauChoisi) {
+  const niveauDuProfil = niveauChoisi || localStorage.getItem("niveau");
+  return (niveauDuProfil === "Confirmé" || niveauDuProfil === "Pro") && familleAdaptive() === null;
+}
+function profilExigeant(profil, niveauChoisi) {
+  return profilExperimente(niveauChoisi) && profil.reprise !== "course";
+}
+
+// ===== La reprise après blessure : elle avance semaine par semaine, quelle que soit la phase =====
+// Semaines 1 à 6 : course et marche · 7 à 12 : course en continu · 13 à 16 : retour du rythme · ensuite : séances de la phase, sans VMA
+const REPRISE_CONTINU = 6;
+const REPRISE_RYTHME = 12;
+const REPRISE_PHASE = 16;
+
+// Combien de semaines de reprise avant la semaine « numero » du planning (0 = la 1re semaine), ou null sans reprise
+function semaineDeReprise(numero, profil) {
+  if (profil.reprise !== "course") return null;
+  const planningEnregistre = JSON.parse(localStorage.getItem("planning"));
+  if (profil.repriseDepuis === null || planningEnregistre === null) return numero;
+  const debut = new Date(planningEnregistre.debut + "T00:00:00");
+  const decalage = Math.round((lundiDe(new Date(profil.repriseDepuis + "T00:00:00")) - debut) / UNE_SEMAINE);
+  return Math.max(0, numero - Math.max(0, decalage));
+}
+
+// Le fractionné est-il encore trop tôt dans la reprise ?
+function sansFractionne(numero, profil) {
+  const semaineReprise = semaineDeReprise(numero, profil);
+  return semaineReprise !== null && semaineReprise < REPRISE_RYTHME;
+}
+
 // ===== Les cycles de 4 semaines : 3 semaines qui montent, puis une semaine allégée =====
 // Renvoie 0, 1 ou 2 (de plus en plus de travail) ou 3 (semaine allégée)
 function semaineDuCycle(phase, rang, total) {
@@ -88,9 +129,11 @@ function semaineMuscu(phase, numero, nombre, profil, rangDansPhase, semaine) {
   for (let i = 0; i < nbCourses; i++) {
     courses.push(coursesParPhase[phase][i] || "Course d'endurance");
   }
-  if (nbCourses === 1) courses = [courseUnique[phase][semaine]];
-  // Reprise après blessure : pas de course rapide
-  if (profil.reprise === "course") {
+  if (nbCourses === 1) courses = [(profilExigeant(profil) ? courseUniqueExigeante : courseUnique)[phase][semaine]];
+  // Dès le niveau Confirmé, l'affûtage garde un rappel de VMA
+  if (phase === "affutage" && nbCourses > 1 && profilExigeant(profil)) courses[1] = "Course fractionnée";
+  // Reprise après blessure : pas de course rapide les 12 premières semaines
+  if (sansFractionne(numero, profil)) {
     courses = courses.map(function (type) { return type === "Course fractionnée" ? "Course d'endurance" : type; });
   }
   // Un test d'allure : toutes les 8 semaines en « physique d'abord », toutes les 5 sinon
@@ -296,6 +339,12 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
     liste = liste.map(function (type) { return type === "Simulation" ? "Technique des stations" : type; });
   }
 
+  // Dès le niveau Confirmé : la 2e course de la base est une séance de VMA
+  if (phase === "base" && profilExigeant(profil) && !liste.includes("Course fractionnée")) {
+    const position = liste.lastIndexOf("Course d'endurance");
+    if (position > 0) liste[position] = "Course fractionnée";
+  }
+
   // En entraînement libre, une simulation toutes les 6 semaines pour mesurer ses progrès
   if (phase === "libre" && rangDansPhase % 6 === 5) {
     liste = liste.map(function (type) { return type === "Enchaînement Hyrox" ? "Simulation" : type; });
@@ -313,8 +362,8 @@ function seancesDeLaSemaine(phases, numero, nombreParSemaine, profil) {
     if (position > 0) liste[position] = "Technique des stations";
   }
 
-  // Reprise après blessure : pas de course rapide, du renforcement à la place
-  if (profil.reprise === "course") {
+  // Reprise après blessure : pas de course rapide les 12 premières semaines, du renforcement à la place
+  if (sansFractionne(numero, profil)) {
     liste = liste.map(function (type) { return type === "Course fractionnée" ? "Renforcement" : type; });
   }
 

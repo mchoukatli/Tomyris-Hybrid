@@ -51,9 +51,11 @@ function afficherTout() {
       '<ul class="chiffres">' +
       (fauteuil
         ? ligneChiffre(t("allures.propulsionFacile", "Propulsion facile"), enAllure(allures.enduranceMin) + " – " + enAllure(allures.enduranceMax), t("allures.footingDetail", "endurance, récupération"))
-        : ligneChiffre(t("allures.footing", "Footing"), enAllure(allures.enduranceMin) + " – " + enAllure(allures.enduranceMax), t("allures.footingDetail", "endurance, récupération"))) +
-      ligneChiffre(t("allures.court", "Fractionné court"), enAllure(allures.vite), t("allures.courtDetail", "1 à 2 minutes rapides") + texteAjuste(allures.vite, allures.viteBase)) +
-      ligneChiffre(t("allures.long", "Fractionné long"), enAllure(allures.seuil), t("allures.longDetail", "3 minutes et plus") + texteAjuste(allures.seuil, allures.seuilBase)) +
+        : ligneChiffre(t("allures.footing2", "Endurance fondamentale (EF)"), enAllure(allures.enduranceMin) + " – " + enAllure(allures.enduranceMax), t("allures.footingDetail", "endurance, récupération"))) +
+      ligneChiffre(fauteuil ? t("allures.vmaFauteuil", "Effort très court") : t("allures.vma", "VMA estimée"), enAllure(allures.vma),
+        (fauteuil ? "" : t("allures.vmaDetail", "{v} km/h, efforts de 30 secondes à 1 minute", { v: (3600 / allures.vma).toLocaleString(localeDates, { maximumFractionDigits: 1 }) })) + texteAjuste(allures.vma, allures.vmaBase)) +
+      ligneChiffre(t("allures.court2", "VMA longue"), enAllure(allures.vite), t("allures.courtDetail2", "efforts de 2 à 4 minutes") + texteAjuste(allures.vite, allures.viteBase)) +
+      ligneChiffre(t("allures.long2", "Seuil"), enAllure(allures.seuil), t("allures.longDetail2", "efforts de 5 à 20 minutes") + texteAjuste(allures.seuil, allures.seuilBase)) +
       ligneChiffre(fauteuil ? t("allures.hyroxFauteuil", "Propulsion Hyrox, aujourd'hui") : t("allures.hyrox", "Course Hyrox, aujourd'hui"), enAllure(allures.hyroxActuelle), allures.hyroxMesuree ? t("allures.mesuree", "mesurée en simulation") : t("allures.estimee", "estimée, en attendant une simulation")) +
       (allures.hyroxObjectif !== null ? ligneChiffre(fauteuil ? t("allures.hyroxObjectifFauteuil", "Propulsion Hyrox, objectif") : t("allures.hyroxObjectif", "Course Hyrox, objectif"), enAllure(allures.hyroxObjectif), t("allures.versObjectif", "ton cap pour le jour J")) : "") +
       "</ul>" +
