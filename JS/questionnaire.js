@@ -1,5 +1,12 @@
 const bouton = document.getElementById("valider");
 
+// En fauteuil : la question sur la reprise parle de propulsion
+if (enFauteuil()) {
+    document.querySelector('[data-t="questionnaire.reprise"]').textContent = t("questionnaire.repriseFauteuil", "Reprends-tu l'entraînement en fauteuil après une blessure ?");
+    document.querySelector('[data-t="questionnaire.reprend"]').textContent = t("questionnaire.reprendFauteuil", "Oui, je reprends");
+    document.querySelector('[data-t="questionnaire.repriseAide"]').textContent = t("questionnaire.repriseAideFauteuil", "« Oui » lance une reprise progressive : propulsion avec des pauses, puis en continu, puis retour du rythme. Réponds « Non » si tu t'entraînes normalement.");
+}
+
 // Si le profil est déjà rempli, on remet les réponses
 const profilEnregistre = JSON.parse(localStorage.getItem("profil"));
 if (profilEnregistre !== null) {

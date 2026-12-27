@@ -150,7 +150,7 @@ if (enFauteuil()) {
   document.getElementById("allures-calcul").innerHTML =
     "<summary>" + t("allures.calculTitre", "Comment c'est calculé") + "</summary>" +
     "<p>" + t("allures.calculFauteuil1", "Tout part de ton test de propulsion sur 1 km, la distance d'un segment de la course.") + "</p>" +
-    "<p>" + t("allures.calculFauteuil2", "La propulsion facile se fait 25 à 40 % plus lentement que ton test, le fractionné court un peu plus vite (97 %), le fractionné long un peu plus lentement (105 %). Sans simulation, ton allure Hyrox est estimée à 112 % de ton test.") + "</p>" +
+    "<p>" + t("allures.calculFauteuil2b", "La propulsion facile se fait 25 à 40 % plus lentement que ton test, les efforts très courts un peu plus vite (97 %), les efforts de 2 à 4 minutes à peu près à la même allure (102 %), et le seuil plus lentement (113 %). Sans simulation, ton allure Hyrox est estimée à 115 % de ton test.") + "</p>" +
     "<p>" + t("allures.calculFauteuil3", "Ces écarts sont des repères de départ, pas des règles : après chaque fractionné, ton ressenti et ton allure tenue les ajustent.") + "</p>";
 }
 afficherTout();

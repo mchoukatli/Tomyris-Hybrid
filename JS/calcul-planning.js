@@ -1,5 +1,48 @@
 // ===== Le calcul du planning, partagé par l'Accueil et le Planning =====
 
+// ===== En fauteuil : les textes qui parlent de courir parlent de propulsion =====
+const textesFauteuil = {
+  "seances.58": "Poussez ensemble, puis partagez la station comme le jour de la course.",
+  "endurance.longue": "Sortie longue : {n} min",
+  "reprise.rythme": "Reste à l'aise : tu dois finir en pouvant faire 2 répétitions de plus. Si la douleur revient, arrête et refais une semaine en endurance.",
+  "seance.Course d'endurance": "Propulsion en endurance",
+  "seance.Course fractionnée": "Propulsion fractionnée",
+  "seances.repriseResume2": "{n} × ({m} min propulsion + 1 min très lente)",
+  "reprise.blocs": "{n} fois : {m} minutes de propulsion en endurance fondamentale, puis 1 minute très lente ou à l'arrêt.",
+  "reprise.continuResume": "EF · {n} min sans pause",
+  "reprise.continu": "{n} minutes de propulsion en continu, en endurance fondamentale : tu dois pouvoir parler en poussant.",
+  "reprise.accelerations": "À la fin : {n} accélérations de 15 secondes, souples et progressives, avec 1 minute lente entre chaque.",
+  "reprise.enchainement": "Tu reprends après une blessure : fais les parties de propulsion en endurance fondamentale, sans chercher ton allure Hyrox.",
+  "seances.74": "Tu reprends après une blessure : fais la moitié de chaque segment de propulsion, très doucement, selon l'avis de ton kiné ou de ton médecin.",
+  "reprise.but1": "réhabituer tes épaules et tes bras à l'effort, avec un peu plus de propulsion à chaque étape.",
+  "reprise.but2": "pousser en continu, de plus en plus longtemps.",
+  "reprise.etape1": "tu alternes propulsion et pauses, avec de moins en moins de pauses.",
+  "reprise.etape2": "tu pousses en continu, un peu plus longtemps chaque semaine.",
+  "planning.reprise": "reprise après blessure",
+  "seances.30": "Poussez ensemble, au rythme de celui ou celle qui va le moins vite.",
+  "endurance.echauffementEF": "Les 10 premières minutes très lentement, avec des mouvements amples des épaules, puis monte à ton allure.",
+  "endurance.retourEF": "5 minutes de propulsion très lente, puis des étirements doux des épaules, des bras et du dos.",
+  "endurance.longueDetail": "C'est la sortie la plus longue du cycle : pars lentement, la durée compte plus que la vitesse.",
+  "endurance.blocsDetail": "Au milieu : {n} blocs de {m} minutes à ton allure de propulsion Hyrox, avec 3 minutes lentes entre les blocs.",
+  "fractionne.echauffementLong": "20 minutes de propulsion en endurance fondamentale, mobilité des épaules et des poignets, puis 4 accélérations de 50 m.",
+  "fractionne.echauffement": "10 minutes de propulsion en endurance fondamentale, mobilité des épaules et des poignets, puis 3 accélérations de 50 m.",
+  "fractionne.retourLong": "{n} minutes de propulsion en endurance fondamentale, puis des étirements doux des épaules, des bras et du dos.",
+  "fractionne.retour": "5 minutes de propulsion très lente, puis des étirements doux des épaules, des bras et du dos.",
+  "fractionne.detailSeries": "2 séries de {n} × ({effort} de propulsion {intensite} + {recup} lente), avec {pause} de propulsion lente entre les séries.",
+  "fractionne.consigneVmaCourte": "Pousse à ta vitesse maximale aérobie : tu ne peux plus parler, et les dernières répétitions doivent être vraiment dures. Garde la même vitesse et des poussées longues jusqu'au bout.",
+  "fractionne.consigneSeuil": "Le seuil, c'est un effort dur mais régulier, que tu pourrais tenir longtemps : tu ne peux dire que quelques mots.",
+  "fractionne.consigneHyrox": "C'est ton rythme du jour J : apprends à le tenir sans ralentir, même quand les bras deviennent lourds.",
+  "cycle.courseBase": "construire ton endurance et une poussée efficace, avant de chercher la vitesse.",
+  "cycle.courseConstructionSeuil": "relever ton seuil et continuer la VMA, pour pousser vite plus longtemps.",
+  "cycle.hyroxConstruction": "t'habituer à pousser avec les bras fatigués par les stations."
+};
+
+// Comme t(), mais avec la version « propulsion » du texte pour une division en fauteuil
+function tFauteuil(cle, francais, valeurs) {
+  if (enFauteuil() && textesFauteuil[cle] !== undefined) return t("fauteuil." + cle, textesFauteuil[cle], valeurs);
+  return t(cle, francais, valeurs);
+}
+
 const intenses = ["Course fractionnée", "Enchaînement Hyrox", "Simulation", "Test d'allure"];
 
 // Les séances de course pure. Les enchaînements et les simulations n'en font pas partie :
@@ -37,10 +80,11 @@ const courseUniqueExigeante = {
   affutage: ["Course fractionnée", "Course fractionnée", "Course fractionnée", "Course fractionnée"]
 };
 
-// Le profil supporte-t-il des séances exigeantes ? Pas en débutant, en Adaptive, ni en reprise après blessure
+// Le profil supporte-t-il des séances exigeantes ? Pas en débutant, dans une division neurologique, ni en reprise après blessure
 function profilExperimente(niveauChoisi) {
   const niveauDuProfil = niveauChoisi || localStorage.getItem("niveau");
-  return (niveauDuProfil === "Confirmé" || niveauDuProfil === "Pro") && familleAdaptive() === null;
+  // Divisions neurologiques : la fatigue compte plus que le niveau, on garde les séances modérées
+  return (niveauDuProfil === "Confirmé" || niveauDuProfil === "Pro") && familleAdaptive() !== "neuro";
 }
 function profilExigeant(profil, niveauChoisi) {
   return profilExperimente(niveauChoisi) && profil.reprise !== "course";
@@ -228,7 +272,7 @@ const priorites = {
 
 // Le nom d'une séance à l'écran (le nom enregistré, lui, reste en français)
 function nomSeance(type) {
-  return t("seance." + type, type);
+  return tFauteuil("seance." + type, type);
 }
 
 const UNE_SEMAINE = 7 * 86400000;

@@ -224,8 +224,8 @@ function afficherPlanning() {
   }
   if (profil.reprise === "course") {
     const semaineReprise = semaineDeReprise(semaineAffichee, profil);
-    let etape = t("reprise.etape1", "tu alternes course et marche, avec de moins en moins de marche.");
-    if (semaineReprise >= REPRISE_CONTINU) etape = t("reprise.etape2", "tu cours en continu, un peu plus longtemps chaque semaine.");
+    let etape = tFauteuil("reprise.etape1", "tu alternes course et marche, avec de moins en moins de marche.");
+    if (semaineReprise >= REPRISE_CONTINU) etape = tFauteuil("reprise.etape2", "tu cours en continu, un peu plus longtemps chaque semaine.");
     if (semaineReprise >= REPRISE_RYTHME) etape = t("reprise.etape3", "le rythme revient, avec un premier fractionné souple.");
     if (semaineReprise >= REPRISE_PHASE) etape = t("reprise.etape4", "tu suis les séances de la phase, sans VMA. Si ton kiné ou ton médecin est d'accord, réponds « Non » à la question sur la blessure pour passer aux séances complètes.");
     html += '<p class="adaptation">' + t("reprise.semaine", "Reprise après blessure, semaine {n} : {etape}", { n: semaineReprise + 1, etape: etape }) +
@@ -347,7 +347,7 @@ function afficherPlanning() {
     const zonesLues = { genoux: t("zones.genoux", "Genoux"), dos: t("zones.dos", "Bas du dos"), epaules: t("zones.epaules", "Épaules"), poignets: t("zones.poignets", "Poignets"), chevilles: t("zones.chevilles", "Chevilles") };
     texteProfil += " · " + t("planning.zones", "à ménager : {zones}", { zones: profil.zones.map(function (z) { return zonesLues[z].toLowerCase(); }).join(", ") });
   }
-  if (profil.reprise === "course") texteProfil += " · " + t("planning.reprise", "reprise de la course");
+  if (profil.reprise === "course") texteProfil += " · " + tFauteuil("planning.reprise", "reprise de la course");
   html += '<p class="modifier">' + t("planning.monProfil", "Mon profil : {profil}", { profil: texteProfil }) + ' · <a href="questionnaire.html">' + t("commun.modifier", "Modifier") + "</a></p>";
   html += '<p class="modifier">' + t("planning.ordreImportance", "Fais tes séances quand tu veux, de préférence dans l'ordre de la liste, en évitant d'enchaîner deux séances intenses le même jour.") + "</p>";
   html += '<a href="#" id="planning-modifier" class="modifier">' + t("planning.recommencer", "Recommencer mon planning") + "</a>";

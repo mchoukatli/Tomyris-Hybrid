@@ -275,7 +275,7 @@ function mesAllures(profil) {
   // Les écarts entre les zones. En fauteuil (estimations à faire valider par des coachs Adaptive) :
   // le test de 1 km est plus court qu'un 5 km, donc les zones sont un peu plus lentes par rapport à lui
   const k = enFauteuil()
-    ? { enduranceMin: 1.25, enduranceMax: 1.40, vma: 0.93, vite: 0.97, seuil: 1.05, hyrox: 1.12 }
+    ? { enduranceMin: 1.25, enduranceMax: 1.40, vma: 0.97, vite: 1.02, seuil: 1.13, hyrox: 1.15 }
     : { enduranceMin: 1.25, enduranceMax: 1.35, vma: 0.93, vite: 0.97, seuil: 1.05, hyrox: 1.15 };
   const mesuree = allureHyroxMesuree();
   const objectif = allureObjectif();
