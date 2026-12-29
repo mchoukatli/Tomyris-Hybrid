@@ -1031,6 +1031,12 @@ details.station summary {
     border-radius: 12px;
     cursor: pointer;
 }
+/* Une question oubliée au moment de valider */
+.question.a-completer {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .question label:has(input[type="radio"]:checked) {
     border-color: var(--accent);
     background-color: var(--accent-pale);

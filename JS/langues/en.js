@@ -1717,5 +1717,9 @@ traductions.en = {
   "supplement.12": "Light cable external shoulder rotations",
   "supplement.13": "Cable scapular retractions",
   "supplement.14": "Light band external shoulder rotations",
-  "supplement.15": "Band scapular retractions"
+  "supplement.15": "Band scapular retractions",
+
+  // --- Le questionnaire déjà rempli ---
+  "questionnaire.dejaRempli": "Your answers are already selected. Change only what's different, then confirm.",
+  "questionnaire.aCompleter": "Your answers are already selected, except a few the app didn't save before. Fill them in one last time: they'll be kept."
 };

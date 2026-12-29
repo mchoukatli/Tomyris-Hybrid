@@ -3,7 +3,7 @@
 // Ensuite, chaque page s'ouvre tout de suite depuis le cache, et se met à jour en arrière-plan.
 
 // À CHANGER à chaque nouvelle version mise en ligne (v2, v3…), pour que les téléphones récupèrent tout
-const VERSION = "v6";
+const VERSION = "v7";
 const CACHE = "tomyris-" + VERSION;
 
 // Tous les fichiers de l'application. Un nouveau fichier ? Ajoute-le ici.

@@ -9,6 +9,12 @@ if (enFauteuil()) {
 
 // Si le profil est déjà rempli, on remet les réponses
 const profilEnregistre = JSON.parse(localStorage.getItem("profil"));
+// Les réponses aux 5 questions qui donnent le niveau : { q1: "0", q2: "1", … } (pas enregistrées avant la version 7)
+const reponsesNiveau = JSON.parse(localStorage.getItem("reponsesNiveau")) || {};
+for (const nom in reponsesNiveau) {
+    const caseNiveau = document.querySelector('input[name="' + nom + '"][value="' + reponsesNiveau[nom] + '"]');
+    if (caseNiveau !== null) caseNiveau.checked = true;
+}
 if (profilEnregistre !== null) {
     for (const nom of ["duree", "type", "reprise"]) {
         const caseACocher = document.querySelector('input[name="' + nom + '"][value="' + profilEnregistre[nom] + '"]');
@@ -64,6 +70,40 @@ function cocherTranche5k() {
 }
 document.getElementById("cinq-m").addEventListener("input", cocherTranche5k);
 document.getElementById("cinq-s").addEventListener("input", cocherTranche5k);
+// Un temps exact déjà enregistré répond aussi à la question sur le 5 km
+cocherTranche5k();
+
+// Les questions encore sans réponse (les zones à ménager et le temps exact sont facultatifs)
+function questionsSansReponse() {
+    return Array.from(document.querySelectorAll("fieldset.question")).filter(function (question) {
+        return question.querySelector('input[type="radio"]') !== null && question.querySelector('input[type="radio"]:checked') === null;
+    });
+}
+
+// Il manque une réponse : on entoure les questions concernées et on remonte à la première
+function montrerQuestionsSansReponse() {
+    const manquantes = questionsSansReponse();
+    for (const question of manquantes) question.classList.add("a-completer");
+    document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
+    if (manquantes.length > 0) manquantes[0].scrollIntoView({ block: "center" });
+}
+for (const question of document.querySelectorAll("fieldset.question")) {
+    question.addEventListener("change", function () {
+        for (const autre of document.querySelectorAll(".a-completer")) {
+            if (autre.querySelector('input[type="radio"]:checked') !== null) autre.classList.remove("a-completer");
+        }
+    });
+}
+
+// Profil déjà rempli : on explique que les réponses précédentes sont déjà cochées
+if (profilEnregistre !== null) {
+    const note = document.createElement("p");
+    note.className = "sous-titre";
+    note.textContent = questionsSansReponse().length === 0
+        ? t("questionnaire.dejaRempli", "Tes réponses sont déjà cochées. Change seulement ce qui a changé, puis valide.")
+        : t("questionnaire.aCompleter", "Tes réponses sont déjà cochées, sauf quelques-unes que l'appli n'enregistrait pas encore. Complète-les une dernière fois : elles seront gardées.");
+    document.querySelector("main h1").after(note);
+}
 
 bouton.addEventListener("click", function() {
     let score = 0;
@@ -72,7 +112,7 @@ bouton.addEventListener("click", function() {
         const reponse = document.querySelector('input[name="q' + i + '"]:checked');
 
         if (reponse === null) {
-            document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
+            montrerQuestionsSansReponse();
             return;
         }
 
@@ -91,7 +131,7 @@ bouton.addEventListener("click", function() {
     for (const nom of ["duree", "type", "reprise"]) {
         const reponse = document.querySelector('input[name="' + nom + '"]:checked');
         if (reponse === null) {
-            document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
+            montrerQuestionsSansReponse();
             return;
         }
         profil[nom] = nom === "duree" ? Number(reponse.value) : reponse.value;
@@ -107,7 +147,7 @@ bouton.addEventListener("click", function() {
     const objectif = document.querySelector('input[name="objectif"]:checked');
     const courses = document.querySelector('input[name="courses"]:checked');
     if (objectif === null || courses === null) {
-        document.getElementById("niveau").textContent = t("commun.repondsTout", "Réponds à toutes les questions !");
+        montrerQuestionsSansReponse();
         return;
     }
     profil.objectif = objectif.value;
@@ -127,6 +167,12 @@ bouton.addEventListener("click", function() {
         profil.temps5k = minutes5k * 60 + secondes5k;
     }
 
+    // On garde aussi les réponses du niveau, pour les retrouver cochées la prochaine fois
+    const reponses = {};
+    for (let i = 1; i <= 5; i++) {
+        reponses["q" + i] = document.querySelector('input[name="q' + i + '"]:checked').value;
+    }
+    localStorage.setItem("reponsesNiveau", JSON.stringify(reponses));
     localStorage.setItem("niveau", niveau);
     localStorage.setItem("profil", JSON.stringify(profil));
     window.location.href = parcoursTermine ? "plus.html" : "resultat.html";
