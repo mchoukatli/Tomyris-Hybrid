@@ -1,0 +1,1323 @@
+/* ===== La police des titres : Fraunces (licence libre OFL, voir FONTS/Fraunces-OFL.txt) ===== */
+@font-face {
+    font-family: "Fraunces";
+    src: url("../FONTS/fraunces-600.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+}
+
+/* ===== Les couleurs : mode clair par défaut (direction « Héron ») ===== */
+:root {
+    --fond: #f3eee5;
+    --carte: #fbf8f2;
+    --texte: #1d2a2f;
+    --texte-moyen: #3b4a50;
+    --texte-doux: #5d666a;
+    --accent: #b8401b;          /* orange foncé : lisible en texte sur le crème (4,8:1) et sous du texte blanc (5,5:1) ; le logo garde #e4572e */
+    --accent-pale: #f8e6dc;
+    --sur-accent: #ffffff;
+    --encre: #1d2a2f;
+    --sur-encre: #f3eee5;
+    --titres: "Fraunces", Georgia, serif;
+    --vert: #2e7d32;
+    --sur-vert: #ffffff;
+    --rouge: #c62828;
+    --ligne: #e7e1d5;
+    --gris-clair: #e2dccf;
+    --bordure: #d3ccbd;
+    color-scheme: light;
+}
+
+/* ===== Le mode sombre ===== */
+/* 1. Automatique : si le téléphone est en mode sombre et qu'on n'a pas forcé le mode clair */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="clair"]) {
+        --fond: #121a1e;
+        --carte: #1b262b;
+        --texte: #ece6da;
+        --texte-moyen: #c3c9c9;
+        --texte-doux: #93a0a4;
+        --accent-pale: #3a2620;
+        --vert: #66bb6a;
+        --sur-vert: #121a1e;
+        --rouge: #f26b68;
+        --ligne: #26333a;
+        --gris-clair: #2c393f;
+        --bordure: #3d4b52;
+        --encre: #ece6da;
+        --sur-encre: #121a1e;
+        --accent: #f08a64;      /* en sombre : un orange clair, avec du texte foncé dessus */
+        --sur-accent: #121a1e;
+        color-scheme: dark;
+    }
+}
+/* 2. Forcé depuis la page « Plus » */
+:root[data-theme="sombre"] {
+    --fond: #121a1e;
+    --carte: #1b262b;
+    --texte: #ece6da;
+    --texte-moyen: #c3c9c9;
+    --texte-doux: #93a0a4;
+    --accent-pale: #3a2620;
+    --vert: #66bb6a;
+    --sur-vert: #121a1e;
+    --rouge: #f26b68;
+    --ligne: #26333a;
+    --gris-clair: #2c393f;
+    --bordure: #3d4b52;
+    --encre: #ece6da;
+    --sur-encre: #121a1e;
+    --accent: #f08a64;      /* en sombre : un orange clair, avec du texte foncé dessus */
+    --sur-accent: #121a1e;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    background-color: var(--fond);
+    color: var(--texte);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+}
+h1 {
+    color: var(--texte);
+}
+h1, h2 {
+    font-family: var(--titres);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+button, .bouton {
+    background-color: var(--accent);
+    color: var(--sur-accent);
+    border-radius: 999px;
+    border: none;
+    padding: 16px;
+    width: 100%;
+    font-size: 1rem;
+    margin-top: 16px;
+    font-family: inherit;
+    font-weight: 600;
+}
+nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-around;
+    background-color: var(--carte);
+    border-top: 1px solid var(--gris-clair);
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+nav a {
+    flex: 1;
+    max-width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--texte-doux);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: normal;
+}
+nav svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+nav a.actif {
+    color: var(--encre);
+    font-weight: 600;
+}
+body.avec-menu {
+    padding-bottom: 90px;
+}
+.question, .station {
+    background-color: var(--carte);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: none;
+}
+label {
+    display: block;
+    margin: 8px 0;
+}
+select, input[type="number"] {
+    width: 100%;
+    padding: 16px;
+    font-size: 1rem;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background-color: var(--carte);
+    color: var(--texte);
+    margin-bottom: 8px;
+    font-family: inherit;
+}
+table {
+    width: 100%;
+    background-color: var(--carte);
+    border-collapse: collapse;
+}
+th, td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--ligne);
+}
+legend {
+    font-weight: bold;
+    float: left;
+    width: 100%;
+    margin-bottom: 8px;
+}
+summary {
+    padding: 6px 0;
+    font-weight: bold;
+    cursor: pointer;
+}
+.station h2 {
+    margin-top: 0;
+}
+.bouton {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+.comparatif th, .comparatif td {
+    padding: 8px;
+    font-size: 0.9rem;
+}
+footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ligne);
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+a {
+    color: var(--encre);
+    font-weight: 600;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+}
+.secondaire {
+    background-color: var(--carte);
+    color: var(--encre);
+    border: 2px solid var(--encre);
+}
+[hidden] {
+    display: none !important;
+}
+#resultat .station {
+    margin-top: 16px;
+}
+.partage th {
+    color: var(--accent);
+}
+.partage tr:last-child td {
+    border-bottom: none;
+}
+.manquant {
+    color: var(--texte-doux);
+    font-style: italic;
+}
+input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 22px;    /* assez grand pour le doigt */
+    height: 22px;
+}
+.modifier {
+    display: block;
+    margin-top: 12px;
+    padding: 6px 0;   /* une cible tactile assez grande pour le doigt */
+    font-size: 0.9rem;
+    font-weight: normal;
+    color: var(--texte-doux);
+}
+input[type="text"], input[type="date"] {
+    background-color: var(--carte);
+    color: var(--texte);
+    width: 100%;
+    padding: 16px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+.compte {
+    font-family: var(--titres);
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0;
+}
+.date-choix {
+    display: flex;
+    gap: 8px;
+}
+.date-choix select {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 8px;
+}
+.jour {
+    background-color: var(--carte);
+    color: var(--accent);
+    border: 2px solid var(--accent);
+    margin-top: 8px;
+}
+.jour.choisi {
+    background-color: var(--accent);
+    color: var(--sur-accent);
+}
+.date-choix input {
+    flex: 1;
+    min-width: 0;
+}
+.temps-total {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 0;
+}
+.badge {
+    background-color: var(--accent);
+    color: var(--sur-accent);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+.chrono {
+    text-align: center;
+}
+.chrono p {
+    margin: 0;
+}
+.etape-numero {
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+}
+.chrono .etape-nom {
+    font-size: 1.6rem;
+    font-weight: bold;
+    margin: 4px 0 12px;
+}
+.chrono-etape {
+    font-size: 3.2rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+.chrono .chrono-label {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.chrono-total {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.chrono .etape-suivante {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    color: var(--texte-moyen);
+}
+/* Un trait de couleur en haut : bleu pour la course, orange pour les stations */
+.chrono.etape-course {
+    border-top: 6px solid #2f6db5;
+}
+.chrono.etape-station {
+    border-top: 6px solid var(--accent);
+}
+.chrono.en-pause .chrono-etape, .chrono.en-pause .chrono-total {
+    opacity: 0.35;
+}
+/* Les 16 morceaux de la progression */
+.chrono-progression {
+    display: flex;
+    gap: 3px;
+    margin-top: 16px;
+}
+.chrono-progression span {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--gris-clair);
+}
+.chrono-progression span.fini {
+    background-color: var(--accent);
+}
+.chrono-progression span.en-cours {
+    background-color: #f0a37f;
+}
+.gros-bouton {
+    padding: 48px 16px;
+    font-size: 1.6rem;
+    border-radius: 24px;
+}
+/* Le minuteur : orange pendant l'effort, encre pendant la récupération, et un éclair à chaque changement */
+.minuteur-temps {
+    font-size: 4.5rem;
+}
+.chrono.phase-effort {
+    border-top: 6px solid var(--accent);
+}
+.chrono.phase-effort .etape-nom {
+    color: var(--accent);
+}
+.chrono.phase-recup {
+    border-top: 6px solid var(--encre);
+}
+.chrono.flash {
+    animation: eclair 0.8s ease-out;
+}
+.chrono.flash .etape-nom, .chrono.flash .etape-numero, .chrono.flash .etape-suivante {
+    color: inherit;
+}
+@keyframes eclair {
+    0%, 30% { background-color: var(--accent); color: var(--sur-accent); }
+    100% { background-color: var(--carte); }
+}
+/* L'allure cible dans le minuteur, et le temps de chaque répétition à la fin */
+.minuteur-cible {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--texte-moyen);
+    margin: -6px 0 8px;
+}
+.temps-reps {
+    list-style: none;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+}
+/* Ma semaine de course : les jours, de J-7 à J-1 */
+.programme {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.programme li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ligne);
+}
+.programme strong {
+    display: block;
+    color: var(--accent);
+}
+
+/* Ma semaine de course : le sac à cocher */
+.sac {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.sac li {
+    border-bottom: 1px solid var(--ligne);
+}
+.sac label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 0;
+}
+.sac input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+.sac label.coche span {
+    text-decoration: line-through;
+    color: var(--texte-doux);
+}
+.sac-ajout {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+}
+.sac-ajout input {
+    flex: 1;
+    padding: 12px;
+    font-size: 1rem;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background-color: var(--carte);
+    color: var(--texte);
+    font-family: inherit;
+}
+.sac-ajout button {
+    width: auto;
+    margin-top: 0;
+    padding: 12px 18px;
+}
+
+/* Les graphiques de progression (Suivi) */
+.graphique {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 12px 0 4px;
+    overflow: visible;
+}
+.g-repere { stroke: var(--ligne); stroke-width: 1; }
+.g-objectif { stroke: var(--vert); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.g-courbe { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.g-point { fill: var(--carte); stroke: var(--accent); stroke-width: 2; }
+.g-dernier { fill: var(--accent); }
+.g-texte { fill: var(--texte-doux); font-size: 11px; }
+.g-objectif-texte { fill: var(--vert); font-weight: 600; }
+.g-valeur { fill: var(--texte); font-size: 13px; font-weight: 600; }
+#graphique-choix { margin-top: 4px; }
+
+/* Un texte lu par les lecteurs d'écran, mais invisible à l'écran */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Les liens légaux du pied de page, et le bouton pour tout effacer */
+.liens-legaux a {
+    color: var(--texte-doux);
+    font-weight: normal;
+}
+.danger {
+    color: var(--rouge);
+    border-color: var(--rouge);
+}
+
+/* Les séances « Bonus » du planning : les moins importantes de la semaine */
+.badge-bonus {
+    background-color: transparent;
+    color: var(--texte-doux);
+    border: 1px solid var(--texte-doux);
+}
+
+/* Le bilan du minuteur : l'allure tenue */
+.bilan-allure {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+#minuteur-bilan .choix-moi button {
+    padding: 12px 6px;
+    font-size: 0.9rem;
+}
+
+/* Le plan duo : « Je suis A / Je suis B » */
+.choix-moi {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.choix-moi button {
+    margin-top: 0;
+    background-color: var(--carte);
+    color: var(--encre);
+    border: 2px solid var(--encre);
+}
+.choix-moi button[aria-pressed="true"] {
+    background-color: var(--encre);
+    color: var(--sur-encre);
+}
+.ma-part {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+.lien-partage {
+    margin-top: 8px;
+    width: 100%;
+}
+
+/* Accessibilité : un contour bien visible sur l'élément choisi au clavier */
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* La saisie d'un temps : minutes et secondes côte à côte */
+.saisie-temps {
+    display: flex;
+    gap: 8px;
+}
+
+/* Pendant la simulation : pas de menu, pour ne pas quitter la page par erreur */
+body.en-course nav, body.en-course h1, body.en-course footer, body.en-course .retour {
+    display: none;
+}
+body.en-course {
+    padding-bottom: 16px;
+}
+.gain {
+    color: var(--vert);
+    font-weight: 600;
+}
+.perte {
+    color: var(--rouge);
+    font-weight: 600;
+}
+.historique {
+    padding-left: 20px;
+}
+.historique li {
+    margin: 8px 0;
+}
+.frise {
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--sur-accent);
+}
+.frise div {
+    padding: 10px 2px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Chaque couleur a sa couleur de texte, pour rester lisible (contraste 4,5:1 minimum) */
+.frise-base { background-color: #9e9e9e; color: #121a1e; }
+.frise-construction { background-color: #f0a37f; color: #121a1e; }
+.frise-intensite { background-color: var(--accent); color: var(--sur-accent); }
+.frise-affutage { background-color: var(--vert); color: var(--sur-vert); }
+.frise-libre { background-color: #686868; color: #ffffff; }
+button:disabled {
+    opacity: 0.4;
+}
+
+/* ===== Planning ===== */
+
+/* L'en-tête : flèches et semaine */
+.semaine-entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: center;
+}
+.semaine-entete h2 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+.semaine-entete p {
+    margin: 4px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.9rem;
+}
+.cette-semaine {
+    color: var(--accent);
+    font-weight: 600;
+}
+.fleche {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--carte);
+    color: var(--texte);
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+/* La progression de la semaine */
+.progression {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-size: 0.9rem;
+    color: var(--texte-moyen);
+}
+.barre {
+    height: 8px;
+    background-color: var(--gris-clair);
+    border-radius: 4px;
+    margin: 6px 0 16px;
+    overflow: hidden;
+}
+.barre div {
+    height: 100%;
+    background-color: var(--accent);
+}
+
+/* La liste des séances */
+.seances {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.seance {
+    background-color: var(--carte);
+    border-radius: 14px;
+    border-left: 5px solid var(--bordure);
+    margin-bottom: 8px;
+}
+.seance.intense {
+    border-left-color: var(--accent);
+}
+.seance-entete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    background: none;
+    color: var(--texte);
+    text-align: left;
+    font-weight: normal;
+    border-radius: 14px;
+}
+.seance-titre {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.seance-titre span {
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.chevron {
+    color: var(--texte-doux);
+}
+.rond {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid var(--bordure);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sur-accent);
+    font-size: 0.85rem;
+}
+.seance.faite .rond {
+    background-color: var(--vert);
+    border-color: var(--vert);
+}
+.seance.faite .rond::after {
+    content: "✓";
+}
+.seance.manquee .rond {
+    background-color: var(--rouge);
+    border-color: var(--rouge);
+}
+.seance.manquee .rond::after {
+    content: "✗";
+}
+.seance.faite:not(.ouverte), .seance.manquee:not(.ouverte) {
+    opacity: 0.6;
+}
+.jour-course {
+    border-left-color: var(--vert);
+}
+.jour-course strong {
+    color: var(--accent);
+}
+
+/* Le contenu d'une séance ouverte */
+.seance-corps {
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--ligne);
+    font-size: 0.95rem;
+}
+.contenu ul {
+    padding-left: 18px;
+    margin: 6px 0;
+}
+.contenu li {
+    margin: 4px 0;
+}
+.note {
+    font-style: italic;
+    color: var(--texte-moyen);
+}
+.journal-retirer {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--texte-doux);
+}
+.journal-boutons {
+    display: flex;
+    gap: 8px;
+}
+.journal-boutons button {
+    padding: 12px;
+    font-size: 0.95rem;
+}
+.badge-plus {
+    background-color: var(--vert);
+}
+
+/* Le point nutrition */
+.nutrition {
+    background-color: var(--accent-pale);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+}
+.nutrition ul {
+    padding-left: 18px;
+    margin: 8px 0;
+}
+.nutrition li {
+    margin: 6px 0;
+}
+.nutrition .modifier {
+    margin-top: 8px;
+}
+
+/* Les messages importants */
+.adaptation {
+    background-color: var(--accent-pale);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+}
+
+/* Ajouter une séance */
+.ajouter {
+    background: none;
+    color: var(--texte-moyen);
+    border: 2px dashed var(--bordure);
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 0;
+}
+
+/* Les réglages repliés */
+.reglages {
+    background-color: var(--carte);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 24px;
+}
+.reglages summary span {
+    display: block;
+    font-weight: normal;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.reglages .frise {
+    margin-top: 12px;
+}
+.contenu p {
+    margin: 6px 0;
+}
+
+/* ===== Les sous-onglets (Suivi) ===== */
+.sous-onglets {
+    display: flex;
+    background-color: var(--gris-clair);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 16px;
+}
+.sous-onglets a {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 9px;
+    color: var(--texte-moyen);
+    text-decoration: none;
+    font-weight: normal;
+}
+.sous-onglets a.actif {
+    background-color: var(--carte);
+    color: var(--texte);
+    font-weight: 600;
+}
+
+/* ===== La page Plus ===== */
+.liste-liens {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    background-color: var(--carte);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.liste-liens a {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    color: var(--texte);
+    text-decoration: none;
+    font-weight: normal;
+    border-bottom: 1px solid var(--ligne);
+}
+.liste-liens li:last-child a {
+    border-bottom: none;
+}
+.liste-liens a::after {
+    content: "›";
+    color: var(--texte-doux);
+}
+.liste-titre {
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+    margin: 0 0 6px 4px;
+}
+
+/* ===== L'accueil ===== */
+.sous-titre {
+    margin: 4px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.9rem;
+}
+.seance-du-jour {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    font-size: 1.1rem;
+}
+.seance-du-jour span:last-child {
+    width: 100%;
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+}
+.chiffres {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 0;
+}
+.chiffres li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ligne);
+}
+.chiffres li:last-child {
+    border-bottom: none;
+}
+.chiffres span {
+    color: var(--texte-moyen);
+}
+
+/* ===== Le suivi ===== */
+.chiffres li > span:first-child {
+    display: flex;
+    flex-direction: column;
+}
+.chiffres small {
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+.chiffres li > span:last-child {
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.record {
+    color: var(--accent);
+}
+.supprimer {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    background: none;
+    color: var(--texte-doux);
+    font-size: 1.2rem;
+    font-weight: normal;
+}
+.detail summary {
+    padding: 6px 0;
+    margin-top: 12px;
+    color: var(--accent);
+}
+details.station summary {
+    padding: 6px 0;
+    margin-top: 0;
+    color: var(--texte);
+}
+.etapes {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+}
+.etapes li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ligne);
+    font-size: 0.95rem;
+}
+.etapes li:last-child {
+    border-bottom: none;
+}
+.etapes li > span {
+    display: flex;
+    flex-direction: column;
+}
+.etapes li > span:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.etapes small {
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+.etapes small.gain {
+    color: var(--vert);
+    font-weight: 600;
+}
+.etapes small.perte {
+    color: var(--rouge);
+    font-weight: 600;
+}
+.chiffres .badge {
+    align-self: flex-start;
+    margin: 2px 0;
+}
+
+/* ===== Le parcours de départ ===== */
+.etapes-parcours p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+}
+.etapes-parcours .barre {
+    margin: 6px 0 0;
+}
+.retour {
+    display: inline-block;
+    margin-bottom: -8px;
+    padding: 8px 0;
+    color: var(--texte-moyen);
+    font-weight: normal;
+    text-decoration: none;
+}
+/* Les réponses en grandes cases faciles à toucher */
+.question label:has(input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    margin: 8px 0;
+    border: 2px solid var(--gris-clair);
+    border-radius: 12px;
+    cursor: pointer;
+}
+/* Une question oubliée au moment de valider */
+.question.a-completer {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.question label:has(input[type="radio"]:checked) {
+    border-color: var(--accent);
+    background-color: var(--accent-pale);
+}
+.question input[type="radio"] {
+    accent-color: var(--accent);
+    width: 20px;
+    height: 20px;
+    margin: 0;
+}
+.question legend {
+    font-size: 1.1rem;
+}
+/* La page de bienvenue */
+.bienvenue h1 {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+}
+.atouts {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0;
+}
+.atouts li {
+    background-color: var(--carte);
+    border-radius: 14px;
+    border-left: 5px solid var(--accent);
+    padding: 14px;
+    margin-bottom: 8px;
+}
+
+/* La page « À propos » : le logo à côté du nom de l'application */
+.a-propos-entete {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+.a-propos-entete img {
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+.a-propos-entete h2 {
+    margin: 0 0 4px;
+}
+.a-propos-entete p {
+    margin: 0;
+}
+
+/* Un message d'erreur (par exemple : un fichier qui n'est pas une sauvegarde) */
+.erreur {
+    color: var(--rouge);
+    font-weight: 600;
+}
+
+/* ===== L'écran de démarrage (index.html) ===== */
+#demarrage {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: var(--fond);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.4s;
+}
+#demarrage img {
+    border-radius: 22px;
+    animation: apparition 0.6s ease-out;
+}
+.demarrage-nom {
+    font-family: var(--titres);
+    font-weight: 600;
+    font-size: 2rem;
+    margin: 16px 0 0;
+}
+.demarrage-appli {
+    color: var(--texte-doux);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    margin: 2px 0 0;
+}
+#demarrage.fini {
+    opacity: 0;
+}
+@keyframes apparition {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #demarrage img {
+        animation: none;
+    }
+    /* Pas de clignotement pour qui l'a demandé dans son téléphone : un cadre épais à la place */
+    .chrono.flash {
+        animation: none;
+        outline: 6px solid var(--accent);
+    }
+}
+
+/* ===== La page vitrine (index.html) ===== */
+.vitrine .logo-vitrine {
+    display: block;
+    margin: 24px 0 0;
+    border-radius: 16px;
+}
+.vitrine .accroche {
+    margin: 12px 0 0;
+    color: var(--texte-doux);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.vitrine h1 {
+    font-size: 2.4rem;
+    margin: 4px 0 12px;
+}
+.vitrine .intro {
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--texte-moyen);
+    margin: 0;
+}
+.vitrine h2 {
+    font-size: 1.3rem;
+    margin: 36px 0 12px;
+}
+.rassurance {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+    margin: 10px 0 0;
+}
+.pour-qui {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.pour-qui li {
+    background-color: var(--carte);
+    border: 1px solid var(--gris-clair);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+}
+.fonctions {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.fonctions li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background-color: var(--carte);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 8px;
+}
+.fonctions svg {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.fonctions h3 {
+    font-size: 1rem;
+    margin: 2px 0 4px;
+}
+.fonctions p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--texte-moyen);
+}
+.comment {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 8px;
+    counter-reset: etape;
+}
+.comment li {
+    counter-increment: etape;
+    position: relative;
+    background-color: var(--carte);
+    border-radius: 14px;
+    padding: 14px 14px 14px 58px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+.comment li::before {
+    content: counter(etape);
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    color: var(--sur-accent);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Le choix de la langue (vitrine et parcours de départ) ===== */
+.choix-langue {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+.choix-langue a {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--gris-clair);
+    color: var(--texte-doux);
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+.choix-langue a.actif {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--sur-accent);
+}
+
+/* ===== Installer l'application (page « Plus ») ===== */
+#installer-zone .modifier {
+    margin-top: 0;
+}
+
+/* ===== Le format (première étape du parcours) ===== */
+.modifier-ligne {
+    font-size: 0.9rem;
+    color: var(--texte-moyen);
+}
+
+/* ===== Toutes les charges : la colonne de ma catégorie ===== */
+.comparatif .ma-colonne {
+    background-color: var(--accent-pale);
+    font-weight: 600;
+}
+
+/* ===== Simulation en duo : qui fait quoi ===== */
+.chrono .etape-duo {
+    margin: 4px 0 0;
+    font-weight: 600;
+    color: var(--accent);
+}
+/* Les ronds des choix gardent leur taille, même quand le texte fait deux lignes */
+.question input[type="radio"] {
+    flex-shrink: 0;
+}
+
+/* ===== Répartiteur relais : le tableau des notes ===== */
+.tableau-defilant {
+    overflow-x: auto;
+}
+#relais-notes th, #relais-notes td {
+    padding: 4px 2px;
+}
+#relais-notes th {
+    font-size: 0.8rem;
+    max-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#relais-notes select {
+    width: 52px;
+    padding: 6px 4px;
+}
+#relais-notes td:first-child {
+    font-size: 0.85rem;
+}
