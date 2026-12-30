@@ -19,5 +19,15 @@ const seances = [
       { nom: "Tirage horizontal", series: 3, reps: "12" },
       { nom: "Curl biceps", series: 3, reps: "12" }
     ]
+  },
+  {
+    code: "jambes",
+    nom: "Jambes",
+    exercices: [
+      { nom: "Squat ou presse", series: 4, reps: "8-10" },
+      { nom: "Fentes marchées avec haltères", series: 3, reps: "10 par jambe" },
+      { nom: "Leg extension", series: 3, reps: "12-15" },
+      { nom: "Mollets", series: 3, reps: "12-15" }
+    ]
   }
 ];
