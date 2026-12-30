@@ -7,11 +7,11 @@ const ressentis = [t("ressenti.1", "Épuisant"), t("ressenti.2", "Dur"), t("ress
 // Le point nutrition, affiché sous les séances intenses
 const pointNutrition =
   '<details class="nutrition"><summary>' + t("nutrition.titre", "Point nutrition") + "</summary><ul>" +
-  "<li>" + t("nutrition.avant", "<strong>Avant :</strong> prends ton dernier repas 2 à 3 heures avant la séance. Si tu as faim plus tard, choisis une petite collation facile à digérer.") + "</li>" +
-  "<li>" + t("nutrition.pendant", "<strong>Pendant :</strong> bois régulièrement par petites gorgées, surtout s'il fait chaud ou si la séance est longue.") + "</li>" +
-  "<li>" + t("nutrition.long", "<strong>Séance longue ou très intense :</strong> une boisson d'effort, des électrolytes ou un gel apportant des glucides peuvent t'aider. Teste-les toujours à l'entraînement, jamais pour la première fois le jour de la course.") + "</li>" +
-  "<li>" + t("nutrition.apres", "<strong>Après :</strong> réhydrate-toi, puis prends un repas ou une collation avec des glucides et des protéines dans les heures qui suivent.") + "</li>" +
-  '</ul><p class="modifier">' + t("nutrition.avertissement", "Conseils généraux, qui ne remplacent pas l'avis d'un professionnel de santé. Pour des conseils adaptés à toi, consulte un médecin ou un diététicien-nutritionniste.") + "</p></details>";
+  "<li>" + t("nutrition.avant", "<strong>Avant :</strong> dernier repas 2 à 3 heures avant, petite collation si tu as faim.") + "</li>" +
+  "<li>" + t("nutrition.pendant", "<strong>Pendant :</strong> bois régulièrement, par petites gorgées.") + "</li>" +
+  "<li>" + t("nutrition.long", "<strong>Séance longue :</strong> boisson d'effort ou gel si besoin. Teste-les toujours à l'entraînement, jamais le jour de la course.") + "</li>" +
+  "<li>" + t("nutrition.apres", "<strong>Après :</strong> bois, puis mange des glucides et des protéines dans les heures qui suivent.") + "</li>" +
+  '</ul><p class="modifier">' + t("nutrition.avertissement", "Conseils généraux, qui ne remplacent pas l'avis d'un professionnel de santé.") + "</p></details>";
 
 const zone = document.getElementById("planning");
 const course = JSON.parse(localStorage.getItem("course"));
@@ -227,7 +227,7 @@ function afficherPlanning() {
     let etape = tFauteuil("reprise.etape1", "tu alternes course et marche, avec de moins en moins de marche.");
     if (semaineReprise >= REPRISE_CONTINU) etape = tFauteuil("reprise.etape2", "tu cours en continu, un peu plus longtemps chaque semaine.");
     if (semaineReprise >= REPRISE_RYTHME) etape = t("reprise.etape3", "le rythme revient, avec un premier fractionné souple.");
-    if (semaineReprise >= REPRISE_PHASE) etape = t("reprise.etape4", "tu suis les séances de la phase, sans VMA. Si ton kiné ou ton médecin est d'accord, réponds « Non » à la question sur la blessure pour passer aux séances complètes.");
+    if (semaineReprise >= REPRISE_PHASE) etape = t("reprise.etape4", "les séances de la phase, sans VMA. Si ton kiné ou ton médecin est d'accord, réponds « Non » à la question sur la blessure pour les séances complètes.");
     html += '<p class="adaptation">' + t("reprise.semaine", "Reprise après blessure, semaine {n} : {etape}", { n: semaineReprise + 1, etape: etape }) +
       " " + t("reprise.modifier", '<a href="questionnaire.html">Modifier mon profil</a>') + "</p>";
   }
@@ -292,7 +292,7 @@ function afficherPlanning() {
   }
   html += "</ul>";
   if (bonus > 0) {
-    html += '<p class="modifier">' + t("planning.bonusTexte", "Les séances sont rangées de la plus importante à la moins importante. Les séances « Bonus » sont un plus : si tu manques de temps ou d'envie cette semaine, ce sont elles que tu peux laisser de côté.") + "</p>";
+    html += '<p class="modifier">' + t("planning.bonusTexte", "Les séances sont rangées par importance. Si tu manques de temps, laisse les « Bonus » de côté.") + "</p>";
   }
 
   if (semaineCommencee) {
