@@ -48,6 +48,22 @@ function nomReps(reps) {
   return texteSur(String(reps).replace("par bras", t("reps.bras", "par bras")).replace("par jambe", t("reps.jambe", "par jambe")));
 }
 
+// "Squat ou Presse à cuisses" quand un remplaçant est prévu
+function nomAvecAutres(exercice) {
+  return [exercice.nom].concat(exercice.autres || []).map(nomExercice).join(" " + t("commun.ou", "ou") + " ");
+}
+
+// L'objectif d'une série : "8-10", ou "30-45 s" pour un exercice compté en temps
+function nomCible(exercice) {
+  return exercice.unite === "temps" ? texteSur(exercice.reps) + " s" : nomReps(exercice.reps);
+}
+
+// Une série notée : "8 × 40 kg", "45 s" ou "45 s à 10 kg"
+function nomSerie(serie) {
+  if (!serie.temps) return serie.reps + " × " + nomCharge(serie.charge);
+  return serie.reps + " s" + (serie.charge > 0 ? " " + t("series.avec", "à {charge}", { charge: nomCharge(serie.charge) }) : "");
+}
+
 // 42.5 -> "42,5" en français
 function nombre(valeur) {
   const texte = String(Math.round(valeur * 100) / 100);
@@ -86,13 +102,18 @@ function seriesDeTravail(exercice) {
   return exercice.faites.filter(function (serie) { return !serie.echauffement; });
 }
 
+// Les séries de travail d'un exercice, soit en temps, soit en répétitions : on ne compare pas les deux
+function seriesDuType(exercice, enTemps) {
+  return seriesDeTravail(exercice).filter(function (serie) { return (serie.temps === true) === enTemps; });
+}
+
 // La dernière fois que j'ai fait un exercice : { date, note, series } ou null
-function derniereFois(nom) {
+function derniereFois(nom, enTemps) {
   const journal = lireJournal();
   for (let i = journal.length - 1; i >= 0; i--) {
     const exercice = journal[i].exercices.find(function (e) { return e.nom === nom; });
-    if (exercice !== undefined && seriesDeTravail(exercice).length > 0) {
-      return { date: journal[i].date, note: exercice.note, series: seriesDeTravail(exercice) };
+    if (exercice !== undefined && seriesDuType(exercice, enTemps).length > 0) {
+      return { date: journal[i].date, note: exercice.note, series: seriesDuType(exercice, enTemps) };
     }
   }
   return null;
@@ -102,16 +123,18 @@ function derniereFois(nom) {
 function resumerSeries(series) {
   const premiere = series[0];
   const pareilles = series.every(function (s) { return s.charge === premiere.charge && s.reps === premiere.reps; });
+  const enTemps = series.some(function (s) { return s.temps; });
+  if (enTemps) return pareilles ? series.length + " × " + nomSerie(premiere) : series.map(nomSerie).join(" · ");
   if (pareilles) {
     return t("series.pareilles", "{n} × {reps} à {charge}", { n: series.length, reps: premiere.reps, charge: nomCharge(premiere.charge) })
       .replace("à poids du corps", "au poids du corps");
   }
-  return series.map(function (s) { return s.reps + " × " + nomCharge(s.charge); }).join(" · ");
+  return series.map(nomSerie).join(" · ");
 }
 
-// Le tonnage : charge × répétitions, pour toutes les séries de travail
+// Le tonnage : charge × répétitions, pour toutes les séries de travail (sans celles comptées en temps)
 function volume(series) {
-  return series.reduce(function (total, s) { return total + s.charge * s.reps; }, 0);
+  return series.reduce(function (total, s) { return total + (s.temps ? 0 : s.charge * s.reps); }, 0);
 }
 
 // ----- Le menu du bas -----

@@ -5,7 +5,7 @@
         <title data-t="materiel.titrePage">Matériel</title>
         <meta name="author" content="CHOUKATLI Myriam">
         <meta name="description" content="Accès au matériel">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="robots" content="noindex, nofollow">
         <link rel="stylesheet" href="../CSS/style.css">
         <link rel="manifest" href="../manifest.json">
@@ -15,6 +15,7 @@
         <script src="../JS/langues/en.js" defer></script>
         <script src="../JS/langue.js" defer></script>
         <script src="../JS/commun.js" defer></script>
+        <script src="../JS/options-materiel.js" defer></script>
         <script src="../JS/materiels.js" defer></script>
     </head>
     <body>
@@ -22,95 +23,8 @@
         <main>
             <h1 data-t="materiel.titre">Ton matériel</h1>
             <p data-t="materiel.intro">Indique le matériel auquel tu as accès : on s'en servira pour adapter tes tests et tes entraînements.</p>
-            <fieldset class="question">
-                <legend>SkiErg</legend>
-                <p data-t="materiel.qSki">As-tu accès à un SkiErg ?</p>
-                <label><input type="radio" name="ski" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="ski" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="ski-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="ski-adaptation">
-                        <option value="rameur" data-t="materiel.rameur">Rameur</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
-            <fieldset class="question">
-                <legend>Sled push</legend>
-                <p data-t="materiel.qSled">As-tu accès à un sled ?</p>
-                <label><input type="radio" name="push" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="push" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="push-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="push-adaptation">
-                        <option value="presse" data-t="materiel.presse">Presse à cuisses</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
-            <fieldset class="question">
-                <legend>Sled pull</legend>
-                <p data-t="materiel.qSled">As-tu accès à un sled ?</p>
-                <label><input type="radio" name="pull" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="pull" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="pull-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="pull-adaptation">
-                        <option value="tirage" data-t="materiel.tirage">Tirage horizontal</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
-            <fieldset class="question">
-                <legend data-t="materiel.row">Rameur</legend>
-                <p data-t="materiel.qRow">As-tu accès à un rameur ?</p>
-                <label><input type="radio" name="row" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="row" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="row-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="row-adaptation">
-                        <option value="velo" data-t="materiel.velo">Vélo</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
-            <fieldset class="question">
-                <legend>Farmers carry</legend>
-                <p data-t="materiel.qFarmer">As-tu accès à des kettlebells ?</p>
-                <label><input type="radio" name="farmer" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="farmer" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="farmer-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="farmer-adaptation">
-                        <option value="haltere" data-t="materiel.haltere">Haltères</option>
-                        <option value="bidon" data-t="materiel.bidon">Bidons</option>
-                        <option value="sac" data-t="materiel.sacs">Sacs lestés</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
-            <fieldset class="question">
-                <legend data-t="materiel.fente">Fentes</legend>
-                <p data-t="materiel.qFente">As-tu accès à un sandbag ?</p>
-                <label><input type="radio" name="fente" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="fente" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="fente-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="fente-adaptation">
-                        <option value="haltere" data-t="materiel.haltere">Haltères</option>
-                        <option value="disque" data-t="materiel.disque">Disques</option>
-                        <option value="sac" data-t="materiel.sacDos">Sac à dos lesté</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
-            <fieldset class="question">
-                <legend>Wall balls</legend>
-                <p data-t="materiel.qBall">As-tu accès à une medicine ball ?</p>
-                <label><input type="radio" name="ball" value="oui"> <span data-t="commun.oui">Oui</span></label>
-                <label><input type="radio" name="ball" value="non"> <span data-t="commun.non">Non</span></label>
-                <label id="ball-choix" hidden><span data-t="materiel.remplacer">Par quoi le remplacer ?</span>
-                    <select id="ball-adaptation">
-                        <option value="thruster" data-t="materiel.thruster">Thrusters avec haltères</option>
-                        <option value="squat" data-t="materiel.squat">Squats sautés</option>
-                        <option value="aucune" data-t="materiel.aucune">Aucune</option>
-                    </select>
-                </label>
-            </fieldset>
+            <p data-t="materiel.plusieurs">Pas le matériel de la course ? Coche tout ce que tu as à la place : tes séances changeront d'exercice d'une semaine à l'autre.</p>
+            <div id="questions-materiel"></div>
             <button id="enregistrer-materiel" data-t="materiel.enregistrer">Enregistrer mon matériel</button>
             <div id="message"></div>
         </main>

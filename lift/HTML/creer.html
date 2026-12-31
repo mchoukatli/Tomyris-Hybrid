@@ -5,7 +5,7 @@
         <title>Créer une séance · Tomyris Lift</title>
         <meta name="author" content="CHOUKATLI Myriam">
         <meta name="description" content="Créer sa propre séance">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="robots" content="noindex, nofollow">
         <meta name="theme-color" content="#f3eee5">
         <link rel="stylesheet" href="../CSS/style.css">
@@ -32,18 +32,24 @@
                 <div id="parties" role="group" aria-labelledby="titre-parties"></div>
             </div>
             <div class="station">
-                <h2 data-t="seance.ajouter">Ajouter un exercice</h2>
+                <h2 id="titre-ajout" data-t="seance.ajouter">Ajouter un exercice</h2>
                 <label><span data-t="creer.exercice">Exercice</span><select id="exercice"></select></label>
                 <div id="autre" hidden>
                     <label><span data-t="creer.autreNom">Nom de l'exercice</span><input type="text" id="autre-nom" maxlength="60" autocomplete="off"></label>
                     <label><span data-t="creer.autrePartie">Partie du corps</span><select id="autre-partie"></select></label>
                 </div>
+                <label><span data-t="creer.ou">Ou bien, si la machine est prise (facultatif)</span><select id="remplacant"></select></label>
+                <label id="autre-remplacant" hidden><span data-t="creer.autreRemplacant">Nom du remplaçant</span><input type="text" id="remplacant-nom" maxlength="60" autocomplete="off"></label>
+                <label><span data-t="creer.compter">Compter en</span>
+                    <select id="compte"><option value="reps" data-t="creer.enReps">Répétitions</option><option value="temps" data-t="creer.enTemps">Temps (secondes)</option></select>
+                </label>
                 <div class="deux-cases">
                     <label><span data-t="creer.series">Séries</span><input type="number" id="series" min="1" max="10" value="3" inputmode="numeric"></label>
-                    <label><span data-t="creer.reps">Répétitions visées</span><input type="text" id="reps" maxlength="20" value="8-10"></label>
+                    <label><span id="titre-reps" data-t="creer.reps">Répétitions visées</span><input type="text" id="reps" maxlength="20" value="8-10"></label>
                 </div>
                 <p id="erreur-exercice" class="erreur" role="alert"></p>
                 <button id="ajouter" class="secondaire" data-t="commun.ajouter">Ajouter</button>
+                <a href="#" id="annuler-modif" class="modifier" hidden data-t="creer.annuler">Annuler la modification</a>
             </div>
             <div class="station">
                 <h2 data-t="creer.maListe">Les exercices de ma séance</h2>

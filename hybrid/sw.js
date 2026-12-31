@@ -3,7 +3,7 @@
 // Ensuite, chaque page s'ouvre tout de suite depuis le cache, et se met à jour en arrière-plan.
 
 // À CHANGER à chaque nouvelle version mise en ligne (v2, v3…), pour que les téléphones récupèrent tout
-const VERSION = "v11";
+const VERSION = "v12";
 const CACHE = "hybrid-" + VERSION;
 
 // Tous les fichiers de l'application. Un nouveau fichier ? Ajoute-le ici.
@@ -43,6 +43,8 @@ const FICHIERS = [
   "./JS/commun.js",
   "./JS/courses.js",
   "./JS/format.js",
+  "./JS/muscu-materiel.js",
+  "./JS/options-materiel.js",
   "./JS/parties.js",
   "./JS/relais.js",
   "./JS/langue.js",

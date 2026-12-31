@@ -13,14 +13,26 @@ function pas(charge) {
   return charge < 80 ? 2.5 : 5;
 }
 
+// Un exercice compté en temps : on tient 5 secondes de plus quand tout est tenu sans que ce soit dur
+function conseilTemps(series, cible) {
+  const charge = Math.max.apply(null, series.map(function (s) { return s.charge; }));
+  const lourdes = series.filter(function (s) { return s.charge === charge; });
+  const tenu = Math.min.apply(null, lourdes.map(function (s) { return s.reps; }));
+  if (lourdes.length >= 2 && tenu >= cible.maxi && lourdes.every(function (s) { return s.ressenti !== "dur"; })) {
+    return { sens: "monter", charge: charge, reps: tenu + 5, texte: t("conseil.tempsPlus", "Tiens {n} secondes.", { n: tenu + 5 }) };
+  }
+  return { sens: "garder", charge: charge, texte: t("conseil.temps", "Vise {n} secondes à chaque série.", { n: Math.max(tenu, cible.maxi) }) };
+}
+
 // On regarde les séries de travail à la charge la plus lourde de la dernière fois :
 // - au moins 2 séries, toutes en haut de la fourchette et aucune « dur » : on monte
 // - la moitié des séries ou plus à la fois « dur » et sous la fourchette : on allège
 // - sinon : on garde la charge, et on vise une répétition de plus
 // Renvoie { sens: "monter" | "garder" | "alleger", charge, texte }
-function conseilCharge(series, reps) {
+function conseilCharge(series, reps, enTemps) {
   const cible = lireReps(reps);
   if (cible === null || series.length === 0) return null;
+  if (enTemps) return conseilTemps(series, cible);
   const charge = Math.max.apply(null, series.map(function (s) { return s.charge; }));
   const lourdes = series.filter(function (s) { return s.charge === charge; });
   const reussies = lourdes.length >= 2 && lourdes.every(function (s) { return s.reps >= cible.maxi && s.ressenti !== "dur"; });

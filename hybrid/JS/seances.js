@@ -7,21 +7,8 @@ const facteursNiveau = { "Débutant": 0.75, "Confirmé": 1, "Pro": 1.25 };
 // Les 8 stations, dans l'ordre de la course
 const ordreStations = ["ski", "push", "pull", "burpees", "row", "farmer", "fente", "ball"];
 
-// Pour chaque station : le nom de l'exercice et sa dose en séance de technique,
-// selon le matériel choisi dans « Mon matériel »
-const exercices = {
-  ski: { officiel: ["SkiErg", "250 m"], rameur: [t("seances.1", "Rameur (à la place du SkiErg)"), "250 m"], aucune: ["Burpees", t("seances.2", "15 répétitions")] },
-  push: { officiel: ["Sled push", t("seances.dose125", "2 × 12,5 m")], presse: [t("seances.3", "Presse à cuisses"), t("seances.4", "2 × 12 répétitions")], aucune: [t("seances.5", "Squats sautés"), t("seances.2", "15 répétitions")] },
-  pull: { officiel: ["Sled pull", t("seances.dose125", "2 × 12,5 m")], tirage: [t("seances.6", "Tirage horizontal"), t("seances.4", "2 × 12 répétitions")], aucune: [t("seances.7", "Gainage planche"), t("seances.8", "45 secondes")] },
-  burpees: { officiel: ["Burpee broad jumps", t("seances.9", "10 répétitions")] },
-  row: { officiel: [t("seances.10", "Rameur"), "250 m"], velo: [t("seances.11", "Vélo"), "1 minute"], aucune: [t("seances.12", "Montées de genoux"), "1 minute"] },
-  farmer: { officiel: ["Farmer carry (kettlebells)", "50 m"], haltere: [t("seances.13", "Farmer carry (haltères)"), "50 m"], bidon: [t("seances.14", "Farmer carry (bidons)"), "50 m"],
-    sac: [t("seances.15", "Farmer carry (sacs lestés)"), "50 m"], aucune: [t("seances.16", "Chaise contre un mur"), t("seances.8", "45 secondes")] },
-  fente: { officiel: [t("seances.17", "Fentes avec sandbag"), "20 m"], haltere: [t("seances.18", "Fentes avec haltères"), "20 m"], disque: [t("seances.19", "Fentes avec un disque"), "20 m"],
-    sac: [t("seances.20", "Fentes avec sac à dos lesté"), "20 m"], aucune: [t("seances.21", "Fentes au poids du corps"), "20 m"] },
-  ball: { officiel: ["Wall balls", t("seances.2", "15 répétitions")], thruster: [t("seances.23", "Thrusters avec haltères"), t("seances.22", "12 répétitions")], squat: [t("seances.5", "Squats sautés"), t("seances.2", "15 répétitions")],
-    aucune: [t("seances.24", "Squats au poids du corps"), t("seances.25", "20 répétitions")] }
-};
+// Les burpees se font sans matériel ; les autres stations sont dans options-materiel.js
+const exerciceBurpees = ["Burpee broad jumps", t("seances.9", "10 répétitions")];
 
 // Adaptive : les versions adaptées des stations, par famille de division
 // Pour chaque station : [avec le matériel], [sans matériel] (null = l'exercice habituel sans matériel)
@@ -63,8 +50,7 @@ const programmeMuscu = {
       [t("muscu.9", "Fentes marchées"), 3, t("muscu.8", "15 par jambe"), "fentes"],
       [t("muscu.10", "Squat lent (3 secondes à la descente)"), 3, "15", "squatlent"],
       [t("muscu.11", "Mollets sur une marche"), 3, "20", "mollets"]
-    ],
-    finisher: t("muscu.121", "3 × 15 wall balls (ou thrusters avec haltères, ou squats sautés)")
+    ]
   },
   post: {
     avec: [
@@ -80,8 +66,7 @@ const programmeMuscu = {
       [t("muscu.20", "Hip thrust avec un sac à dos lesté"), 3, "15"],
       [t("muscu.22", "Kickback fessier à quatre pattes"), 3, t("muscu.21", "15 par jambe"), "kickback"],
       [t("muscu.23", "Superman"), 3, "15", "superman"]
-    ],
-    finisher: t("muscu.122", "4 × 50 m de farmers carry (kettlebells, haltères ou sacs lestés)")
+    ]
   },
   push: {
     avec: [
@@ -97,8 +82,7 @@ const programmeMuscu = {
       [t("muscu.32", "Pike push-ups"), 3, "10", "pike"],
       [t("muscu.33", "Dips sur une chaise"), 3, "12", "dips"],
       [t("muscu.34", "Élévations latérales avec des bouteilles"), 3, "15", "lateral"]
-    ],
-    finisher: t("muscu.123", "4 × 12,5 m de sled push (sans sled : 3 × 10 burpees)")
+    ]
   },
   pull: {
     avec: [
@@ -114,8 +98,7 @@ const programmeMuscu = {
       [t("muscu.43", "Superman en Y puis en T"), 3, "12", "superman"],
       [t("muscu.44", "Curl avec un sac à dos lesté"), 3, "15"],
       [t("muscu.46", "Gainage planche"), 3, t("muscu.45", "45 secondes"), "gainage"]
-    ],
-    finisher: t("muscu.124", "3 × 250 m de rameur (sans rameur : 3 × 1 min de montées de genoux)")
+    ]
   },
   haut: {
     avec: [
@@ -131,8 +114,7 @@ const programmeMuscu = {
       [t("muscu.55", "Pike push-ups"), 3, "10", "pike"],
       [t("muscu.56", "Superman en Y puis en T"), 3, "12", "superman"],
       [t("muscu.57", "Dips sur une chaise"), 2, "12", "dips"]
-    ],
-    finisher: t("muscu.125", "3 × 250 m de SkiErg (sans SkiErg : 3 × 15 burpees)")
+    ]
   },
   bas: {
     avec: [
@@ -148,8 +130,7 @@ const programmeMuscu = {
       [t("muscu.69", "Fentes marchées"), 3, t("muscu.68", "15 par jambe"), "fentes"],
       [t("muscu.70", "Good morning avec un sac à dos lesté"), 3, "15", "goodmorning"],
       [t("muscu.71", "Mollets sur une marche"), 3, "20", "mollets"]
-    ],
-    finisher: t("muscu.126", "3 × 15 wall balls (ou thrusters avec haltères, ou squats sautés)")
+    ]
   },
   corps: {
     avec: [
@@ -167,8 +148,7 @@ const programmeMuscu = {
       [t("muscu.86", "Rowing inversé sous une table solide"), 3, "10"],
       [t("muscu.87", "Pike push-ups"), 3, "10", "pike"],
       [t("muscu.89", "Gainage planche"), 3, t("muscu.88", "45 secondes"), "gainage"]
-    ],
-    finisher: t("muscu.127", "2 tours : 15 wall balls puis 50 m de farmers carry")
+    ]
   }
 };
 // En fauteuil : le haut du corps seulement
@@ -187,8 +167,7 @@ const programmeMuscuAssis = {
       [t("muscu.97", "Poussées contre un élastique"), 3, "15"],
       [t("muscu.98", "Élévations latérales avec des bouteilles"), 3, "15", "lateral"],
       [t("muscu.99", "Triceps avec un élastique"), 3, "15"]
-    ],
-    finisher: t("muscu.128", "3 × 250 m de SkiErg assis (sans SkiErg : 3 × 1 min de propulsion rapide)")
+    ]
   },
   pull: {
     avec: [
@@ -204,8 +183,7 @@ const programmeMuscuAssis = {
       [t("muscu.108", "Face pull avec un élastique"), 3, "15"],
       [t("muscu.109", "Curl avec un sac lesté"), 3, "15"],
       [t("muscu.110", "Gainage assis, adapté à ta fonction de tronc"), 3, "30 s"]
-    ],
-    finisher: t("muscu.129", "3 × 250 m de rameur depuis ton fauteuil (sans rameur : 3 × 1 min de tirage à l'élastique)")
+    ]
   },
   haut: {
     avec: [
@@ -221,8 +199,7 @@ const programmeMuscuAssis = {
       [t("muscu.118", "Développé avec un sac lesté"), 3, "12"],
       [t("muscu.119", "Face pull avec un élastique"), 3, "15"],
       [t("muscu.120", "Gainage assis, adapté à ta fonction de tronc"), 2, "30 s"]
-    ],
-    finisher: t("muscu.130", "2 × 50 m en propulsion avec une kettlebell sur les genoux")
+    ]
   }
 };
 // Le type de séance -> sa partie du programme
@@ -552,23 +529,40 @@ const conseilsStations = {
 };
 
 // La version adaptée d'une station pour ma division, ou null s'il n'y en a pas
+// (sans le matériel de la station, on prend la version sans matériel)
 function exerciceAdaptive(station, sansMateriel) {
   const versions = exercicesAdaptive[familleAdaptive()];
   if (versions === undefined || versions[station] === undefined) return null;
-  const exercice = sansMateriel ? versions[station][1] : versions[station][0];
-  if (exercice === null) return null;
+  const remplacee = station !== "burpees" && choixMateriel(station) !== "officiel";
+  return sansMateriel || remplacee ? versions[station][1] : versions[station][0];
+}
+
+// L'exercice d'une station avec le matériel du jour : [nom, dose]
+// rang : avec plusieurs remplaçants, il change d'une semaine et d'une séance à l'autre
+function exerciceStation(station, sansMateriel, rang) {
+  const adaptee = exerciceAdaptive(station, sansMateriel);
+  if (adaptee !== null) return adaptee;
+  if (station === "burpees") return exerciceBurpees;
+  return exerciceMateriel(station, sansMateriel ? "aucune" : choixMateriel(station), rang);
+}
+
+// Le même, en une ligne : "Nom : dose"
+function exerciceDuJour(station, sansMateriel, rang) {
+  const exercice = exerciceStation(station, sansMateriel, rang);
   return t("seances.exerciceDose", "{nom} : {dose}", { nom: exercice[0], dose: exercice[1] });
 }
 
-// L'exercice d'une station avec le matériel du jour : "Nom (dose)"
-function exerciceDuJour(station, sansMateriel) {
-  const adaptee = exerciceAdaptive(station, sansMateriel);
-  if (adaptee !== null) return adaptee;
-  const materielHabituel = JSON.parse(localStorage.getItem("materiel")) || {};
-  let choix = materielHabituel[station] || "officiel";
-  if (sansMateriel) choix = "aucune";
-  const exercice = exercices[station][choix] || exercices[station].officiel;
-  return t("seances.exerciceDose", "{nom} : {dose}", { nom: exercice[0], dose: exercice[1] });
+// Les finishers de la muscu : [nombre de séries, station]
+const finishers = {
+  jambes: [[3, "ball"]], post: [[4, "farmer"]], push: [[2, "push"]], pull: [[3, "row"]], haut: [[3, "ski"]], bas: [[3, "ball"]], corps: [[2, "ball"], [2, "farmer"]]
+};
+const finishersAssis = { push: [[3, "ski"]], pull: [[3, "row"]], haut: [[2, "farmer"]] };
+
+function texteFinisher(partie, assis, sansMateriel, rang) {
+  return (assis && finishersAssis[partie] ? finishersAssis : finishers)[partie].map(function ([series, station]) {
+    const exercice = exerciceStation(station, sansMateriel, rang);
+    return t("finisher.series", "{n} séries de {nom} ({dose})", { n: series, nom: exercice[0], dose: exercice[1] });
+  }).join(t("finisher.puis", ", puis "));
 }
 
 // Multiplier un nombre par le facteur du niveau, sans descendre sous un minimum
@@ -622,6 +616,8 @@ function preparerSeance(type, options) {
   // La place de la semaine dans son cycle de 4 semaines (voir positionDansPhase dans calcul-planning.js)
   const position = options.position;
   const semaine = position.semaine;
+  // Avec plusieurs remplaçants pour une station, on change à chaque séance
+  const rangMateriel = options.numeroSemaine + (options.occurrence || 0);
   const allegee = semaine === 3;
   const occurrence = options.occurrence || 0;
   // Le travail du moment. En entraînement libre : un cycle « base », puis un cycle « construction », et ainsi de suite
@@ -630,6 +626,11 @@ function preparerSeance(type, options) {
   const deuxiemeCycle = options.phase === "libre" ? Math.floor(position.rang / 8) % 2 === 1 : Math.floor(position.rang / 4) % 2 === 1;
   const niveauChoisi = options.niveau;
   const profil = options.profil;
+  // La musculation : salle complète, sans matériel, ou avec une partie du matériel
+  const materielSalle = options.sansMateriel ? "aucune" : choixMateriel("muscu");
+  const sansMuscu = materielSalle === "aucune";
+  const muscuPartielle = Array.isArray(materielSalle) || (sansMuscu && (profil.zones || []).length > 0);
+  const materielPossede = Array.isArray(materielSalle) ? materielSalle : [];
   // Dès le niveau Confirmé : VMA, seuil et endurance fondamentale, et des séances qui remplissent le temps choisi
   const exigeant = profilExigeant(profil, niveauChoisi);
   const seanceLongue = exigeant && profil.duree >= 90;
@@ -950,25 +951,24 @@ function preparerSeance(type, options) {
     if (stationsRelais !== null) {
       // Relais : seulement mes 2 stations, plus de fois
       corps.push(liste(stationsRelais.map(function (station) {
-        return "<strong>" + exerciceDuJour(station, options.sansMateriel) + "</strong>";
+        return "<strong>" + exerciceDuJour(station, options.sansMateriel, rangMateriel) + "</strong>";
       })));
     } else {
       corps.push(liste(ordre.map(function (station) {
-        const ligne = exerciceDuJour(station, options.sansMateriel);
+        const ligne = exerciceDuJour(station, options.sansMateriel, rangMateriel);
         return faibles.includes(station) ? "<strong>" + ligne + t("seances.deuxFois", " · 2 fois (point faible)") + "</strong>" : ligne;
       })));
     }
     // Chaque semaine, 2 stations différentes à soigner, avec leur conseil technique
     if (stationsRelais === null) {
       const soignees = [0, 1].map(function (i) { return ordreStations[(options.numeroSemaine * 2 + occurrence * 4 + i) % ordreStations.length]; });
-      const nomCourt = function (station) { return exerciceDuJour(station, options.sansMateriel).split(/ ?: /)[0]; };
+      const nomCourt = function (station) { return exerciceDuJour(station, options.sansMateriel, rangMateriel).split(/ ?: /)[0]; };
       corps.push(t("technique.semaine", "À soigner cette semaine, en premier : {a} et {b}.", { a: "<strong>" + nomCourt(soignees[0]) + "</strong>", b: "<strong>" + nomCourt(soignees[1]) + "</strong>" }));
       resume = t("technique.resume", "{n} × les 8 stations, à soigner : {a} et {b}", { n: tours, a: nomCourt(soignees[0]), b: nomCourt(soignees[1]) });
       // Les conseils valent pour les vraies stations, pas pour les exercices de remplacement ni les versions Adaptive
-      const materielHabituel = JSON.parse(localStorage.getItem("materiel")) || {};
       if (famille === null && !options.sansMateriel) {
         for (const station of soignees) {
-          if ((materielHabituel[station] || "officiel") === "officiel") conseils.push(t("technique.conseil", "{nom} : {conseil}", { nom: "<strong>" + nomCourt(station) + "</strong>", conseil: conseilsStations[station] }));
+          if (station === "burpees" || choixMateriel(station) === "officiel") conseils.push(t("technique.conseil", "{nom} : {conseil}", { nom: "<strong>" + nomCourt(station) + "</strong>", conseil: conseilsStations[station] }));
         }
       }
     }
@@ -983,14 +983,14 @@ function preparerSeance(type, options) {
     minutesEstimees = 15 + seriesRenfo * 12;
     // Deux listes d'exercices : elles alternent d'un cycle à l'autre, et entre les 2 séances d'une même semaine
     const listeB = (position.cycle + occurrence) % 2 === 1;
-    const reps = repetitionsDuJour("10", 0, travail, deuxiemeCycle, semaine, options.sansMateriel || assis);
+    const reps = repetitionsDuJour("10", 0, travail, deuxiemeCycle, semaine, sansMuscu || assis);
     resume = assis ? t("seances.renfoResume", "5 exercices × {n} séries", { n: seriesRenfo }) : t("seances.renfoResume2", "5 exercices : {n} × {reps} répétitions", { n: seriesRenfo, reps: reps });
     corps.push(t("seances.renfoDetail", "{n} séries par exercice, 1 min 30 de repos :", { n: seriesRenfo }));
     const planche = t("renfo.planche", "Gainage planche : {n} secondes", { n: [30, 40, 45, 30][semaine] });
     const cote = t("renfo.cote", "Gainage sur le côté : {n} secondes par côté", { n: [20, 25, 30, 20][semaine] });
     const ligneRenfo = function (nom) { return t("renfo.ligne", "{nom} : {reps} répétitions", { nom: nom, reps: reps }); };
     const ligneJambe = function (nom) { return t("renfo.ligneJambe", "{nom} : {reps} par jambe", { nom: nom, reps: reps }); };
-    if (options.sansMateriel) {
+    if (sansMuscu) {
       corps.push(liste(listeB
         ? [ligneJambe(t("renfo.b1", "Squat bulgare, pied arrière sur une chaise")), ligneJambe(t("renfo.b2", "Pont fessier sur une jambe")), ligneRenfo("Pike push-ups"), ligneRenfo(t("renfo.b3", "Rowing avec un sac à dos lesté")), cote]
         : [ligneRenfo("Squats"), ligneJambe(t("renfo.a1", "Fentes")), ligneRenfo(t("renfo.a2", "Pompes (sur les genoux si besoin)")), ligneRenfo(t("renfo.a3", "Pont fessier")), planche]));
@@ -1000,13 +1000,27 @@ function preparerSeance(type, options) {
         : [ligneRenfo(t("renfo.a4", "Squat (goblet ou barre)")), ligneRenfo(t("renfo.a5", "Soulevé de terre jambes tendues")), ligneRenfo(t("renfo.a6", "Développé couché")), ligneRenfo(t("renfo.a7", "Tirage (rowing ou tirage horizontal)")), planche]));
       corps.push(consigneReserve(travail, semaine));
     }
+    // Avec une partie du matériel : les mêmes mouvements, avec ce que j'ai
+    if (muscuPartielle && !assis) {
+      const choisis = choisirExercices(listeB ? [["fentes", 1], ["hanches", 1], ["militaire", 1], ["vertical", 1]] : [["squat", 1], ["rdl", 1], ["couche", 1], ["rowing", 1]], materielPossede, profil.zones || [], false);
+      corps[1] = liste(choisis.map(function (e) {
+        const nombre = repetitionsDuJour(e[2], 0, travail, deuxiemeCycle, semaine, e[3]);
+        return /^[\d-]+$/.test(nombre) ? t("renfo.ligne", "{nom} : {reps} répétitions", { nom: e[0], reps: nombre }) : e[0] + (langue === "fr" ? " : " : ": ") + nombre;
+      }).concat(listeB ? cote : planche));
+      resume = t("seances.renfoResume", "5 exercices × {n} séries", { n: seriesRenfo });
+    }
     // En fauteuil : tout le travail passe par le haut du corps et le gainage
     if (assis) {
-      corps[1] = options.sansMateriel
+      corps[1] = sansMuscu
         ? liste([t("adaptive.r1", "Dips au fauteuil : 8 répétitions"), t("adaptive.r2", "Tirage avec un élastique : 12 répétitions"), t("adaptive.r3", "Développé avec un sac lesté ou des bouteilles : 12 répétitions"),
           t("adaptive.r4", "Rotations du buste : 10 par côté"), t("adaptive.r5", "Gainage assis, adapté à ta fonction de tronc : 30 secondes")])
         : liste([t("adaptive.r6", "Développé assis avec haltères : 10 répétitions"), t("adaptive.r7", "Tirage assis (poulie ou élastique) : 10 répétitions"), t("adaptive.r1", "Dips au fauteuil : 8 répétitions"),
           t("adaptive.r8", "Rotations du buste avec un médecine-ball : 10 par côté"), t("adaptive.r5", "Gainage assis, adapté à ta fonction de tronc : 30 secondes")]);
+      if (muscuPartielle) {
+        corps[1] = liste(choisirExercices([["a_dev", 1], ["a_rowing", 1], ["a_dips", 1], ["a_arriere", 1], ["a_tronc", 1]], materielPossede, profil.zones || [], listeB).map(function (e) {
+          return e[0] + (langue === "fr" ? " : " : ": ") + e[2];
+        }));
+      }
       // Les répétitions suivent aussi la semaine du cycle
       corps[1] = corps[1].replace(/: (\d+)/g, function (_, n) { return ": " + (Number(n) + [0, 2, 3, -2][semaine]); });
     }
@@ -1017,11 +1031,12 @@ function preparerSeance(type, options) {
     const partie = partiesMuscu[type];
     const programme = (assis && programmeMuscuAssis[partie]) ? programmeMuscuAssis[partie] : programmeMuscu[partie];
     // Copie des exercices, pour pouvoir ajuster les séries sans toucher au programme
-    let exercicesDuJour = (options.sansMateriel ? programme.sans : programme.avec).map(function (e) { return e.slice(); });
+    let exercicesDuJour = (sansMuscu ? programme.sans : programme.avec).map(function (e) { return e.slice(); });
     // Les exercices secondaires changent un cycle sur deux
-    if ((position.cycle + occurrence) % 2 === 1) {
+    const deuxiemeChoix = (position.cycle + occurrence) % 2 === 1;
+    if (deuxiemeChoix) {
       const variantes = (assis && variantesMuscuAssis[partie]) ? variantesMuscuAssis[partie] : variantesMuscu[partie];
-      const duMateriel = options.sansMateriel ? variantes.sans : variantes.avec;
+      const duMateriel = sansMuscu ? variantes.sans : variantes.avec;
       exercicesDuJour.forEach(function (e, i) {
         if (duMateriel[i] === undefined) return;
         e[0] = duMateriel[i][0];
@@ -1031,13 +1046,19 @@ function preparerSeance(type, options) {
     // 1 h 30 ou plus : 2 exercices de plus, et une série de plus sur les gros
     if (salleLongue) {
       const sensibles = (profil.zones || []).map(function (zone) { return Object.keys(remplacementsZones[zone] || {}); }).flat();
-      const supplements = (assis ? supplementsMuscuAssis : supplementsMuscu[partie])[options.sansMateriel ? "sans" : "avec"];
+      const supplements = (assis ? supplementsMuscuAssis : supplementsMuscu[partie])[sansMuscu ? "sans" : "avec"];
       exercicesDuJour.forEach(function (e, i) { if (i < 2) e[1]++; });
       exercicesDuJour = exercicesDuJour.concat(supplements.filter(function (e) { return !sensibles.includes(e[3]); }).map(function (e) { return e.slice(); }));
     }
+    // Avec une partie du matériel : les mêmes mouvements, avec les exercices que je peux faire
+    if (muscuPartielle) {
+      const listeMouvements = (assis && seancesMouvementsAssis[partie] ? seancesMouvementsAssis : seancesMouvements)[partie];
+      const choisis = choisirExercices(salleLongue ? listeMouvements : listeMouvements.slice(0, -2), materielPossede, profil.zones || [], deuxiemeChoix);
+      exercicesDuJour = choisis.map(function (e, i) { return [e[0], e[1] + (salleLongue && i < 2 ? 1 : 0), e[2], undefined, e[3]]; });
+    }
     // Les répétitions suivent la phase et la semaine
     exercicesDuJour.forEach(function (e, i) {
-      e[2] = repetitionsDuJour(e[2], i, travail, deuxiemeCycle, semaine, options.sansMateriel);
+      e[2] = repetitionsDuJour(e[2], i, travail, deuxiemeCycle, semaine, sansMuscu || e[4] === true);
     });
     // Zone à ménager : on remplace les exercices qui la sollicitent
     for (const zone of profil.zones || []) {
@@ -1068,6 +1089,7 @@ function preparerSeance(type, options) {
     const premier = exercicesDuJour[0];
     resume = /^\d/.test(premier[2])
       ? t("muscuSeance.resume2", "{n} exercices, les gros en {series} × {reps}", { n: exercicesDuJour.length, series: premier[1], reps: premier[2] })
+      : !sansMuscu ? t("muscuSeance.resumeSimple", "{n} exercices", { n: exercicesDuJour.length })
       : t("muscuSeance.resume3", "{n} exercices au poids du corps", { n: exercicesDuJour.length });
     if (avecFinisher) resume += t("muscuSeance.resumeFinisher", " + finisher");
     echauffement = assis ? t("muscuSeance.echauffementAssis", "5 min de propulsion ou d'ergocycle à bras, mobilité épaules et poignets, puis 2 séries légères du premier exercice.")
@@ -1081,7 +1103,7 @@ function preparerSeance(type, options) {
     corps.push(liste(exercicesDuJour.map(function (e) {
       return t("muscuSeance.ligne", "{nom} : {series} × {reps}", { nom: e[0], series: e[1], reps: e[2] });
     })));
-    if (options.sansMateriel) {
+    if (sansMuscu) {
       const tempo = {
         base: t("muscuSeance.tempoBase", "Répétitions lentes, avec toute l'amplitude."),
         construction: t("muscuSeance.tempoConstruction", "Descends en 3 secondes sur chaque répétition."),
@@ -1094,7 +1116,7 @@ function preparerSeance(type, options) {
     }
     if (!allegee && phase !== "affutage") conseils.push(t("muscuSeance.progression", "Toutes tes séries réussies ? Monte un peu la charge la prochaine fois."));
     if (avecFinisher) {
-      corps.push("<strong>" + t("muscuSeance.finisher", "Finisher Hyrox :") + "</strong> " + programme.finisher + ". " + consigneFinisher(travail, allegee));
+      corps.push("<strong>" + t("muscuSeance.finisher", "Finisher Hyrox :") + "</strong> " + texteFinisher(partie, assis, options.sansMateriel, rangMateriel) + ". " + consigneFinisher(travail, allegee));
     }
     retour = t("muscuSeance.retour", "5 min d'étirements doux.");
     conseilDuo = t("seances.55", "L'un fait sa série pendant que l'autre récupère : vous n'attendez jamais.");
@@ -1141,7 +1163,7 @@ function preparerSeance(type, options) {
     }
     const stations = [];
     for (let tour = 0; tour < tours; tour++) {
-      let ligne = t("seances.tourStation", "Tour {n} : {exercice}", { n: tour + 1, exercice: exerciceDuJour(choisies[tour], options.sansMateriel) });
+      let ligne = t("seances.tourStation", "Tour {n} : {exercice}", { n: tour + 1, exercice: exerciceDuJour(choisies[tour], options.sansMateriel, rangMateriel) });
       if (faibles.includes(choisies[tour])) ligne = "<strong>" + ligne + t("seances.pointFaible", " (point faible)") + "</strong>";
       stations.push(ligne);
     }
@@ -1190,8 +1212,16 @@ function preparerSeance(type, options) {
     } else if (allures !== null && (semaineReprise === null || semaineReprise >= REPRISE_PHASE)) {
       corps.push(t("seances.repere", "Allure de course : environ {allure} par km.", { allure: formaterAllure(allures.hyrox) }));
     }
-    if (options.sansMateriel) {
-      corps.push(t("seances.66", "Sans matériel : prends les exercices de la séance « Technique des stations »."));
+    // Les stations de cette simulation que je n'ai pas : par quoi les remplacer
+    const stationsSimu = chrono === "demi-1" ? ordreStations.slice(0, 4) : chrono === "demi-2" ? ordreStations.slice(4) : ordreStations;
+    const remplacees = stationsSimu.filter(function (station) {
+      return station !== "burpees" && (options.sansMateriel || choixMateriel(station) !== "officiel");
+    });
+    if (remplacees.length > 0) {
+      corps.push(t("seances.simuRemplacer", "Avec ton matériel, remplace ces stations, avec un effort de 3 à 5 minutes pour chacune :"));
+      corps.push(liste(remplacees.map(function (station) {
+        return t("seances.simuRemplacement", "{station} : {exercice}", { station: stationsMateriel[station].nom, exercice: exerciceStation(station, options.sansMateriel, rangMateriel)[0] });
+      })));
     }
     conseilDuo = t("seances.67", 'Répartissez les stations comme dans votre <a href="plan.html">plan de course</a>.');
   }

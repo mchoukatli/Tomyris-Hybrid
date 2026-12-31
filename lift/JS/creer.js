@@ -17,10 +17,13 @@ if (ancienne !== undefined) {
 const depuis = lireJournal().find(function (seance) { return seance.id === Number(new URLSearchParams(location.search).get("depuis")); });
 if (ancienne === undefined && depuis !== undefined) {
   for (const exercice of depuis.exercices) {
-    const reps = seriesDeTravail(exercice).map(function (serie) { return serie.reps; });
+    const enTemps = seriesDeTravail(exercice).some(function (serie) { return serie.temps; });
+    const reps = seriesDuType(exercice, enTemps).map(function (serie) { return serie.reps; });
     if (reps.length === 0) continue;
     const mini = Math.min.apply(null, reps), maxi = Math.max.apply(null, reps);
-    exercices.push({ nom: exercice.nom, series: reps.length, reps: mini === maxi ? String(mini) : mini + "-" + maxi });
+    const garde = { nom: exercice.nom, series: reps.length, reps: mini === maxi ? String(mini) : mini + "-" + maxi };
+    if (enTemps) garde.unite = "temps";
+    exercices.push(garde);
   }
 }
 
@@ -45,6 +48,15 @@ if (ancienne === undefined && depuis === undefined) {
 const menuExercice = document.getElementById("exercice");
 const zoneAutre = document.getElementById("autre");
 const menuPartie = document.getElementById("autre-partie");
+const menuRemplacant = document.getElementById("remplacant");
+const compterEn = brancherCompte({ compte: "compte", reps: "reps", titre: "titre-reps" });
+const zoneRemplacant = document.getElementById("autre-remplacant");
+const champRemplacant = document.getElementById("remplacant-nom");
+menuRemplacant.addEventListener("change", function () {
+  zoneRemplacant.hidden = menuRemplacant.value !== "autre";
+  if (!zoneRemplacant.hidden) champRemplacant.focus();
+});
+let enModification = null;   // l'exercice de la liste qu'on est en train de modifier
 
 // Une séance déjà remplie : on retrouve ses parties à partir de ses exercices
 function partiesDe(liste) {
@@ -53,12 +65,7 @@ function partiesDe(liste) {
   }).map(function (partie) { return partie.code; });
 }
 
-// La première partie du corps où se trouve un exercice
-function partieDe(nom) {
-  return parties.find(function (partie) { return exercicesDe(partie).includes(nom); });
-}
-
-let choisies = ancienne !== undefined && ancienne.parties !== undefined ? ancienne.parties.slice() : partiesDe(exercices);
+let choisies = ancienne !== undefined && ancienne.parties !== undefined ? Array.from(new Set(ancienne.parties.map(codeActuel))) : partiesDe(exercices);
 
 function afficherParties() {
   document.getElementById("parties").innerHTML = parties.map(function (partie) {
@@ -79,7 +86,7 @@ document.getElementById("parties").addEventListener("click", function (evenement
 function remplirMenu() {
   const avant = menuExercice.value;
   const visibles = parties.filter(function (partie) { return choisies.length === 0 || choisies.includes(partie.code); });
-  const vus = exercices.map(function (e) { return e.nom; });
+  const vus = exercices.filter(function (e) { return e !== enModification; }).map(function (e) { return e.nom; });
   function groupe(titre, noms) {
     const nouveaux = noms.filter(function (nom) { return !vus.includes(nom); });
     vus.push.apply(vus, nouveaux);
@@ -91,11 +98,20 @@ function remplirMenu() {
   // Ceux que j'ai notés en séance libre et qui n'ont pas de partie du corps
   const sansPartie = tousLesExercices().filter(function (nom) { return partieDe(nom) === undefined; });
   menuExercice.innerHTML = '<option value="">' + t("creer.choisir", "Choisis un exercice") + "</option>" +
-    visibles.map(function (partie) { return groupe(nomPartie(partie), exercicesDe(partie)); }).join("") +
+    visibles.flatMap(rubriquesDe).map(function ([titre, noms]) { return groupe(titre, noms); }).join("") +
     groupe(t("creer.sansPartie", "Mes exercices"), sansPartie) +
     '<option value="autre">' + t("creer.autre", "Un autre exercice…") + "</option>";
   menuExercice.value = avant;
   if (menuExercice.selectedIndex === -1) menuExercice.value = "";
+
+  // Le remplaçant : la même liste
+  const remplacantAvant = menuRemplacant.value;
+  menuRemplacant.innerHTML = '<option value="">' + t("creer.sansRemplacant", "Pas de remplaçant") + "</option>" +
+    Array.from(menuExercice.querySelectorAll("optgroup"), function (g) { return g.outerHTML; }).join("") +
+    '<option value="autre">' + t("creer.autre", "Un autre exercice…") + "</option>";
+  menuRemplacant.value = remplacantAvant;
+  if (menuRemplacant.selectedIndex === -1) menuRemplacant.value = "";
+  zoneRemplacant.hidden = menuRemplacant.value !== "autre";
 
   const partieAvant = menuPartie.value;
   menuPartie.innerHTML = visibles.map(function (partie) { return '<option value="' + partie.code + '">' + nomPartie(partie) + "</option>"; }).join("");
@@ -106,6 +122,7 @@ function remplirMenu() {
 menuExercice.addEventListener("change", function () {
   zoneAutre.hidden = menuExercice.value !== "autre";
   if (!zoneAutre.hidden) document.getElementById("autre-nom").focus();
+  compterEn(exercicesEnTemps.includes(menuExercice.value) ? "temps" : "reps");
 });
 
 function afficher() {
@@ -113,7 +130,8 @@ function afficher() {
   liste.innerHTML = exercices.length === 0
     ? '<p class="sous-titre">' + t("creer.vide", "Rien pour l'instant : ajoute ton premier exercice ci-dessus.") + "</p>"
     : '<ul class="chiffres">' + exercices.map(function (e, i) {
-      return "<li><span>" + nomExercice(e.nom) + "<small>" + e.series + " × " + nomReps(e.reps) + "</small></span><span>" +
+      return "<li><span>" + nomAvecAutres(e) + "<small>" + e.series + " × " + nomCible(e) + "</small>" +
+        '<a href="#" class="modifier changer" data-index="' + i + '">' + t("commun.modifier", "Modifier") + "</a></span><span>" +
         (i > 0 ? '<button class="supprimer monter" data-index="' + i + '" aria-label="' + t("creer.monter", "Monter") + '">↑</button>' : "") +
         '<button class="supprimer retirer" data-index="' + i + '" aria-label="' + t("creer.retirer", "Retirer") + '">×</button></span></li>';
     }).join("") + "</ul>";
@@ -124,13 +142,65 @@ function afficher() {
       afficher();
     });
   }
+  for (const lien of liste.querySelectorAll(".changer")) {
+    lien.addEventListener("click", function (evenement) {
+      evenement.preventDefault();
+      modifierExercice(exercices[Number(lien.dataset.index)]);
+    });
+  }
   for (const bouton of liste.querySelectorAll(".retirer")) {
     bouton.addEventListener("click", function () {
+      if (exercices[Number(bouton.dataset.index)] === enModification) finirModification();
       exercices.splice(Number(bouton.dataset.index), 1);
       afficher();
     });
   }
 }
+
+// Remettre un exercice de la liste dans le formulaire, pour le changer
+function modifierExercice(exercice) {
+  enModification = exercice;
+  // Ses parties du corps doivent être visibles pour qu'il soit dans la roulette
+  for (const nom of [exercice.nom].concat(exercice.autres || [])) {
+    const p = partieDe(nom);
+    if (choisies.length > 0 && p !== undefined && !exercicesVisibles().includes(nom)) choisies.push(p.code);
+  }
+  afficherParties();
+  remplirMenu();
+  menuExercice.value = exercice.nom;
+  menuRemplacant.value = (exercice.autres || [""])[0];
+  zoneAutre.hidden = true;
+  document.getElementById("series").value = exercice.series;
+  compterEn(exercice.unite === "temps" ? "temps" : "reps");
+  document.getElementById("reps").value = exercice.reps;
+  document.getElementById("titre-ajout").textContent = t("creer.modifierExercice", "Modifier l'exercice");
+  document.getElementById("ajouter").textContent = t("creer.valider", "Valider la modification");
+  document.getElementById("annuler-modif").hidden = false;
+  document.getElementById("erreur-exercice").textContent = "";
+  document.getElementById("titre-ajout").scrollIntoView({ block: "start" });
+}
+
+function exercicesVisibles() {
+  return parties.filter(function (partie) { return choisies.includes(partie.code); }).flatMap(exercicesDe);
+}
+
+function finirModification() {
+  enModification = null;
+  menuExercice.value = "";
+  menuRemplacant.value = "";
+  document.getElementById("series").value = 3;
+  document.getElementById("reps").value = "8-10";
+  compterEn("reps");
+  document.getElementById("titre-ajout").textContent = t("seance.ajouter", "Ajouter un exercice");
+  document.getElementById("ajouter").textContent = t("commun.ajouter", "Ajouter");
+  document.getElementById("annuler-modif").hidden = true;
+}
+
+document.getElementById("annuler-modif").addEventListener("click", function (evenement) {
+  evenement.preventDefault();
+  finirModification();
+  afficher();
+});
 
 document.getElementById("ajouter").addEventListener("click", function () {
   const erreur = document.getElementById("erreur-exercice");
@@ -142,17 +212,25 @@ document.getElementById("ajouter").addEventListener("click", function () {
     erreur.textContent = t("creer.erreurChoix", "Choisis un exercice dans la liste.");
     return;
   }
+  // Si l'exercice existe déjà (même écrit en anglais), on garde le nom connu
+  function nomConnu(ecrit) {
+    return tousLesExercices().find(function (n) { return t("exo." + n, n).toLowerCase() === ecrit.toLowerCase(); }) || ecrit;
+  }
   const autre = nom === "autre";
   if (autre) {
-    const ecrit = champAutre.value.trim();
-    // Si l'exercice existe déjà (même écrit en anglais), on garde le nom connu
-    nom = tousLesExercices().find(function (n) { return t("exo." + n, n).toLowerCase() === ecrit.toLowerCase(); }) || ecrit;
+    nom = nomConnu(champAutre.value.trim());
+  }
+  const autreRemplacant = menuRemplacant.value === "autre";
+  const remplacant = autreRemplacant ? nomConnu(champRemplacant.value.trim()) : menuRemplacant.value;
+  if (autreRemplacant && remplacant === "") {
+    erreur.textContent = t("creer.erreurRemplacant", "Écris le nom du remplaçant.");
+    return;
   }
   if (nom === "" || !Number.isInteger(series) || series < 1 || series > 10 || !/\d/.test(reps)) {
     erreur.textContent = t("creer.erreurExercice", "Indique le nom, le nombre de séries (1 à 10) et les répétitions visées.");
     return;
   }
-  if (exercices.some(function (e) { return e.nom === nom; })) {
+  if (exercices.some(function (e) { return e !== enModification && e.nom === nom; })) {
     erreur.textContent = t("creer.erreurDouble", "Cet exercice est déjà dans la séance.");
     return;
   }
@@ -162,9 +240,19 @@ document.getElementById("ajouter").addEventListener("click", function () {
     mesExercices[nom] = menuPartie.value;
     enregistrer("lift-exercices", mesExercices);
   }
-  exercices.push({ nom: nom, series: series, reps: reps });
+  // Un nouveau remplaçant est rangé avec l'exercice qu'il remplace
+  if (autreRemplacant && partieDe(remplacant) === undefined && partieDe(nom) !== undefined) {
+    mesExercices[remplacant] = partieDe(nom).code;
+    enregistrer("lift-exercices", mesExercices);
+  }
+  const nouveau = { nom: nom, series: series, reps: reps };
+  if (document.getElementById("compte").value === "temps") nouveau.unite = "temps";
+  if (remplacant !== "" && remplacant !== nom) nouveau.autres = [remplacant];
+  if (enModification === null) exercices.push(nouveau);
+  else exercices[exercices.indexOf(enModification)] = nouveau;
   champAutre.value = "";
-  menuExercice.value = "";
+  champRemplacant.value = "";
+  finirModification();
   afficher();
 });
 

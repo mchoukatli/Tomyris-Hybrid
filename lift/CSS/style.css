@@ -71,6 +71,17 @@
     --sur-accent: #121a1e;
     color-scheme: dark;
 }
+/* La place à laisser en bas de l'écran, pour les coins arrondis et la barre de l'iPhone */
+:root {
+    --bas-ecran: env(safe-area-inset-bottom, 0px);
+}
+@supports (-webkit-touch-callout: none) {
+    @media (display-mode: standalone) {
+        :root {
+            --bas-ecran: max(24px, env(safe-area-inset-bottom, 0px));
+        }
+    }
+}
 * {
     box-sizing: border-box;
 }
@@ -80,7 +91,8 @@ body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
     max-width: 600px;
     margin: 0 auto;
-    padding: 16px;
+    /* L'encoche de l'iPhone : le contenu ne passe pas dessous */
+    padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
 }
 h1 {
     color: var(--texte);
@@ -112,7 +124,7 @@ nav {
     justify-content: space-around;
     background-color: var(--carte);
     border-top: 1px solid var(--gris-clair);
-    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    padding: 6px max(10px, env(safe-area-inset-right)) calc(6px + var(--bas-ecran)) max(10px, env(safe-area-inset-left));
 }
 nav a {
     flex: 1;
@@ -140,7 +152,7 @@ nav a.actif {
     font-weight: 600;
 }
 body.avec-menu {
-    padding-bottom: 90px;
+    padding-bottom: calc(90px + var(--bas-ecran));
 }
 .question, .station {
     background-color: var(--carte);

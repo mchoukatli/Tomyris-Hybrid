@@ -23,7 +23,7 @@ function nbSeries(seance) {
 }
 
 function nouvelExercice(modele) {
-  return { nom: modele.nom, series: modele.series, reps: modele.reps, note: "", faites: [] };
+  return { nom: modele.nom, series: modele.series, reps: modele.reps, unite: modele.unite, autres: (modele.autres || []).slice(), note: "", faites: [] };
 }
 
 function commencer(modele) {
@@ -39,12 +39,14 @@ function commencer(modele) {
 
 // Le rappel de la dernière fois et le conseil
 function blocDerniereFois(exercice) {
-  const derniere = derniereFois(exercice.nom);
+  const derniere = derniereFois(exercice.nom, exercice.unite === "temps");
   if (derniere === null) {
-    return '<p class="sous-titre">' + t("seance.premiereFois", "Première fois : choisis une charge qui te laisse 2 ou 3 répétitions de réserve.") + "</p>";
+    return '<p class="sous-titre">' + (exercice.unite === "temps"
+      ? t("seance.premiereFoisTemps", "Première fois : arrête-toi quand tu sens que ta position se dégrade.")
+      : t("seance.premiereFois", "Première fois : choisis une charge qui te laisse 2 ou 3 répétitions de réserve.")) + "</p>";
   }
   let html = '<div class="derniere-fois"><p><strong>' + t("seance.derniereFois", "La dernière fois") + "</strong> (" + dateCourte(derniere.date) + ") : " + resumerSeries(derniere.series) + "</p>";
-  const conseil = conseilCharge(derniere.series, exercice.reps);
+  const conseil = conseilCharge(derniere.series, exercice.reps, exercice.unite === "temps");
   if (conseil !== null) html += '<p class="conseil-' + conseil.sens + '"><strong>' + t("seance.conseil", "Conseil") + "</strong> : " + conseil.texte + "</p>";
   if (derniere.note !== "") html += '<p class="note">« ' + texteSur(derniere.note) + " »</p>";
   return html + "</div>";
@@ -58,15 +60,15 @@ function valeursProposees(exercice) {
     return { charge: nombre(precedente.charge), reps: precedente.reps };
   }
   const cible = lireReps(exercice.reps);
-  const derniere = derniereFois(exercice.nom);
+  const derniere = derniereFois(exercice.nom, exercice.unite === "temps");
   if (derniere !== null) {
-    const conseil = conseilCharge(derniere.series, exercice.reps);
+    const conseil = conseilCharge(derniere.series, exercice.reps, exercice.unite === "temps");
     const charge = conseil === null ? derniere.series[0].charge : conseil.charge;
     // Après une hausse, on repart du bas de la fourchette
-    const reps = conseil !== null && conseil.sens === "monter" ? cible.mini : derniere.series[0].reps;
+    const reps = conseil !== null && conseil.sens === "monter" ? conseil.reps || cible.mini : derniere.series[0].reps;
     return { charge: nombre(charge), reps: reps };
   }
-  return { charge: "", reps: cible === null ? "" : cible.mini };
+  return { charge: exercice.unite === "temps" ? 0 : "", reps: cible === null ? "" : cible.mini };
 }
 
 function listeSeries(exercice) {
@@ -77,7 +79,7 @@ function listeSeries(exercice) {
     if (!serie.echauffement) numero++;
     const nom = serie.echauffement ? t("seance.echauffement", "Échauffement") : t("seance.serie", "Série {n}", { n: numero });
     html += "<li><span>" + nom + (serie.echauffement ? "" : "<small>" + ressentis[serie.ressenti] + "</small>") + "</span>" +
-      "<span><strong>" + serie.reps + " × " + nomCharge(serie.charge) + "</strong>" +
+      "<span><strong>" + nomSerie(serie) + "</strong>" +
       '<button class="supprimer" data-serie="' + i + '" aria-label="' + t("seance.supprimerSerie", "Supprimer cette série") + '">×</button></span></li>';
   });
   return html + "</ul>";
@@ -91,11 +93,93 @@ function caseNombre(id, texte, valeur) {
     '<button class="plus" data-case="' + id + '" aria-label="' + texte + ' : +">+</button></div></div>';
 }
 
+// Machine prise : les remplaçants prévus en un appui, ou n'importe quel exercice de la liste
+function blocChanger(exercice) {
+  let html = "";
+  if ((exercice.autres || []).length > 0) {
+    html += '<p class="aide">' + t("seance.aujourdhui", "Aujourd'hui, je fais :") + '</p><div class="ressentis choix-exercice"><button aria-pressed="true">' + nomExercice(exercice.nom) + "</button>" +
+      exercice.autres.map(function (nom) { return '<button aria-pressed="false" data-remplacant="' + texteSur(nom) + '">' + nomExercice(nom) + "</button>"; }).join("") + "</div>";
+  }
+  // Les exercices de la même partie du corps d'abord
+  const partie = partieDe(exercice.nom);
+  const rubriques = (partie === undefined ? parties : [partie].concat(parties.filter(function (p) { return p !== partie; }))).flatMap(rubriquesDe);
+  const deja = enCours.exercices.map(function (e) { return e.nom; });
+  html += '<details class="changer"><summary>' + t("seance.changer", "Machine prise ? Changer d'exercice") + '</summary><label>' + t("seance.remplacerPar", "Le remplacer par") +
+    '<select id="changer-pour"><option value="">' + t("creer.choisir", "Choisis un exercice") + "</option>" + rubriques.map(function ([titre, noms]) {
+      const possibles = noms.filter(function (nom) { return !deja.includes(nom); });
+      return possibles.length === 0 ? "" : '<optgroup label="' + titre + '">' + possibles.map(function (nom) { return '<option value="' + texteSur(nom) + '">' + nomExercice(nom) + "</option>"; }).join("") + "</optgroup>";
+    }).join("") + '</select></label><p class="sous-titre">' + t("seance.changerAide", "Seulement pour aujourd'hui : ta séance enregistrée ne change pas.") + "</p></details>";
+  return html + '<p id="erreur-changer" class="erreur" role="alert"></p>';
+}
+
+function changerExercice(nom) {
+  const exercice = enCours.exercices[enCours.ouvert];
+  if (enCours.exercices.some(function (e) { return e !== exercice && e.nom === nom; })) {
+    document.getElementById("erreur-changer").textContent = t("creer.erreurDouble", "Cet exercice est déjà dans la séance.");
+    return;
+  }
+  const faites = seriesDeTravail(exercice).length;
+  const nouveau = nouvelExercice(exercice);
+  nouveau.nom = nom;
+  // On garde l'ancien à portée de main, si la machine se libère
+  nouveau.autres = [exercice.nom].concat(exercice.autres || []).filter(function (n) { return n !== nom; }).slice(0, 3);
+  // Du temps vers des répétitions, ou l'inverse : on repart de l'objectif habituel
+  const enTemps = exercicesEnTemps.includes(nom) || (exercice.unite === "temps" && !exercicesEnTemps.includes(exercice.nom));
+  if (enTemps !== (exercice.unite === "temps")) {
+    nouveau.unite = enTemps ? "temps" : undefined;
+    nouveau.reps = enTemps ? "30-45" : "8-10";
+  }
+  if (exercice.faites.length === 0) {
+    enCours.exercices[enCours.ouvert] = nouveau;
+  } else {
+    // Des séries sont déjà notées : elles restent, et le nouvel exercice prend celles qui manquent
+    nouveau.series = Math.max(1, exercice.series - faites);
+    nouveau.autres = nouveau.autres.filter(function (n) { return n !== exercice.nom; });
+    exercice.series = Math.max(1, faites);
+    exercice.autres = [];
+    enCours.exercices.splice(enCours.ouvert + 1, 0, nouveau);
+    enCours.ouvert++;
+  }
+  sauver();
+  afficher();
+}
+
+// Le chrono d'un exercice compté en temps : il remplit la case, et sonne quand l'objectif est atteint
+let chronoEffort = null;
+
+function lancerChronoEffort(exercice) {
+  const bouton = document.getElementById("chrono-effort");
+  const champ = document.getElementById("reps");
+  if (chronoEffort !== null) {
+    clearInterval(chronoEffort);
+    chronoEffort = null;
+    bouton.textContent = t("seance.chrono", "Lancer le chrono");
+    return;
+  }
+  preparerSon();
+  if (enCours.finRepos !== null) arreterRepos();
+  const debut = Date.now();
+  const cible = lireNombre(champ.value) || lireReps(exercice.reps).mini;
+  let sonne = false;
+  champ.value = 0;
+  bouton.textContent = t("seance.chronoArret", "Arrêter le chrono");
+  chronoEffort = setInterval(function () {
+    const secondes = Math.floor((Date.now() - debut) / 1000);
+    champ.value = secondes;
+    if (secondes >= cible && !sonne) {
+      sonne = true;
+      signalFin();
+    }
+  }, 200);
+}
+
 function corpsExercice(exercice) {
   const valeurs = valeursProposees(exercice);
-  let html = blocDerniereFois(exercice) + listeSeries(exercice);
+  const enTemps = exercice.unite === "temps";
+  let html = blocChanger(exercice) + blocDerniereFois(exercice) + listeSeries(exercice);
   html += '<div class="saisie-serie">' + caseNombre("charge", t("seance.charge", "Charge (kg)"), valeurs.charge) +
-    caseNombre("reps", t("seance.reps", "Répétitions"), valeurs.reps) + "</div>";
+    caseNombre("reps", enTemps ? t("seance.secondes", "Temps (s)") : t("seance.reps", "Répétitions"), valeurs.reps) + "</div>";
+  if (enTemps) html += '<button class="secondaire petit" id="chrono-effort">' + t("seance.chrono", "Lancer le chrono") + "</button>";
   html += '<p class="aide">' + t("seance.comment", "Série faite ? Touche comment c'était :") + "</p>";
   html += '<div class="ressentis">';
   for (const cle in ressentis) {
@@ -110,6 +194,8 @@ function corpsExercice(exercice) {
 }
 
 function afficher() {
+  clearInterval(chronoEffort);
+  chronoEffort = null;
   document.getElementById("titre").innerHTML = nomSeance(enCours);
   let html = '<ul class="seances">';
   enCours.exercices.forEach(function (exercice, i) {
@@ -118,7 +204,7 @@ function afficher() {
     const complet = faites >= exercice.series;
     html += '<li class="seance' + (ouvert ? " ouverte" : "") + (complet ? " faite" : "") + '" data-index="' + i + '">';
     html += '<button class="seance-entete" aria-expanded="' + ouvert + '"><span class="rond" aria-hidden="true"></span>' +
-      '<span class="seance-titre"><strong>' + nomExercice(exercice.nom) + "</strong><span>" + exercice.series + " × " + nomReps(exercice.reps) +
+      '<span class="seance-titre"><strong>' + nomExercice(exercice.nom) + "</strong><span>" + exercice.series + " × " + nomCible(exercice) +
       " · " + t("seance.faites", "{n} sur {total} faites", { n: faites, total: exercice.series }) + "</span></span>" +
       '<span class="chevron" aria-hidden="true">' + (ouvert ? "▴" : "▾") + "</span></button>";
     if (ouvert) html += '<div class="seance-corps">' + corpsExercice(exercice) + "</div>";
@@ -129,8 +215,9 @@ function afficher() {
   html += '<details class="station" id="ajout"' + (enCours.exercices.length === 0 ? " open" : "") + "><summary>" + t("seance.ajouter", "Ajouter un exercice") + "</summary>" +
     "<label>" + t("creer.exercice", "Exercice") + '<input type="text" id="ajout-nom" list="exercices-connus" autocomplete="off"></label>' +
     '<datalist id="exercices-connus">' + tousLesExercices().map(function (nom) { return '<option value="' + nomExercice(nom) + '">'; }).join("") + "</datalist>" +
+    "<label>" + t("creer.compter", "Compter en") + '<select id="ajout-compte"><option value="reps">' + t("creer.enReps", "Répétitions") + '</option><option value="temps">' + t("creer.enTemps", "Temps (secondes)") + "</option></select></label>" +
     '<div class="deux-cases"><label>' + t("creer.series", "Séries") + '<input type="number" id="ajout-series" min="1" max="10" value="3" inputmode="numeric"></label>' +
-    "<label>" + t("creer.reps", "Répétitions visées") + '<input type="text" id="ajout-reps" value="8-10"></label></div>' +
+    '<label><span id="ajout-titre">' + t("creer.reps", "Répétitions visées") + '</span><input type="text" id="ajout-reps" value="8-10"></label></div>' +
     '<p id="erreur-ajout" class="erreur" role="alert"></p><button id="ajout-valider" class="secondaire">' + t("commun.ajouter", "Ajouter") + "</button></details>";
 
   html += '<p id="erreur-fin" class="erreur" role="alert"></p>';
@@ -151,11 +238,14 @@ function noterSerie(ressenti) {
     erreur.textContent = t("seance.erreurCharge", "Indique la charge en kg. Au poids du corps, mets 0.");
     return;
   }
-  if (!Number.isInteger(reps) || reps < 1 || reps > 200) {
-    erreur.textContent = t("seance.erreurReps", "Indique le nombre de répétitions.");
+  const enTemps = exercice.unite === "temps";
+  if (!Number.isInteger(reps) || reps < 1 || reps > (enTemps ? 3600 : 200)) {
+    erreur.textContent = enTemps ? t("seance.erreurTemps", "Indique le temps en secondes.") : t("seance.erreurReps", "Indique le nombre de répétitions.");
     return;
   }
-  exercice.faites.push({ charge: charge, reps: reps, ressenti: ressenti, echauffement: ressenti === null });
+  const serie = { charge: charge, reps: reps, ressenti: ressenti, echauffement: ressenti === null };
+  if (enTemps) serie.temps = true;
+  exercice.faites.push(serie);
 
   // Toutes les séries prévues sont faites : on ouvre l'exercice suivant qui n'est pas fini
   const faites = seriesDeTravail(exercice).length;
@@ -191,7 +281,8 @@ function ajouterExercice() {
     erreur.textContent = t("creer.erreurDouble", "Cet exercice est déjà dans la séance.");
     return;
   }
-  enCours.exercices.push(nouvelExercice({ nom: nom, series: series, reps: reps }));
+  const unite = document.getElementById("ajout-compte").value === "temps" ? "temps" : undefined;
+  enCours.exercices.push(nouvelExercice({ nom: nom, series: series, reps: reps, unite: unite }));
   enCours.ouvert = enCours.exercices.length - 1;
   sauver();
   afficher();
@@ -229,6 +320,11 @@ function brancher() {
     });
   }
   document.getElementById("ajout-valider").addEventListener("click", ajouterExercice);
+  const compterEn = brancherCompte({ compte: "ajout-compte", reps: "ajout-reps", titre: "ajout-titre" });
+  document.getElementById("ajout-nom").addEventListener("change", function () {
+    const ecrit = this.value.trim().toLowerCase();
+    if (exercicesEnTemps.some(function (nom) { return t("exo." + nom, nom).toLowerCase() === ecrit; })) compterEn("temps");
+  });
   document.getElementById("terminer").addEventListener("click", terminer);
   document.getElementById("abandonner").addEventListener("click", function (evenement) {
     evenement.preventDefault();
@@ -240,13 +336,21 @@ function brancher() {
   if (enCours.ouvert === null || enCours.exercices[enCours.ouvert] === undefined) return;
 
   const exercice = enCours.exercices[enCours.ouvert];
-  // Les boutons − et + : 1 répétition, ou 2,5 kg (1 kg sous 20 kg)
+  for (const bouton of zone.querySelectorAll("[data-remplacant]")) {
+    bouton.addEventListener("click", function () { changerExercice(bouton.dataset.remplacant); });
+  }
+  document.getElementById("changer-pour").addEventListener("change", function () {
+    if (this.value !== "") changerExercice(this.value);
+  });
+  const boutonChrono = document.getElementById("chrono-effort");
+  if (boutonChrono !== null) boutonChrono.addEventListener("click", function () { lancerChronoEffort(exercice); });
+  // Les boutons − et + : 1 répétition, 5 secondes, ou 2,5 kg (1 kg sous 20 kg)
   for (const bouton of zone.querySelectorAll(".moins, .plus")) {
     bouton.addEventListener("click", function () {
       const champ = document.getElementById(bouton.dataset.case);
       const valeur = lireNombre(champ.value) || 0;
       const monte = bouton.classList.contains("plus");
-      let ecart = 1;
+      let ecart = exercice.unite === "temps" ? 5 : 1;
       if (champ.id === "charge") ecart = valeur < 20 || (!monte && valeur === 20) ? 1 : 2.5;
       champ.value = nombre(Math.max(0, monte ? valeur + ecart : valeur - ecart));
     });

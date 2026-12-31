@@ -15,18 +15,28 @@ function meilleureSerie(series) {
 
 // La charge maximale estimée sur 1 répétition (formule d'Epley), fiable jusqu'à 12 répétitions environ
 function maxEstime(series) {
-  const valeurs = series.filter(function (s) { return s.charge > 0 && s.reps <= 12; })
+  const valeurs = series.filter(function (s) { return s.charge > 0 && s.reps <= 12 && !s.temps; })
     .map(function (s) { return s.reps === 1 ? s.charge : s.charge * (1 + s.reps / 30); });
   return valeurs.length === 0 ? null : Math.max.apply(null, valeurs);
+}
+
+// Un exercice est compté en temps si sa dernière fois l'était
+function compteEnTemps(nom) {
+  for (let i = journal.length - 1; i >= 0; i--) {
+    const exercice = journal[i].exercices.find(function (e) { return e.nom === nom; });
+    if (exercice !== undefined && seriesDeTravail(exercice).length > 0) return seriesDeTravail(exercice).some(function (s) { return s.temps; });
+  }
+  return false;
 }
 
 // Toutes les fois où un exercice a été fait : [{ id, date, series }]
 function passages(nom) {
   const liste = [];
+  const enTemps = compteEnTemps(nom);
   for (const seance of journal) {
     const exercice = seance.exercices.find(function (e) { return e.nom === nom; });
-    if (exercice !== undefined && seriesDeTravail(exercice).length > 0) {
-      liste.push({ id: seance.id, date: seance.date, series: seriesDeTravail(exercice) });
+    if (exercice !== undefined && seriesDuType(exercice, enTemps).length > 0) {
+      liste.push({ id: seance.id, date: seance.date, series: seriesDuType(exercice, enTemps) });
     }
   }
   return liste;
@@ -36,6 +46,7 @@ const mesures = {
   charge: { nom: t("mesure.charge", "Charge la plus lourde"), unite: " kg", calcul: function (series) { return meilleureSerie(series).charge; } },
   max: { nom: t("mesure.max", "Maximum estimé sur 1 répétition"), unite: " kg", calcul: maxEstime },
   volume: { nom: t("mesure.volume", "Charge totale soulevée"), unite: " kg", calcul: volume },
+  temps: { nom: t("mesure.temps", "Temps tenu sur la meilleure série"), unite: " s", calcul: function (series) { return Math.max.apply(null, series.map(function (s) { return s.reps; })); } },
   reps: { nom: t("mesure.reps", "Répétitions sur la meilleure série"), unite: "", calcul: function (series) { return Math.max.apply(null, series.map(function (s) { return s.reps; })); } }
 };
 
@@ -45,11 +56,16 @@ const mesures = {
 function recordsBattus(seance) {
   const battus = [];
   for (const exercice of seance.exercices) {
-    const series = seriesDeTravail(exercice);
+    const series = seriesDuType(exercice, compteEnTemps(exercice.nom));
     const avant = passages(exercice.nom).filter(function (p) { return p.date < seance.date || (p.date === seance.date && p.id < seance.id); });
     if (series.length === 0 || avant.length === 0) continue;
     const ancienne = Math.max.apply(null, avant.map(function (p) { return meilleureSerie(p.series).charge; }));
     const meilleure = meilleureSerie(series);
+    if (meilleure.temps && meilleure.charge === 0) {
+      const tenu = Math.max.apply(null, avant.flatMap(function (p) { return p.series; }).map(function (s) { return s.reps; }));
+      if (meilleure.reps > tenu) battus.push({ nom: exercice.nom, serie: meilleure, gain: meilleure.reps - tenu });
+      continue;
+    }
     if (meilleure.charge > ancienne) battus.push({ nom: exercice.nom, serie: meilleure, gain: meilleure.charge - ancienne });
   }
   return battus;
@@ -64,7 +80,7 @@ function carteBilan() {
   html += "<li><span>" + nomSeance(seance) + "</span><strong>" + t("bilan.series", "{n} séries", { n: series.length }) + "</strong></li>";
   if (volume(series) > 0) html += "<li><span>" + mesures.volume.nom + "</span><strong>" + nombre(volume(series)) + " kg</strong></li>";
   for (const record of recordsBattus(seance)) {
-    html += "<li><span>" + nomExercice(record.nom) + "<small>" + t("bilan.record", "Record battu") + '</small></span><strong class="gain">' + nomCharge(record.serie.charge) + " (+" + nombre(record.gain) + ")</strong></li>";
+    html += "<li><span>" + nomExercice(record.nom) + "<small>" + t("bilan.record", "Record battu") + '</small></span><strong class="gain">' + (record.serie.temps && record.serie.charge === 0 ? nomSerie(record.serie) : nomCharge(record.serie.charge)) + " (+" + nombre(record.gain) + ")</strong></li>";
   }
   html += "</ul>";
   // Une séance libre peut devenir une de mes séances
@@ -128,7 +144,8 @@ function carteProgression() {
   const fois = passages(exerciceChoisi);
   const auCorps = fois.every(function (p) { return meilleureSerie(p.series).charge === 0; });
   // Au poids du corps, seule la mesure des répétitions a un sens
-  const possibles = auCorps ? ["reps"] : ["charge", "max", "volume", "reps"];
+  const enTemps = compteEnTemps(exerciceChoisi);
+  const possibles = enTemps ? (auCorps ? ["temps"] : ["temps", "charge"]) : auCorps ? ["reps"] : ["charge", "max", "volume", "reps"];
   const mesure = possibles.includes(mesureChoisie) ? mesureChoisie : possibles[0];
   html += "<label>" + t("suivi.mesure", "Ce que montre la courbe") + '<select id="choix-mesure">' + possibles.map(function (cle) {
     return '<option value="' + cle + '"' + (cle === mesure ? " selected" : "") + ">" + mesures[cle].nom + "</option>";
@@ -144,7 +161,7 @@ function carteProgression() {
   const record = meilleureSerie(toutes);
   const max = maxEstime(toutes);
   html += '<h3>' + t("suivi.records", "Mes records") + '</h3><ul class="chiffres">';
-  html += "<li><span>" + (auCorps ? mesures.reps.nom : mesures.charge.nom) + '</span><strong class="record">' + record.reps + " × " + nomCharge(record.charge) + "</strong></li>";
+  html += "<li><span>" + (auCorps ? mesures[enTemps ? "temps" : "reps"].nom : mesures.charge.nom) + '</span><strong class="record">' + nomSerie(record) + "</strong></li>";
   if (max !== null) html += "<li><span>" + mesures.max.nom + "</span><strong>" + nombre(Math.round(max)) + " kg</strong></li>";
   html += "<li><span>" + t("suivi.fois", "Nombre de fois") + "</span><strong>" + fois.length + "</strong></li></ul>";
   if (max !== null) html += '<p class="sous-titre">' + t("suivi.estimation", "Le maximum est une estimation d'après tes séries : ne l'essaie pas seul·e.") + "</p>";

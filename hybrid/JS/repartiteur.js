@@ -1,20 +1,12 @@
 const stations = [
-  { nom: "SkiErg", id: "ski", total: 1000, unite: "m", pas: 50, quantiteTest: 250,
-    tests: { officiel: t("repartiteur.1", "250 m de SkiErg"), rameur: t("repartiteur.2", "250 m de rameur") } },
-  { nom: "Sled push", id: "push", total: 50, unite: "m", pas: 12.5, quantiteTest: 10,
-    tests: { officiel: t("repartiteur.3", "10 m de sled push"), presse: t("repartiteur.4", "20 répétitions à la presse à cuisses") } },
-  { nom: "Sled pull", id: "pull", total: 50, unite: "m", pas: 12.5, quantiteTest: 10,
-    tests: { officiel: t("repartiteur.5", "10 m de sled pull"), tirage: t("repartiteur.6", "20 répétitions de tirage horizontal") } },
-  { nom: "Burpee broad jumps", id: "burpee", total: 80, unite: "m", pas: 10, quantiteTest: 20,
-    tests: { officiel: t("repartiteur.7", "20 m de burpee broad jumps") } },
-  { nom: "Rameur", id: "row", total: 1000, unite: "m", pas: 50, quantiteTest: 250,
-    tests: { officiel: t("repartiteur.2", "250 m de rameur"), velo: t("repartiteur.8", "500 m de vélo") } },
-  { nom: "Farmers carry", id: "farmer", total: 200, unite: "m", pas: 50, quantiteTest: 50,
-    tests: { officiel: t("repartiteur.9", "50 m avec kettlebells"), haltere: t("repartiteur.10", "50 m avec haltères"), bidon: t("repartiteur.11", "50 m avec des bidons"), sac: t("repartiteur.12", "50 m avec des sacs lestés") } },
-  { nom: "Fentes sandbag", id: "fente", total: 100, unite: "m", pas: 10, quantiteTest: 20,
-    tests: { officiel: t("repartiteur.13", "20 m de fentes avec sandbag"), haltere: t("repartiteur.14", "20 m de fentes avec haltères"), disque: t("repartiteur.15", "20 m de fentes avec un disque"), sac: t("repartiteur.16", "20 m de fentes avec un sac à dos lesté") } },
-  { nom: "Wall balls", id: "ball", total: 100, unite: "rep", pas: 5, quantiteTest: 20,
-    tests: { officiel: "20 wall balls", thruster: t("repartiteur.17", "20 thrusters avec haltères"), squat: t("repartiteur.18", "20 squats sautés") } }
+  { nom: "SkiErg", id: "ski", total: 1000, unite: "m", pas: 50, quantiteTest: 250 },
+  { nom: "Sled push", id: "push", total: 50, unite: "m", pas: 12.5, quantiteTest: 10 },
+  { nom: "Sled pull", id: "pull", total: 50, unite: "m", pas: 12.5, quantiteTest: 10 },
+  { nom: "Burpee broad jumps", id: "burpee", total: 80, unite: "m", pas: 10, quantiteTest: 20 },
+  { nom: "Rameur", id: "row", total: 1000, unite: "m", pas: 50, quantiteTest: 250 },
+  { nom: "Farmers carry", id: "farmer", total: 200, unite: "m", pas: 50, quantiteTest: 50 },
+  { nom: "Fentes sandbag", id: "fente", total: 100, unite: "m", pas: 10, quantiteTest: 20 },
+  { nom: "Wall balls", id: "ball", total: 100, unite: "rep", pas: 5, quantiteTest: 20 }
 ];
 
 // Le nom d'une station à l'écran (le nom enregistré dans le plan reste en français)
@@ -45,7 +37,13 @@ function formatTemps(secondes) {
 }
 
 const texteMateriel = localStorage.getItem("materiel");
-const materiel = JSON.parse(texteMateriel) || {};
+
+function testMateriel(id, choix) {
+  if (id === "burpee") return t("repartiteur.7", "20 m de burpee broad jumps");
+  if (choix === "officiel") return stationsMateriel[id].officiel[2];
+  return stationsMateriel[id].choix.find(function (c) { return choix.includes(c[0]); })[4];
+}
+
 const zone = document.getElementById("stations");
 
 if (texteMateriel === null) {
@@ -55,7 +53,8 @@ if (texteMateriel === null) {
 }
 
 for (const station of stations) {
-  const choix = materiel[station.id] || "officiel";
+  // Les burpees n'ont pas besoin de matériel ; avec plusieurs remplaçants, on teste le premier de la liste
+  const choix = station.id === "burpee" ? "officiel" : choixMateriel(station.id);
   station.choix = choix;
   const carte = document.createElement("div");
   carte.className = "station";
@@ -68,7 +67,7 @@ for (const station of stations) {
     contenu += menuNiveau(station.id + "-b", t("repartiteur.partenaireB", "Partenaire B"));
   } else {
     station.mode = "temps";
-    contenu += "<p>" + t("repartiteur.test", "Test : {test}", { test: station.tests[choix] }) + "</p>";
+    contenu += "<p>" + t("repartiteur.test", "Test : {test}", { test: testMateriel(station.id, choix) }) + "</p>";
     contenu += champTemps(station.id + "-a", t("repartiteur.partenaireA", "Partenaire A"));
     contenu += champTemps(station.id + "-b", t("repartiteur.partenaireB", "Partenaire B"));
   }

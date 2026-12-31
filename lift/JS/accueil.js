@@ -10,7 +10,7 @@ function derniereDate(code) {
 function carteSeance(seance) {
   const date = derniereDate(seance.code);
   let html = '<li class="carte-seance"><a href="HTML/seance.html?s=' + encodeURIComponent(seance.code) + '">';
-  html += "<strong>" + nomSeance(seance) + "</strong><span>" + seance.exercices.map(function (e) { return nomExercice(e.nom); }).join(", ") + "</span>";
+  html += "<strong>" + nomSeance(seance) + "</strong><span>" + seance.exercices.map(nomAvecAutres).join(", ") + "</span>";
   html += "<small>" + t("accueil.nbExercices", "Exercices : {n}", { n: seance.exercices.length }) +
     (date === null ? "" : " · " + t("accueil.derniere", "dernière fois : {date}", { date: dateCourte(date) })) + "</small></a>";
   html += '<a class="lien-modifier" href="HTML/creer.html?s=' + encodeURIComponent(seance.code) + '">' + t("commun.modifier", "Modifier") + "</a>";
