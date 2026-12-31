@@ -19,8 +19,16 @@ const modeEquipe = new URLSearchParams(location.search).get("equipe") === "1" &&
 
 // En relais, avec mes parties choisies : seulement mes 2 parties (4 étapes) ; en équipe, les 8 parties
 const partiesRelais = modeEquipe ? null : mesPartiesRelais();
+
+// La demi-simulation : simulation.html?demi=1 (les 4 premiers tours) ou ?demi=2 (les 4 derniers)
+// C'est le bouton de la séance, dans le planning, qui ouvre la bonne moitié
+const demiDemandee = new URLSearchParams(location.search).get("demi");
+const demi = !modeEquipe && partiesRelais === null && (demiDemandee === "1" || demiDemandee === "2") ? Number(demiDemandee) : null;
+const premierTour = demi === 2 ? 4 : 0;
+
 const etapes = [];
 for (let i = 0; i < 8; i++) {
+  if (demi !== null && (i < premierTour || i >= premierTour + 4)) continue;
   if (partiesRelais !== null && !partiesRelais.includes(i)) continue;
   etapes.push(t("simulation.courseDistance", "Course {n} – {d}", { n: i + 1, d: distanceCourse }));
   etapes.push(stations[i]);
@@ -51,7 +59,7 @@ function texteDuo(index) {
   if (index % 2 === 0) {
     return t("simulation.duoCourse", "Courez ensemble");
   }
-  const nom = nomsPlan[(index - 1) / 2];
+  const nom = nomsPlan[premierTour + (index - 1) / 2];
   const station = planDuo.stations.find(function (s) { return s.nom === nom; });
   if (station === undefined) return "";
   const u = " " + station.unite;
@@ -260,10 +268,16 @@ function terminer() {
   // (en relais, les simulations de mes parties sont rangées à part, et comparées seulement avec les mêmes parties)
   let cleSimulations = partiesRelais !== null ? "simulationsRelais" : "simulations";
   if (modeEquipe) cleSimulations = "simulationsEquipe";
+  if (demi !== null) cleSimulations = "demiSimulations";
   const simulations = JSON.parse(localStorage.getItem(cleSimulations)) || [];
-  const comparables = partiesRelais !== null
-    ? simulations.filter(function (s) { return s.parties.join() === partiesRelais.join(); })
-    : simulations;
+  let comparables = simulations;
+  if (partiesRelais !== null) {
+    comparables = simulations.filter(function (s) { return s.parties.join() === partiesRelais.join(); });
+  }
+  // Une demi-simulation se compare seulement avec la même moitié : les stations ne sont pas les mêmes
+  if (demi !== null) {
+    comparables = simulations.filter(function (s) { return s.moitie === demi; });
+  }
   let comparaison = "";
   if (comparables.length > 0) {
     const ecart = total - comparables[comparables.length - 1].total;
@@ -271,7 +285,7 @@ function terminer() {
     comparaison = '<span class="' + (ecart < 0 ? "gain" : "perte") + '">' + signe + formaterDuree(Math.abs(ecart)) + "</span>" + t("simulation.precedente", " par rapport à la précédente");
   }
 
-  zoneNumero.textContent = t("simulation.terminee", "Simulation terminée");
+  zoneNumero.textContent = demi !== null ? t("simulation.demiTerminee", "Demi-simulation terminée") : t("simulation.terminee", "Simulation terminée");
   zoneNom.textContent = t("simulation.bravo", "Bravo !");
   if (zoneDuo !== null) zoneDuo.hidden = true;
   zoneEtape.textContent = formaterChrono(total);
@@ -311,17 +325,23 @@ function terminer() {
   // Enregistrer la simulation pour le suivi
   const nouvelle = { id: Date.now(), date: new Date().toISOString().slice(0, 10), total: total, temps: temps };
   if (partiesRelais !== null) nouvelle.parties = partiesRelais;
+  if (demi !== null) nouvelle.moitie = demi;
   if (modeEquipe) {
     nouvelle.noms = planRelais.noms;
     nouvelle.repartition = planRelais.repartition;
   }
   simulations.push(nouvelle);
+  if (demi !== null) trierParDate(simulations);
   localStorage.setItem(cleSimulations, JSON.stringify(simulations));
 }
 
 // Relais : on annonce le programme avant le départ
 if (partiesRelais !== null) {
   zoneNumero.textContent = t("simulation.relaisIntro", "Tes 2 parties de relais : 2 × (1 km + 1 station)");
+}
+if (demi !== null) {
+  document.querySelector("h1").textContent = t("simulation.demiTitre", "Demi-simulation");
+  zoneNumero.textContent = nomMoitie(demi) + " · 4 × (" + distanceCourse + " + 1 station)";
 }
 if (modeEquipe) {
   zoneNumero.textContent = t("simulation.equipeIntro", "Toute l'équipe : 8 parties, un seul chrono");

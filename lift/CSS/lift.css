@@ -1,0 +1,175 @@
+/* ===== Ce qui est propre à Lift (le reste est dans style.css) ===== */
+.marque {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.marque img {
+    border-radius: 12px;
+}
+#mes-seances {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.carte-seance {
+    background-color: var(--carte);
+    border-radius: 20px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+.carte-seance > a:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    text-decoration: none;
+    font-weight: normal;
+    color: var(--texte-moyen);
+}
+.carte-seance strong {
+    font-family: var(--titres);
+    font-size: 1.25rem;
+    color: var(--texte);
+}
+.carte-seance small, summary small {
+    color: var(--texte-doux);
+    font-weight: normal;
+}
+.lien-modifier {
+    display: inline-block;
+    padding: 0 16px 14px;
+    font-size: 0.9rem;
+}
+.derniere-fois {
+    background-color: var(--accent-pale);
+    border-radius: 12px;
+    padding: 4px 12px;
+}
+.derniere-fois p {
+    margin: 8px 0;
+}
+.conseil-monter strong {
+    color: var(--vert);
+}
+.saisie-serie, .deux-cases {
+    display: flex;
+    gap: 12px;
+}
+.case-nombre, .deux-cases label {
+    flex: 1;
+    min-width: 0;
+}
+.case-nombre > div {
+    display: flex;
+    align-items: stretch;
+}
+.case-nombre input[type="text"] {
+    min-width: 0;
+    margin: 0;
+    padding: 12px 2px;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 600;
+    border-radius: 0;
+}
+.case-nombre button {
+    width: 44px;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1.3rem;
+    background-color: var(--gris-clair);
+    color: var(--texte);
+    border-radius: 10px 0 0 10px;
+}
+.case-nombre button.plus {
+    border-radius: 0 10px 10px 0;
+}
+.aide {
+    margin: 16px 0 0;
+}
+.ressentis {
+    display: flex;
+    gap: 8px;
+}
+.ressentis button {
+    margin-top: 8px;
+    padding: 16px 4px;
+}
+.petit {
+    padding: 10px;
+    margin-top: 8px;
+    font-size: 0.9rem;
+}
+.supprimer {
+    width: 40px;
+    height: 40px;
+}
+body.avec-repos {
+    padding-bottom: 130px;
+}
+#repos {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background-color: var(--encre);
+    color: var(--sur-encre);
+}
+#repos-temps {
+    flex: 1;
+    max-width: 220px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+#repos button {
+    width: auto;
+    margin: 0;
+    padding: 12px 14px;
+    background: none;
+    color: inherit;
+    border: 1px solid currentColor;
+}
+#repos.fini {
+    background-color: var(--vert);
+    color: var(--sur-vert);
+}
+#repos.fini button {
+    display: none;
+}
+.bilan {
+    border: 2px solid var(--vert);
+}
+.detail-seance li > span:last-child {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+#parties {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#parties button {
+    width: auto;
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    background: none;
+    color: var(--texte);
+    border: 1px solid var(--bordure);
+}
+#parties button[aria-pressed="true"] {
+    background-color: var(--encre);
+    color: var(--sur-encre);
+    border-color: var(--encre);
+}

@@ -656,6 +656,7 @@ function preparerSeance(type, options) {
   let conseilDuo = "";
   let resume = "";
   let intervalles = null;   // pour le minuteur : { repetitions, effort, recup, distance } (effort null = à la distance)
+  let chrono = null;        // le chrono de simulation à ouvrir : "complete", "demi-1", "demi-2" ou rien
 
   if (type === "Course d'endurance") {
     // Pas d'échauffement à part : l'allure est déjà facile. Les 5 premières minutes très relâchées sont comptées dans la durée.
@@ -1156,6 +1157,7 @@ function preparerSeance(type, options) {
   }
 
   if (type === "Simulation") {
+    chrono = "complete";   // le chrono à ouvrir avec le bouton de la séance
     echauffement = assis ? t("adaptive.echauffementSimu", "15 min de propulsion lente et de mobilité des épaules, puis quelques répétitions légères de chaque station.")
       : t("seances.59", "15 min de footing lent et de gammes, puis quelques répétitions légères de chaque station.");
     if (dureeMax >= 120) {
@@ -1171,13 +1173,14 @@ function preparerSeance(type, options) {
       minutesEstimees = Math.min(dureeMax, 75);
       // Une fois les 4 premiers tours, une fois les 4 derniers
       const derniers = Math.floor(position.rang / 2) % 2 === 1;
+      chrono = derniers ? "demi-2" : "demi-1";
       resume += derniers ? t("seances.simuDerniers", ", les derniers tours") : t("seances.simuPremiers", ", les premiers tours");
       if (valeursDivision !== null) {
-        corps.push(derniers ? t("adaptive.demiSimuFin", "Les 4 derniers tours ({segment} + 1 station), du rameur aux wall balls, au rythme de la course. Note ton temps.", { segment: segment })
-          : t("adaptive.demiSimu", "Les 4 premiers tours ({segment} + 1 station), au rythme de la course. Note ton temps.", { segment: segment }));
+        corps.push(derniers ? t("adaptive.demiSimuFin", "Les 4 derniers tours ({segment} + 1 station), du rameur aux wall balls, au rythme de la course.", { segment: segment })
+          : t("adaptive.demiSimu", "Les 4 premiers tours ({segment} + 1 station), au rythme de la course.", { segment: segment }));
       } else {
-        corps.push(derniers ? t("seances.demiSimuFin", "Les 4 derniers tours (1 km + 1 station), du rameur aux wall balls, au rythme de la course. Note ton temps.")
-          : t("seances.63", "Les 4 premiers tours (1 km + 1 station), au rythme de la course. Note ton temps."));
+        corps.push(derniers ? t("seances.demiSimuFin", "Les 4 derniers tours (1 km + 1 station), du rameur aux wall balls, au rythme de la course.")
+          : t("seances.63", "Les 4 premiers tours (1 km + 1 station), au rythme de la course."));
       }
       conseils.push(t("seances.64", 'Si tu as 2 heures, fais la course complète avec la page <a href="simulation.html">Simulation</a>.'));
     }
@@ -1213,6 +1216,7 @@ function preparerSeance(type, options) {
   if (type === "Simulation" && mesPartiesRelais() !== null) {
     resume = t("seances.relaisSimuResume", "Tes 2 parties de relais, chronométrées");
     minutesEstimees = 45;
+    chrono = "complete";   // en relais, la page Simulation ne chronomètre déjà que mes parties
     corps = [t("seances.relaisSimu", "Tes 2 parties au rythme de la course, 3 à 5 min de récup entre les deux. Note tes temps :"),
       liste(mesPartiesRelais().map(function (numero) { return nomPartie(numero); }))];
     conseils = [t("seances.65", "Garde un rythme que tu peux tenir jusqu'au bout.")];
@@ -1297,7 +1301,7 @@ function preparerSeance(type, options) {
   // La durée estimée, ajoutée au résumé
   // (l'endurance affiche déjà sa durée totale, sauf quand la reprise alterne course et marche)
   if (type !== "Course d'endurance" || echauffement !== "") resume += " · ≈ " + minutesEstimees + " min";
-  return { resume: resume, echauffement: echauffement, corps: corps, conseils: conseils, minutes: minutesEstimees, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive, intervalles: intervalles, objectif: objectif };
+  return { resume: resume, echauffement: echauffement, corps: corps, conseils: conseils, minutes: minutesEstimees, retour: retour, conseilDuo: conseilDuo, conseilAdaptive: conseilAdaptive, intervalles: intervalles, chrono: chrono, objectif: objectif };
 }
 
 // Une ligne courte pour la liste : "6 × 1 min vite"
@@ -1325,6 +1329,12 @@ function contenuSeance(type, options) {
     if (i.serie > 0) adresse += "&serie=" + i.serie + "&pause=" + i.pause;
     if (i.allure !== undefined) adresse += "&allure=" + encodeURIComponent(i.allure) + "&zone=" + i.zone + "&base=" + i.base;
     html += '<a class="bouton secondaire" href="' + adresse + '">' + t("minuteur.lancer", "Lancer le minuteur") + "</a>";
+  }
+  // La simulation : un bouton vers le bon chrono (complète, 4 premiers tours ou 4 derniers)
+  if (seance.chrono === "complete") {
+    html += '<a class="bouton" href="simulation.html">' + t("seances.lancerSimu", "Lancer la simulation") + "</a>";
+  } else if (seance.chrono !== null) {
+    html += '<a class="bouton" href="simulation.html?demi=' + seance.chrono.slice(-1) + '">' + t("seances.lancerDemi", "Lancer la demi-simulation") + "</a>";
   }
   if (seance.retour !== "") {
     html += "<p><strong>" + t("seances.retour", "Retour au calme :") + "</strong> " + seance.retour + "</p>";

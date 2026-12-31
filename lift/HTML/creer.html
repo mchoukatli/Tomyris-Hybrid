@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Créer une séance · Tomyris Lift</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Créer sa propre séance">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="theme-color" content="#f3eee5">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="stylesheet" href="../CSS/lift.css">
+        <link rel="manifest" href="../manifest.json">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/catalogue.js" defer></script>
+        <script src="../JS/seances.js" defer></script>
+        <script src="../JS/creer.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <a href="../index.html" class="retour" data-t="commun.retour">‹ Retour aux séances</a>
+            <h1 data-t="accueil.creer">Créer ma séance</h1>
+            <div class="station">
+                <label><span data-t="creer.nom">Nom de la séance</span><input type="text" id="nom" maxlength="40"></label>
+                <h2 id="titre-parties" data-t="creer.parties">Quelles parties du corps ?</h2>
+                <p class="sous-titre" data-t="creer.partiesAide">Choisis-en une ou plusieurs : la liste ne montre que leurs exercices.</p>
+                <div id="parties" role="group" aria-labelledby="titre-parties"></div>
+            </div>
+            <div class="station">
+                <h2 data-t="seance.ajouter">Ajouter un exercice</h2>
+                <label><span data-t="creer.exercice">Exercice</span><select id="exercice"></select></label>
+                <div id="autre" hidden>
+                    <label><span data-t="creer.autreNom">Nom de l'exercice</span><input type="text" id="autre-nom" maxlength="60" autocomplete="off"></label>
+                    <label><span data-t="creer.autrePartie">Partie du corps</span><select id="autre-partie"></select></label>
+                </div>
+                <div class="deux-cases">
+                    <label><span data-t="creer.series">Séries</span><input type="number" id="series" min="1" max="10" value="3" inputmode="numeric"></label>
+                    <label><span data-t="creer.reps">Répétitions visées</span><input type="text" id="reps" maxlength="20" value="8-10"></label>
+                </div>
+                <p id="erreur-exercice" class="erreur" role="alert"></p>
+                <button id="ajouter" class="secondaire" data-t="commun.ajouter">Ajouter</button>
+            </div>
+            <div class="station">
+                <h2 data-t="creer.maListe">Les exercices de ma séance</h2>
+                <div id="exercices"></div>
+                <label id="zone-modele" hidden><span data-t="creer.modele">Partir d'un modèle (facultatif)</span>
+                    <select id="modele"><option value="" data-t="creer.sansModele">Non, je pars de zéro</option></select>
+                </label>
+            </div>
+            <p id="erreur" class="erreur" role="alert"></p>
+            <button id="enregistrer" data-t="creer.enregistrer">Enregistrer ma séance</button>
+            <a href="#" id="supprimer" class="modifier" hidden data-t="creer.supprimer">Supprimer cette séance</a>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+        </footer>
+    </body>
+</html>

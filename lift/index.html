@@ -7,16 +7,39 @@
         <meta name="description" content="Suivi des charges en musculation">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
+        <meta name="theme-color" content="#f3eee5">
         <link rel="stylesheet" href="CSS/style.css">
+        <link rel="stylesheet" href="CSS/lift.css">
+        <link rel="manifest" href="manifest.json">
         <link rel="icon" href="IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="IMG/icone-180.png">
+        <script src="JS/langues/en.js" defer></script>
+        <script src="JS/langue.js" defer></script>
+        <script src="JS/commun.js" defer></script>
+        <script src="JS/catalogue.js" defer></script>
         <script src="JS/seances.js" defer></script>
         <script src="JS/accueil.js" defer></script>
     </head>
     <body>
+        <nav></nav>
         <main>
-            <h1>Tomyris Lift</h1>
-            <p>Choisis ta séance du jour.</p>
-            <div id="liste-seances"></div>
+            <div class="marque">
+                <img src="IMG/icone-180.png" alt="" width="48" height="48">
+                <h1>Tomyris Lift</h1>
+            </div>
+            <div id="en-cours"></div>
+            <p id="intro" data-t="accueil.intro">Choisis ta séance du jour.</p>
+            <ul id="mes-seances"></ul>
+            <div class="station" id="vide">
+                <h2 data-t="accueil.videTitre">Ajoute tes séances</h2>
+                <p data-t="accueil.vide1">Crée une séance avec tes exercices : tu la retrouveras ici à chaque entraînement.</p>
+                <p data-t="accueil.vide2">Tu es déjà à la salle ? Lance une séance libre, note ce que tu fais, et garde-la à la fin.</p>
+            </div>
+            <a class="bouton" href="HTML/creer.html" data-t="accueil.creer">Créer ma séance</a>
+            <a class="bouton secondaire" href="HTML/seance.html?s=libre" data-t="accueil.libre">Séance libre</a>
         </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+        </footer>
     </body>
 </html>

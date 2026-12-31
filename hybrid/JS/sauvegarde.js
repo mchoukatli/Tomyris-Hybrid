@@ -10,6 +10,13 @@ const zoneConfirmation = document.getElementById("sauvegarde-confirmation");
 const zoneMessageSauvegarde = document.getElementById("sauvegarde-message");
 const zoneErreurSauvegarde = document.getElementById("sauvegarde-erreur");
 const zoneDerniere = document.getElementById("sauvegarde-derniere");
+// Tomyris Lift est sur le même site : ses données commencent par « lift- », on n'y touche jamais
+function effacerHybrid() {
+  for (const cle of Object.keys(localStorage)) {
+    if (!cle.startsWith("lift-")) localStorage.removeItem(cle);
+  }
+}
+
 let sauvegardeLue = null;   // la sauvegarde choisie, en attente de confirmation
 
 // "2026-12-17T19:30:00.000Z" -> "17 décembre 2026"
@@ -34,7 +41,7 @@ boutonExporter.addEventListener("click", function () {
   const donnees = {};
   for (let i = 0; i < localStorage.length; i++) {
     const cle = localStorage.key(i);
-    donnees[cle] = localStorage.getItem(cle);
+    if (!cle.startsWith("lift-")) donnees[cle] = localStorage.getItem(cle);
   }
   const sauvegarde = { application: "Tomyris Hybrid", version: 1, date: maintenant.toISOString(), donnees: donnees };
 
@@ -85,9 +92,9 @@ champFichier.addEventListener("change", function () {
 
 // 4. Remplacer les données par celles de la sauvegarde, puis repartir de l'accueil
 document.getElementById("sauvegarde-remplacer").addEventListener("click", function () {
-  localStorage.clear();
+  effacerHybrid();
   for (const cle in sauvegardeLue.donnees) {
-    localStorage.setItem(cle, String(sauvegardeLue.donnees[cle]));
+    if (!cle.startsWith("lift-")) localStorage.setItem(cle, String(sauvegardeLue.donnees[cle]));
   }
   location.href = localStorage.getItem("parcoursTermine") === "oui" ? "mon-parcours.html" : "../index.html";
 });
@@ -95,7 +102,7 @@ document.getElementById("sauvegarde-remplacer").addEventListener("click", functi
 // Effacer toutes mes données (le droit à l'effacement, directement dans l'application)
 document.getElementById("donnees-effacer").addEventListener("click", function () {
   if (confirm(t("donnees.effacerConfirmer", "Effacer toutes tes données de ce téléphone ? Cette action est définitive."))) {
-    localStorage.clear();
+    effacerHybrid();
     sessionStorage.clear();
     location.href = "../index.html";
   }

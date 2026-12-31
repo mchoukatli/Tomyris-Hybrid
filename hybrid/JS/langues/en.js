@@ -402,7 +402,7 @@ traductions.en = {
   "seances.60": "The full race, timed",
   "seances.61": "The full race: 8 × (1 km + 1 station), with the timer on the <a href=\"simulation.html\">Simulation</a> page.",
   "seances.62": "Half simulation: 4 × (1 km + 1 station)",
-  "seances.63": "The first 4 rounds (1 km + 1 station), at race rhythm. Write down your time.",
+  "seances.63": "The first 4 rounds (1 km + 1 station), at race rhythm.",
   "seances.64": "If you have 2 hours, do the full race with the <a href=\"simulation.html\">Simulation</a> page.",
   "seances.65": "Keep a rhythm you can hold to the end.",
   "seances.66": "No equipment: use the exercises from the “Station technique” session.",
@@ -784,7 +784,7 @@ traductions.en = {
   "adaptive.echauffementSimu": "15 min of slow pushing and shoulder mobility, then a few light reps of each station.",
   "adaptive.simuComplete": "The full race: 8 × ({segment} + 1 station), with the timer on the <a href=\"simulation.html\">Simulation</a> page.",
   "adaptive.demiSimuResume": "Half simulation: 4 × ({segment} + 1 station)",
-  "adaptive.demiSimu": "The first 4 rounds ({segment} + 1 station), at race rhythm. Write down your time.",
+  "adaptive.demiSimu": "The first 4 rounds ({segment} + 1 station), at race rhythm.",
   "adaptive.recup1": "20 to 30 very light min: pushing, arm cycling, swimming or adapted rowing.",
   "adaptive.recup2": "Then 10 min of mobility: shoulders, wrists, neck and back.",
   "adaptive.coursAssis2": "go by feel: in a wheelchair, paces in minutes per kilometre don't apply.",
@@ -1595,8 +1595,8 @@ traductions.en = {
   "muscuSeance.tempoIntensite": "Lower with control, come up fast.",
   "muscuSeance.tempoAffutage": "Stop every set well before fatigue.",
   "seances.enchainementDistance": "{n} rounds without a break ({d} run + 1 station):",
-  "adaptive.demiSimuFin": "The last 4 rounds ({segment} + 1 station), from the rower to the wall balls, at race rhythm. Write down your time.",
-  "seances.demiSimuFin": "The last 4 rounds (1 km + 1 station), from the rower to the wall balls, at race rhythm. Write down your time.",
+  "adaptive.demiSimuFin": "The last 4 rounds ({segment} + 1 station), from the rower to the wall balls, at race rhythm.",
+  "seances.demiSimuFin": "The last 4 rounds (1 km + 1 station), from the rower to the wall balls, at race rhythm.",
 
   // --- VMA, seuil et endurance fondamentale ---
   "allures.vma": "Estimated VO2 max pace",
@@ -1717,5 +1717,24 @@ traductions.en = {
 
   // --- Le questionnaire déjà rempli ---
   "questionnaire.dejaRempli": "Your answers are already selected. Change only what's different, then confirm.",
-  "questionnaire.aCompleter": "Your answers are already selected, except a few the app didn't save before. Fill them in one last time: they'll be kept."
+  "questionnaire.aCompleter": "Your answers are already selected, except a few the app didn't save before. Fill them in one last time: they'll be kept.",
+
+  // --- Les demi-simulations ---
+  "seances.lancerSimu": "Start the simulation",
+  "seances.lancerDemi": "Start the half simulation",
+  "simulation.demiTitre": "Half simulation",
+  "simulation.demiTerminee": "Half simulation complete",
+  "demi.premiers": "First 4 rounds",
+  "demi.derniers": "Last 4 rounds",
+  "demi.titre": "My half simulations",
+  "demi.toutes": "All my half simulations ({n})",
+  "demi.saisir": "Enter a half simulation by hand",
+  "demi.laquelle": "Which rounds?",
+  "demi.date": "Date",
+  "demi.etapes": "Time for each step (optional)",
+  "demi.etapesAide": "Fill in all 8 steps: the total is worked out for you.",
+  "demi.erreurDate": "Enter the date, today or earlier.",
+  "demi.erreurTemps": "Check the times: seconds go from 0 to 59.",
+  "demi.erreurEtapes": "Fill in all 8 steps, or leave them all empty.",
+  "demi.erreurTotal": "Enter your total time, or the time for each step."
 };

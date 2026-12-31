@@ -194,6 +194,18 @@ function simulationsCompletes() {
   });
 }
 
+// Les demi-simulations (4 tours) sont rangées à part, dans "demiSimulations" :
+// { id, date, moitie: 1 (4 premiers tours) ou 2 (4 derniers), total, temps: les 8 étapes, ou [] si on n'a que le total }
+// Elles ne comptent ni dans la prédiction, ni dans les allures, ni dans les points faibles
+function nomMoitie(moitie) {
+  return moitie === 1 ? t("demi.premiers", "4 premiers tours") : t("demi.derniers", "4 derniers tours");
+}
+
+// De la plus ancienne à la plus récente (une saisie à la main peut avoir une date passée)
+function trierParDate(simulations) {
+  simulations.sort(function (a, b) { return a.date === b.date ? a.id - b.id : (a.date < b.date ? -1 : 1); });
+}
+
 // Les 8 runs d'une simulation (les étapes 0, 2, 4… sont les courses)
 function runsDe(simulation) {
   return [0, 2, 4, 6, 8, 10, 12, 14].map(function (i) { return simulation.temps[i]; });

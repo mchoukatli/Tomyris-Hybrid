@@ -199,17 +199,146 @@ function carteRelais() {
   return html;
 }
 
+// ===== Les demi-simulations (4 tours), rangées à part =====
+let demiSimulations = JSON.parse(localStorage.getItem("demiSimulations")) || [];
+
+// Les 8 étapes d'une moitié : les tours 1 à 4, ou 5 à 8
+function etapesDemi(moitie) {
+  return moitie === 1 ? etapes.slice(0, 8) : etapes.slice(8);
+}
+
+function carteDemi() {
+  let html = "";
+  if (demiSimulations.length > 0) {
+    const derniereDemi = demiSimulations[demiSimulations.length - 1];
+    // On compare seulement les mêmes moitiés entre elles
+    const memeMoitie = demiSimulations.filter(function (s) { return s.moitie === derniereDemi.moitie; });
+    html += '<div class="station"><h2>' + t("demi.titre", "Mes demi-simulations") + "</h2>";
+    html += '<p class="temps-total">' + formaterChrono(derniereDemi.total) + "</p>";
+    html += '<p class="sous-titre">' + dateEnLettres(derniereDemi.date) + " · " + nomMoitie(derniereDemi.moitie);
+    if (memeMoitie.length >= 2) {
+      const ecart = derniereDemi.total - memeMoitie[memeMoitie.length - 2].total;
+      html += ' · <span class="' + (ecart < 0 ? "gain" : "perte") + '">' + formaterEcart(ecart) + "</span>" + t("simulation.precedente", " par rapport à la précédente");
+    }
+    html += "</p>";
+    // Le détail des 8 étapes, si on l'a
+    if (derniereDemi.temps.length === 8) {
+      const noms = etapesDemi(derniereDemi.moitie);
+      html += '<details class="detail"><summary>' + t("simulation.detailEtapes", "Détail des étapes") + '</summary><ul class="etapes">';
+      for (let i = 0; i < 8; i++) {
+        html += "<li><span>" + noms[i] + "</span><span>" + formaterChrono(derniereDemi.temps[i]) + "</span></li>";
+      }
+      html += "</ul></details>";
+    }
+    // Une courbe par moitié, dès 2 demi-simulations
+    for (const moitie of [1, 2]) {
+      const serie = demiSimulations.filter(function (s) { return s.moitie === moitie; });
+      if (serie.length < 2) continue;
+      html += "<h3>" + nomMoitie(moitie) + "</h3>";
+      html += graphiqueLigne(serie.map(function (s) { return { date: s.date, valeur: s.total }; }), null, nomMoitie(moitie), tempsAxe);
+    }
+    html += '<details class="detail"><summary>' + t("demi.toutes", "Toutes mes demi-simulations ({n})", { n: demiSimulations.length }) + '</summary><ul class="chiffres">';
+    for (let i = demiSimulations.length - 1; i >= 0; i--) {
+      const simulation = demiSimulations[i];
+      html += "<li><span>" + dateEnLettres(simulation.date) + "<small>" + nomMoitie(simulation.moitie) + "</small></span><span><strong>" + formaterChrono(simulation.total) + "</strong>" +
+        ' <button class="supprimer supprimer-demi" data-id="' + simulation.id + '" aria-label="' + t("suivi.supprimer", "Supprimer cette simulation") + '">×</button></span></li>';
+    }
+    html += "</ul></details></div>";
+  }
+  // En relais, le programme n'a pas de demi-simulation
+  return html + (mesPartiesRelais() === null ? formulaireDemi() : "");
+}
+
+// Deux cases, minutes et secondes
+function champsTemps(classe, nom) {
+  return '<div class="date-choix ' + classe + '">' +
+    '<input type="number" min="0" inputmode="numeric" placeholder="min" aria-label="' + nom + " : " + t("aria.minutes", "Minutes") + '">' +
+    '<input type="number" min="0" max="59" inputmode="numeric" placeholder="s" aria-label="' + nom + " : " + t("aria.secondes", "Secondes") + '"></div>';
+}
+
+// La saisie à la main, quand on a chronométré avec sa montre
+function formulaireDemi() {
+  const maintenant = new Date();
+  const aujourdhui = maintenant.getFullYear() + "-" + String(maintenant.getMonth() + 1).padStart(2, "0") + "-" + String(maintenant.getDate()).padStart(2, "0");
+  let html = '<details class="detail station" id="demi-saisie"><summary>' + t("demi.saisir", "Saisir une demi-simulation à la main") + "</summary>";
+  html += "<label>" + t("demi.laquelle", "Quels tours ?") + '<select id="demi-moitie"><option value="1">' + nomMoitie(1) + '</option><option value="2">' + nomMoitie(2) + "</option></select></label>";
+  html += "<label>" + t("demi.date", "Date") + '<input type="date" id="demi-date" value="' + aujourdhui + '" max="' + aujourdhui + '"></label>';
+  html += "<p>" + t("simulationPage.3", "Temps total") + "</p>" + champsTemps("demi-total", t("simulationPage.3", "Temps total"));
+  html += '<details class="detail"><summary>' + t("demi.etapes", "Le temps de chaque étape (facultatif)") + "</summary>" +
+    '<p class="modifier">' + t("demi.etapesAide", "Remplis les 8 étapes : le total se calcule tout seul.") + '</p><div id="demi-etapes"></div></details>';
+  html += '<p id="demi-erreur" class="erreur" role="alert"></p>';
+  return html + '<button id="demi-enregistrer">' + t("commun.enregistrer", "Enregistrer") + "</button></details>";
+}
+
+// Les deux cases d'un temps -> des secondes ; null si elles sont vides, NaN si c'est impossible
+function lireTemps(bloc) {
+  const cases = bloc.querySelectorAll("input");
+  if (cases[0].value === "" && cases[1].value === "") return null;
+  const minutes = Number(cases[0].value);
+  const secondes = Number(cases[1].value);
+  if (minutes < 0 || secondes < 0 || secondes > 59 || minutes * 60 + secondes === 0) return NaN;
+  return minutes * 60 + secondes;
+}
+
+function brancherDemi() {
+  const formulaire = document.getElementById("demi-saisie");
+  if (formulaire === null) return;
+  const menuMoitie = document.getElementById("demi-moitie");
+  const zoneEtapes = document.getElementById("demi-etapes");
+  const erreur = document.getElementById("demi-erreur");
+
+  function dessinerEtapes() {
+    zoneEtapes.innerHTML = etapesDemi(Number(menuMoitie.value)).map(function (nom) {
+      return "<p>" + nom + "</p>" + champsTemps("demi-etape", nom);
+    }).join("");
+  }
+  menuMoitie.addEventListener("change", dessinerEtapes);
+  dessinerEtapes();
+
+  document.getElementById("demi-enregistrer").addEventListener("click", function () {
+    const champDate = document.getElementById("demi-date");
+    if (champDate.value === "" || champDate.value > champDate.max) {
+      erreur.textContent = t("demi.erreurDate", "Indique la date, aujourd'hui ou avant.");
+      return;
+    }
+    const temps = Array.from(zoneEtapes.querySelectorAll(".demi-etape")).map(lireTemps);
+    const remplies = temps.filter(function (s) { return s !== null; });
+    let total = lireTemps(formulaire.querySelector(".demi-total"));
+    if (Number.isNaN(total) || remplies.some(Number.isNaN)) {
+      erreur.textContent = t("demi.erreurTemps", "Vérifie les temps : les secondes vont de 0 à 59.");
+      return;
+    }
+    if (remplies.length > 0 && remplies.length < 8) {
+      erreur.textContent = t("demi.erreurEtapes", "Remplis les 8 étapes, ou laisse-les toutes vides.");
+      return;
+    }
+    // Avec les 8 étapes, le total est leur somme
+    if (remplies.length === 8) total = remplies.reduce(function (a, b) { return a + b; }, 0);
+    if (total === null) {
+      erreur.textContent = t("demi.erreurTotal", "Indique ton temps total, ou le temps de chaque étape.");
+      return;
+    }
+    demiSimulations.push({ id: Date.now(), date: champDate.value, moitie: Number(menuMoitie.value), total: total, temps: remplies });
+    trierParDate(demiSimulations);
+    localStorage.setItem("demiSimulations", JSON.stringify(demiSimulations));
+    afficherSuivi();
+  });
+}
+
 function afficherSuivi() {
   if (simulations.length === 0 && simulationsRelais.length > 0) {
     // Seulement des simulations de relais : on montre leur carte
-    zone.innerHTML = carteRelais() + carteAllure() + '<a href="simulation.html" class="bouton secondaire">' + t("simulation.nouvelle", "Nouvelle simulation") + "</a>";
+    zone.innerHTML = carteRelais() + carteDemi() + carteAllure() + '<a href="simulation.html" class="bouton secondaire">' + t("simulation.nouvelle", "Nouvelle simulation") + "</a>";
     brancherSuppressions();
+    brancherDemi();
     return;
   }
   if (simulations.length === 0) {
     zone.innerHTML = '<div class="station"><h2>' + t("suivi.pasEncore", "Pas encore de simulation") + "</h2>" +
       "<p>" + t("suivi.pasEncoreTexte", "Fais une simulation complète avec le chrono : tu verras ici ta prédiction et ta progression.") + "</p>" +
-      '<a href="simulation.html" class="bouton">' + t("suivi.lancer", "Lancer une simulation") + "</a></div>" + carteAllure();
+      '<a href="simulation.html" class="bouton">' + t("suivi.lancer", "Lancer une simulation") + "</a></div>" + carteDemi() + carteAllure();
+    brancherSuppressions();
+    brancherDemi();
     return;
   }
 
@@ -289,6 +418,9 @@ function afficherSuivi() {
   }
   html += "</div>";
 
+  // ===== Mes demi-simulations =====
+  html += carteDemi();
+
   // ===== La courbe de mon allure de course, dès 2 tests =====
   html += carteAllure();
 
@@ -308,9 +440,10 @@ function afficherSuivi() {
 
   dessinerProgression(course);
   brancherSuppressions();
+  brancherDemi();
 }
 
-// Les boutons « × » pour supprimer (simulations complètes et simulations de relais)
+// Les boutons « × » pour supprimer (simulations complètes, demi-simulations et simulations de relais)
 function brancherSuppressions() {
   for (const bouton of zone.querySelectorAll(".supprimer")) {
     bouton.addEventListener("click", function () {
@@ -319,6 +452,9 @@ function brancherSuppressions() {
         if (bouton.classList.contains("supprimer-relais")) {
           simulationsRelais = simulationsRelais.filter(function (simulation) { return simulation.id !== id; });
           localStorage.setItem("simulationsRelais", JSON.stringify(simulationsRelais));
+        } else if (bouton.classList.contains("supprimer-demi")) {
+          demiSimulations = demiSimulations.filter(function (simulation) { return simulation.id !== id; });
+          localStorage.setItem("demiSimulations", JSON.stringify(demiSimulations));
         } else {
           simulations = simulations.filter(function (simulation) {
             return simulation.id !== id;

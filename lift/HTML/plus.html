@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <title>Plus · Tomyris Lift</title>
+        <meta name="author" content="CHOUKATLI Myriam">
+        <meta name="description" content="Réglages et données">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex, nofollow">
+        <meta name="theme-color" content="#f3eee5">
+        <link rel="stylesheet" href="../CSS/style.css">
+        <link rel="stylesheet" href="../CSS/lift.css">
+        <link rel="manifest" href="../manifest.json">
+        <link rel="icon" href="../IMG/icone-32.png">
+        <link rel="apple-touch-icon" href="../IMG/icone-180.png">
+        <script src="../JS/langues/en.js" defer></script>
+        <script src="../JS/langue.js" defer></script>
+        <script src="../JS/commun.js" defer></script>
+        <script src="../JS/plus.js" defer></script>
+    </head>
+    <body>
+        <nav></nav>
+        <main>
+            <h1 data-t="menu.plus">Plus</h1>
+            <div class="station">
+                <h2 data-t="plus.reglages">Réglages</h2>
+                <label><span data-t="plus.repos">Repos entre les séries</span>
+                    <select id="repos-choix">
+                        <option value="0" data-t="plus.sansRepos">Pas de chrono</option>
+                        <option value="45">45 s</option>
+                        <option value="60">1 min</option>
+                        <option value="90">1 min 30</option>
+                        <option value="120">2 min</option>
+                        <option value="180">3 min</option>
+                        <option value="240">4 min</option>
+                    </select>
+                </label>
+                <label><span data-t="plus.theme">Thème</span>
+                    <select id="theme-choix">
+                        <option value="auto" data-t="plus.themeAuto">Automatique (comme mon téléphone)</option>
+                        <option value="clair" data-t="plus.themeClair">Clair</option>
+                        <option value="sombre" data-t="plus.themeSombre">Sombre</option>
+                    </select>
+                </label>
+                <label><span data-t="plus.langue">Langue</span>
+                    <select id="langue-choix">
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                    </select>
+                </label>
+            </div>
+            <div class="station">
+                <h2 data-t="installer.titre">Installer l'application</h2>
+                <p id="installer-texte"></p>
+                <button id="installer" hidden data-t="installer.bouton">Installer</button>
+            </div>
+            <div class="station">
+                <h2 data-t="donnees.titre">Mes données</h2>
+                <p data-t="donnees.intro">Tes séances restent sur cet appareil. Fais une sauvegarde de temps en temps, pour les retrouver sur un nouveau téléphone.</p>
+                <button id="sauvegarde-exporter" data-t="donnees.exporter">Sauvegarder mes données</button>
+                <button id="sauvegarde-importer" class="secondaire" data-t="donnees.importer">Restaurer une sauvegarde</button>
+                <input type="file" id="sauvegarde-fichier" accept=".json,application/json" hidden>
+                <p id="sauvegarde-message" class="erreur" role="alert"></p>
+                <button id="donnees-effacer" class="secondaire danger" data-t="donnees.effacer">Effacer toutes mes données</button>
+            </div>
+            <ul class="liste-liens">
+                <li><a href="a-propos.html" data-t="apropos.lien">À propos, confidentialité et mentions légales</a></li>
+                <li><a href="../../hybrid/index.html" data-t="plus.hybrid">Découvrir Tomyris Hybrid, l'entraînement Hyrox</a></li>
+            </ul>
+        </main>
+        <footer>
+            <p data-t="commun.droits">© 2026 Myriam Choukatli. Tous droits réservés.</p>
+        </footer>
+    </body>
+</html>
