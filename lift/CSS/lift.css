@@ -145,6 +145,14 @@ body.avec-repos {
 #repos.fini button {
     display: none;
 }
+.signal {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background-color: var(--vert);
+    opacity: 0.85;
+    pointer-events: none;
+}
 .bilan {
     border: 2px solid var(--vert);
 }

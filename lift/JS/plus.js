@@ -7,6 +7,13 @@ menuRepos.addEventListener("change", function () {
   enregistrer("lift-repos", Number(menuRepos.value));
 });
 
+// ----- Le signal des chronos : sonore ou silencieux -----
+const menuSon = document.getElementById("son-choix");
+menuSon.value = lire("lift-son", "sonore");
+menuSon.addEventListener("change", function () {
+  enregistrer("lift-son", menuSon.value);
+});
+
 // ----- Le thème et la langue -----
 const menuTheme = document.getElementById("theme-choix");
 menuTheme.value = themeChoisi || "auto";

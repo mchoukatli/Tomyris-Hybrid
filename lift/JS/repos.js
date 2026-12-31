@@ -13,12 +13,22 @@ function minutesSecondes(secondes) {
 
 // Le navigateur autorise le son seulement après un appui : on le prépare à ce moment-là
 function preparerSon() {
+  if (lire("lift-son", "sonore") === "silencieux") return;
   const Contexte = window.AudioContext || window.webkitAudioContext;
   if (son === null && Contexte !== undefined) son = new Contexte();
   if (son !== null && son.state === "suspended") son.resume();
 }
 
+// L'écran devient vert un instant : on le voit même sans le son
+function signalVisible() {
+  const voile = document.createElement("div");
+  voile.className = "signal";
+  document.body.appendChild(voile);
+  setTimeout(function () { voile.remove(); }, 1500);
+}
+
 function signalFin() {
+  signalVisible();
   if ("vibrate" in navigator) navigator.vibrate([250, 120, 250]);
   if (son === null) return;
   for (const depart of [0, 0.3]) {
